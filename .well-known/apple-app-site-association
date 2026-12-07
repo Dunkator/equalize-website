@@ -3,8 +3,8 @@
     "apps": [],
     "details": [
       {
-        "appID": "PLACEHOLDER_TEAM_ID.PLACEHOLDER_BUNDLE_ID",
-        "paths": ["/challenge/*"]
+        "appID": "95G9V7LVH9.com.equalizehousehold.app",
+        "paths": ["/challenge/*", "/join/*"]
       }
     ]
   }

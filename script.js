@@ -132,6 +132,7 @@
     );
 
     animatedEls.forEach(function (el) {
+      el.classList.add('is-pending');
       observer.observe(el);
     });
   } else {
@@ -160,7 +161,8 @@
       const navHeight = nav ? nav.offsetHeight : 0;
       const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight - 8;
 
-      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      if (href === '#download') target.focus({ preventScroll: true });
+      window.scrollTo({ top: targetTop, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   });
 

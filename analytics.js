@@ -71,7 +71,19 @@
     OPT_OUT_KEY: OPT_OUT_KEY,
     scrubUrl: scrubUrl,
     isEnabled: function () {
-      return !hasOptedOut() && !browserSignalsOptOut();
+      return !/^\/(join|challenge)(\/|$)/i.test(window.location.pathname) &&
+        !hasOptedOut() && !browserSignalsOptOut();
+    },
+    trackStoreClick: function (store, placement, campaign) {
+      if (!api.isEnabled()) return;
+      var platforms = { apple: 'app_store', google: 'google_play' };
+      if (!Object.prototype.hasOwnProperty.call(platforms, store)) return;
+      if (['hero', 'final', 'campaign'].indexOf(placement) === -1) return;
+      var validator = window.EqualizeCampaign;
+      var validated = validator && validator.validateId(campaign);
+      var data = { platform: platforms[store], placement: placement,
+        campaign: validated ? validated.id : campaign === 'invalid' ? 'invalid' : 'none' };
+      try { window.va('event', { name: 'store_click', data: data }); } catch (e) { /* Keep links working. */ }
     },
     setOptOut: function (optOut) {
       try {
@@ -97,6 +109,7 @@
   if (!api.isEnabled()) return;
 
   window.va('beforeSend', function (event) {
+    if (!api.isEnabled()) return null;
     if (!event || typeof event.url !== 'string') return null;
     var cleaned = scrubUrl(event.url);
     if (!cleaned) return null;
