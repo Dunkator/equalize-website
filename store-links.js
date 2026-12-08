@@ -19,7 +19,8 @@
   function googleUrl(campaign) {
     if (!campaign) return CONFIG.googleUrl;
     var payload = 'utm_source=' + encodeURIComponent(campaign.source) +
-      '&utm_medium=social&utm_campaign=' + encodeURIComponent(campaign.id);
+      '&utm_medium=' + encodeURIComponent(campaign.medium || 'social') +
+      '&utm_campaign=' + encodeURIComponent(campaign.id);
     return CONFIG.googleUrl + '&referrer=' + encodeURIComponent(payload);
   }
   function referralUrl(code) {

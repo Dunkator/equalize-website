@@ -4,7 +4,14 @@
   'use strict';
   var CHANNELS = {
     ig: 'instagram', tt: 'tiktok', yt: 'youtube', fb: 'facebook',
-    th: 'threads', x: 'x', li: 'linkedin', rd: 'reddit', pn: 'pinterest'
+    th: 'threads', x: 'x', li: 'linkedin', rd: 'reddit', pn: 'pinterest',
+    ph: 'producthunt', hn: 'hackernews', pl: 'peerlist', un: 'uneed',
+    ih: 'indiehackers', dir: 'app_directory', nl: 'newsletter', net: 'personal_network'
+  };
+  // Existing social campaigns retain their original medium.
+  var CHANNEL_MEDIUMS = {
+    ph: 'community', hn: 'community', pl: 'community', un: 'directory',
+    ih: 'community', dir: 'directory', nl: 'email', net: 'referral'
   };
   var MAX_LENGTH = 32;
   var ID_PATTERN = /^([a-z]{1,3})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -13,7 +20,8 @@
     var id = raw.toLowerCase();
     var match = ID_PATTERN.exec(id);
     if (!match || !Object.prototype.hasOwnProperty.call(CHANNELS, match[1])) return null;
-    return { id: id, channel: match[1], source: CHANNELS[match[1]] };
+    return { id: id, channel: match[1], source: CHANNELS[match[1]],
+      medium: CHANNEL_MEDIUMS[match[1]] || 'social' };
   }
   function parsePath(pathname) {
     var m = /^\/v(?:\/([^/]*))?\/?$/i.exec(pathname || '');

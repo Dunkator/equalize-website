@@ -81,7 +81,9 @@
       if (['hero', 'final', 'campaign'].indexOf(placement) === -1) return;
       var validator = window.EqualizeCampaign;
       var validated = validator && validator.validateId(campaign);
-      var data = { platform: platforms[store], placement: placement,
+      // Standard Vercel Pro permits two properties per custom event. Keep the
+      // store and campaign dimensions; placement remains an input allowlist.
+      var data = { platform: platforms[store],
         campaign: validated ? validated.id : campaign === 'invalid' ? 'invalid' : 'none' };
       try { window.va('event', { name: 'store_click', data: data }); } catch (e) { /* Keep links working. */ }
     },

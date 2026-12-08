@@ -44,6 +44,94 @@ test('Google marketing attribution retains its existing nested UTM contract', ()
   assert.equal(url.searchParams.get('referrer'), 'utm_source=instagram&utm_medium=social&utm_campaign=ig-launch');
 });
 
+const launchChannels = [
+  ['ph', 'producthunt', 'community'], ['hn', 'hackernews', 'community'],
+  ['pl', 'peerlist', 'community'], ['un', 'uneed', 'directory'],
+  ['ih', 'indiehackers', 'community'], ['dir', 'app_directory', 'directory'],
+  ['nl', 'newsletter', 'email'], ['net', 'personal_network', 'referral']
+];
+
+test('all launch channels support arbitrary per-post IDs and correctly encoded Play attribution', () => {
+  for (const [prefix, source, medium] of launchChannels) {
+    for (const post of ['p01', 'p02']) {
+      const id = `${prefix}-launch-20261217-${post}`;
+      const campaign = campaigns.validateId(id);
+      assert.equal(campaign.source, source);
+      assert.equal(campaign.medium, medium);
+      assert.equal(campaigns.parsePath('/v/' + id).campaign.id, id);
+      const url = new URL(stores.googleUrl(campaign));
+      assert.equal(url.origin + url.pathname, 'https://play.google.com/store/apps/details');
+      assert.deepEqual([...url.searchParams.keys()], ['id', 'referrer']);
+      assert.equal(url.searchParams.get('id'), 'com.equalizehousehold.app');
+      assert.equal(url.searchParams.get('referrer'), `utm_source=${source}&utm_medium=${medium}&utm_campaign=${id}`);
+      assert.equal(stores.appleUrl(campaign), apple);
+    }
+  }
+  for (const prefix of ['ig', 'tt', 'yt', 'fb', 'th', 'x', 'li', 'rd', 'pn']) {
+    assert.equal(campaigns.validateId(prefix + '-launch').medium, 'social');
+  }
+});
+
+test('each post retains a distinct scrubbed pageview and two-property store events through the homepage', () => {
+  for (const [prefix] of launchChannels) {
+    for (const post of ['p01', 'p02']) {
+      const id = `${prefix}-launch-20261217-${post}`;
+      const a = analytics({ pathname: '/v/' + id });
+      const beforeSend = a.events.find(e => e[0] === 'beforeSend')[1];
+      const page = beforeSend({ type: 'pageview', url: `https://equalizeapp.com/v/${id.toUpperCase()}/?invite=ABCD2345#secret` });
+      assert.equal(page.url, 'https://equalizeapp.com/v/' + id);
+      global.EqualizeAnalytics = a.api;
+      try {
+        const more = {}, appleLink = link('apple', 'campaign'), googleLink = link('google', 'campaign');
+        campaigns.init({ querySelectorAll: () => [appleLink, googleLink], querySelector: () => more },
+          { pathname: '/v/' + id, search: '' });
+        appleLink.handlers.click({ type: 'click', button: 0 });
+        googleLink.handlers.click({ type: 'click', button: 0 });
+        assert.equal(more.href, '/?campaign=' + id);
+        const home = link('google', 'final');
+        campaigns.init({ querySelectorAll: () => [home], querySelector: () => null },
+          { pathname: '/', search: more.href.slice(1) + '&referralCode=ABCD2345' });
+        assert.equal(home.href, googleLink.href);
+        home.handlers.click({ type: 'click', button: 0 });
+        const emitted = a.events.filter(e => e[0] === 'event').map(e => e[1]);
+        assert.equal(emitted.length, 3);
+        assert.deepEqual(emitted.map(e => e.data.platform), ['app_store', 'google_play', 'google_play']);
+        for (const event of emitted) {
+          assert.equal(event.name, 'store_click');
+          assert.equal(event.data.campaign, id);
+          assert.equal(Object.keys(event.data).length, 2);
+          assert.ok(!JSON.stringify(event).includes('ABCD2345'));
+        }
+        // Homepage pageviews intentionally have no campaign query; events keep it.
+        assert.equal(beforeSend({ type: 'pageview', url: 'https://equalizeapp.com' + more.href }).url,
+          'https://equalizeapp.com/');
+      } finally { delete global.EqualizeAnalytics; }
+    }
+  }
+});
+
+test('new channel IDs cannot bypass privacy opt-outs or household-page exclusion', () => {
+  for (const [prefix] of launchChannels) {
+    for (const config of [{ optOut: true }, { navigator: { globalPrivacyControl: true } },
+      { navigator: { doNotTrack: '1' } }, { pathname: '/join/ABCD2345' }, { pathname: '/challenge/ABCD2345' }]) {
+      const a = analytics(config);
+      a.api.trackStoreClick('google', 'campaign', prefix + '-launch');
+      assert.equal(a.events.length, 0);
+      assert.equal(a.scripts.length, 0);
+    }
+  }
+});
+
+test('published campaign guide examples validate and use the existing wildcard rewrite', () => {
+  const examples = [...read('docs/campaign-links.md').matchAll(/https:\/\/equalizeapp\.com\/v\/([a-z0-9-]+)/g)];
+  assert.ok(examples.length >= 8);
+  for (const [, id] of examples) {
+    assert.ok(campaigns.validateId(id), id);
+    assert.ok(id.length <= 30, id);
+  }
+  assert.ok(JSON.parse(read('vercel.json')).rewrites.some(r => r.source === '/v/:campaign' && r.destination === '/v/index.html'));
+});
+
 test('household referrals retain exact payload; no marketing parameters replace it', () => {
   const expected = google + '&referrer=referralCode%3DABCD2345%26sourceType%3Dhousehold_referral%26campaign%3Dday7_challenge';
   assert.equal(stores.referralUrl('ABCD2345'), expected);
@@ -139,7 +227,7 @@ test('outbound event properties are allowlisted and codes never appear in event 
   const a = analytics();
   a.api.trackStoreClick('google', 'hero', 'ABCD2345');
   const event = a.events.find(e => e[0] === 'event')[1];
-  assert.equal(JSON.stringify(event), JSON.stringify({ name: 'store_click', data: { platform: 'google_play', placement: 'hero', campaign: 'none' } }));
+  assert.equal(JSON.stringify(event), JSON.stringify({ name: 'store_click', data: { platform: 'google_play', campaign: 'none' } }));
   a.api.trackStoreClick('apple', 'ABCD2345', 'ig-launch');
   assert.equal(a.events.filter(e => e[0] === 'event').length, 1);
   a.api.setOptOut(true);
