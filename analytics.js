@@ -67,6 +67,19 @@
     return url.origin + path;
   }
 
+  function trackStoreEvent(name, store, campaign, requireCampaign) {
+    if (!api.isEnabled()) return;
+    var platforms = { apple: 'app_store', google: 'google_play' };
+    if (!Object.prototype.hasOwnProperty.call(platforms, store)) return;
+    var validator = window.EqualizeCampaign;
+    var validated = validator && validator.validateId(campaign);
+    if (requireCampaign && !validated) return;
+    // Two properties fit standard Vercel Pro. No device signals or raw URLs.
+    var data = { platform: platforms[store],
+      campaign: validated ? validated.id : campaign === 'invalid' ? 'invalid' : 'none' };
+    try { window.va('event', { name: name, data: data }); } catch (e) { /* Keep links working. */ }
+  }
+
   var api = {
     OPT_OUT_KEY: OPT_OUT_KEY,
     scrubUrl: scrubUrl,
@@ -75,17 +88,11 @@
         !hasOptedOut() && !browserSignalsOptOut();
     },
     trackStoreClick: function (store, placement, campaign) {
-      if (!api.isEnabled()) return;
-      var platforms = { apple: 'app_store', google: 'google_play' };
-      if (!Object.prototype.hasOwnProperty.call(platforms, store)) return;
       if (['hero', 'final', 'campaign'].indexOf(placement) === -1) return;
-      var validator = window.EqualizeCampaign;
-      var validated = validator && validator.validateId(campaign);
-      // Standard Vercel Pro permits two properties per custom event. Keep the
-      // store and campaign dimensions; placement remains an input allowlist.
-      var data = { platform: platforms[store],
-        campaign: validated ? validated.id : campaign === 'invalid' ? 'invalid' : 'none' };
-      try { window.va('event', { name: 'store_click', data: data }); } catch (e) { /* Keep links working. */ }
+      trackStoreEvent('store_click', store, campaign, false);
+    },
+    trackAutoRedirect: function (store, campaign) {
+      trackStoreEvent('store_auto_redirect', store, campaign, true);
     },
     setOptOut: function (optOut) {
       try {

@@ -46,6 +46,33 @@ Before launch, use the same `/v/<id>` path on the latest protected Preview URL.
 Public examples above will use this implementation only after approved production
 activation. Do not distribute a protected preview as a public campaign link.
 
+## Optional automatic store opening
+
+Append `?auto=1` to a valid campaign page, for example:
+
+https://equalizeapp.com/v/ph-launch-20261217-p01?auto=1
+
+iPhone and iPad visitors are directed to the App Store; Android visitors to Google
+Play. iPad's usual Mac-style browser signature is recognised with its multi-touch
+signal. Desktop, conflicting/unknown device signals and recognised bots retain
+the existing marketplace selection page. Device detection is best effort: browsers
+that conceal their platform may need a manual store choice. Both badges remain
+available. No raw device signals are added to the custom events.
+
+The redirect starts after a brief 600 ms delay, with visible fallback instructions.
+Selecting any page link before it starts cancels it. A blocked or failed handoff
+leaves usable badges with the same campaign parameters. The `auto` option is
+removed from the current history entry before opening the store, so Back or
+reload returns to manual selection. If history cannot be updated, the page safely
+keeps manual selection. No cookies or storage are used for this behavior.
+
+Without `auto=1`, nothing changes. Other values, duplicate `auto` parameters,
+invalid/missing campaigns, homepage links and household links do not activate this
+mode. The homepage “See how Equalize works” link never carries `auto`. With
+JavaScript disabled the static badges remain usable, without automatic redirects
+or campaign attribution. Do not add `auto=1` to a marketplace URL; it is an Equalize
+campaign-page option only.
+
 ## What the website measures
 
 - A campaign landing page is recorded under `/v/<id>` in Vercel pageviews. Invalid
@@ -53,6 +80,13 @@ activation. Do not distribute a protected preview as a public campaign link.
 - A store button emits `store_click` with exactly two properties: `platform`
   (`app_store` or `google_play`) and `campaign` (the validated ID). Ordinary
   homepage clicks use `none`; invalid campaign input uses `invalid`.
+- Automatic handoff attempts emit `store_auto_redirect` with the same two
+  properties, separately from intentional `store_click` events. This measures an
+  attempted navigation, not successful store opening or installation. A later
+  manual fallback click correctly emits `store_click`. A cancelled attempt emits
+  no redirect event. Analytics opt-outs suppress both event types without blocking
+  downloads. Delivery is best effort: a slow/blocked script or rapid navigation
+  can lose the pageview or event; the page does not wait for analytics receipt.
 - “See how Equalize works” carries `?campaign=<id>` to the homepage; subsequent
   store clicks retain the campaign. The homepage pageview itself remains `/`
   because analytics strips query strings. Publish `/v/<id>` links when you need
@@ -101,6 +135,12 @@ Repeated activations can produce multiple events.
    disable deployment protection or promote production to perform this check.
 6. Repeat with opt-out, GPC or DNT: no analytics script/event should be sent.
    Household links must generate no analytics traffic. Keep test codes private.
+7. On iPhone, iPad and Android, repeat with `?auto=1`: expect one
+   `store_auto_redirect` and no `store_click` unless a badge is deliberately used.
+   Inspect this event separately in the Events panel, with `campaign` and
+   `platform` filters. Test a blocked handoff, Back/reload, a manual click during
+   the delay, and desktop/unknown devices. Plan eligibility and receipt limitations
+   apply to both event names. Do not add automatic attempts to intentional clicks.
 
 **Verification status, 8 December 2026:** local automated tests verify distinct
 pageview paths, the actual click-handler-to-event flow, both stores, homepage
@@ -108,6 +148,9 @@ continuity, opt-outs and exact Play URL parameters. The browser host and native
 connection are unavailable, so the account's plan, real event ingestion and
 authenticated visual preview checks remain unverified. The prior preview requires
 Vercel login. A successful Git deployment is not an authenticated browser test.
+The owner subsequently accepted the preview's desktop design. Automatic store
+handoffs still require real-device verification; automated device cases are
+simulations and do not prove native store opening or dashboard receipt.
 
 ## Google Play parameters and reports
 
@@ -135,6 +178,36 @@ may be grouped as Other. Google documents store-listing click/intent metrics;
 do not label them completed installs. Use the report's actual metric definition.
 This is a URL-format verification, not proof that Play has received a live campaign.
 No Play Console report or device installation has been verified in this session.
+
+## Direct marketplace links without visiting the website
+
+You can publish the Google Play URL shown above directly. It carries the campaign
+to Play without a website visit. Change the three values according to the channel
+table, encode the entire UTM payload once as the `referrer` value, and leave the
+package ID unchanged. Do not put the UTMs outside `referrer` or encode the complete
+store URL. Use the existing builders offline to avoid manual encoding errors:
+
+```powershell
+node -e "const c=require('./v/campaign.js').validateId(process.argv[1]); if(!c) throw Error('Invalid campaign ID'); const s=require('./store-links.js'); console.log('Google Play: '+s.googleUrl(c)); console.log('App Store: '+s.appleUrl(c));" ph-launch-20261217-p01
+```
+
+Run this from the website repository and replace the final argument with the
+per-post ID. It prints URLs only, performs no network request and changes no files.
+It uses the same validation and builders as both badges and automatic redirects.
+
+For Apple, the current output is **https://apps.apple.com/app/id6822657088** with
+no campaign attribution: the genuine provider token remains unavailable. After
+launch, obtain a generated campaign link from App Store Connect, configure its
+verified `pt` in the existing `store-links.js` setting, and use IDs of at most 30
+characters. The same command will then include `pt`, `ct` (campaign ID) and `mt=8`.
+Until then, do not invent a token or describe a standard Apple link as attributed.
+
+Direct store links produce **no Equalize website pageviews, store clicks or auto
+redirect events**, because the website is bypassed. Review their results in the
+marketplace reports. They do not remove reporting thresholds or the outstanding
+Android Install Referrer/iOS referral limitations. Use separate Apple and Google
+links when bypassing the website; a direct URL cannot provide the website's device
+selection or manual two-store fallback.
 
 ## Post-launch limitations to resolve separately
 
