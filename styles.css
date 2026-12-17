@@ -223,6 +223,14 @@ p  { color: var(--text-muted); line-height: 1.7; }
   flex-shrink: 0;
 }
 
+/* Official logo raster: square aspect ratio is fixed by width/height. */
+.logo-icon {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
 .logo-text {
   font-size: 1.125rem;
   font-weight: 700;
@@ -1275,6 +1283,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 
 @media (max-width: 768px) {
   :root { --nav-height: 60px; }
+  .logo-icon { width: 32px; height: 32px; }
 
   .nav-links, .nav-actions { display: none; }
   .hamburger { display: flex; }

@@ -280,9 +280,34 @@ test('legal content is unchanged except shared CTA destination and the analytics
   for (const file of ['privacy.html', 'terms.html', 'account-deletion.html', 'equalize-insights.html', 'trust.html']) {
     const before = execFileSync('git', ['show', '28dac9a:' + file], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
     let after = read(file).replace(/\r\n/g, '\n').replace(/href="index.html#download" class="btn/g, 'href="index.html#pricing" class="btn');
+    // Brand-only normalisation: the header/footer logo and favicon links may change.
+    const brand = html => html
+      .replace(/<svg class="logo-icon"[^]*?<\/svg>|<img class="logo-icon"[^>]*>/g, '<LOGO>')
+      .replace(/^[ \t]*<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\n/gm, '');
     const stripDisclosure = html => file === 'privacy.html' ? html
       .replace(/<p>Some links we share on social media[^]*?<\/p>/, '')
       .replace(/<p>(?:When you follow a campaign link|Google Play links from marketing campaigns)[^]*?<\/p>/, '') : html;
-    assert.equal(stripDisclosure(after), stripDisclosure(before), file);
+    assert.equal(brand(stripDisclosure(after)), brand(stripDisclosure(before)), file);
   }
+});
+
+test('every page uses the official logo and icon set; no legacy logo or favicon remains', () => {
+  const pages = ['index.html', 'privacy.html', 'terms.html', 'account-deletion.html', 'equalize-insights.html',
+    'trust.html', 'v/index.html', 'join/index.html', 'challenge/index.html'];
+  for (const file of pages) {
+    const html = read(file);
+    assert.doesNotMatch(html, /favicon\.svg|<svg class="logo-icon"/, file);
+    for (const href of ['/favicon.ico', '/favicon-96x96.png', '/apple-touch-icon.png', '/site.webmanifest']) {
+      assert.ok(html.includes(`href="${href}"`), `${file}: ${href}`);
+    }
+    for (const match of html.matchAll(/<img class="logo-icon"[^>]*>/g)) {
+      assert.match(match[0], /width="36" height="36" alt=""/, file);
+      for (const src of match[0].matchAll(/\/images\/brand\/[\w.-]+\.png/g)) {
+        assert.ok(fs.existsSync(path.join(root, src[0].slice(1))), `${file}: ${src[0]}`);
+      }
+    }
+  }
+  const manifest = JSON.parse(read('site.webmanifest'));
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src.slice(1))), icon.src);
+  assert.ok(!fs.existsSync(path.join(root, 'favicon.svg')));
 });
