@@ -9,8 +9,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
-const root = path.resolve(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+const paths = require('./helpers/paths.cjs'); // served files: _site/; repo files: root
+const root = paths.root;
+const read = file => paths.read(file).replace(/\r\n/g, '\n');
 const { derive, pricing, transition } = require('../data/pricing.cjs');
 const preview = require('../scripts/local-preview.cjs');
 
@@ -24,12 +25,9 @@ const PRIVATE = ['v/index.html', 'join/index.html', 'challenge/index.html'];
 const ALL_HTML = [...Object.keys(INDEXABLE), ...PRIVATE];
 const MARKETING = ['index.html', 'v/index.html'];
 
+// Everything Vercel serves is the build output (vercel.json outputDirectory: _site).
 function deployableTextFiles() {
-  const ignored = read('.vercelignore').split('\n').map(l => l.trim().replace(/\/$/, '')).filter(Boolean);
-  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' })
-    .split('\n').filter(Boolean)
-    .filter(f => fs.existsSync(path.join(root, f)))
-    .filter(f => !ignored.includes(f.split('/')[0]) && !/^\.(git|vercelignore)/.test(f))
+  return paths.walk()
     .filter(f => /\.(html|xml|txt|js|json|webmanifest|css)$/.test(f) || f.endsWith('apple-app-site-association'));
 }
 
@@ -145,7 +143,8 @@ test('UK pricing is distinguished from store pricing elsewhere, with trial and r
 
 test('outdated pricing and trial screenshots are removed from the site and repository', () => {
   for (const img of ['pricing', 'trial']) {
-    assert.ok(!fs.existsSync(path.join(root, `images/${img}.jpeg`)), img);
+    assert.ok(!fs.existsSync(path.join(root, 'src', 'images', `${img}.jpeg`)), `src/images/${img}.jpeg`);
+    assert.ok(!fs.existsSync(path.join(paths.SITE, 'images', `${img}.jpeg`)), `_site/images/${img}.jpeg`);
     for (const file of deployableTextFiles()) assert.doesNotMatch(read(file), new RegExp(`${img}\\.jpe?g`), file);
   }
 });

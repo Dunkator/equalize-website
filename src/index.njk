@@ -1,3 +1,11 @@
+---
+permalink: /
+sitemap:
+  order: 1
+  lastmod: "2026-12-20"  # set to the release date when homepage content changes
+---
+{#- Homepage. Prices and the store-transition notice come from data/pricing.json (src/_data/pricing.js).
+    The notice renders while any store lacks verifiedLiveOn and assumes one pending store (tests enforce). -#}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,15 +14,12 @@
   <meta name="description" content="Equalize helps shared households split spending fairly, manage chores, track shopping and understand their finances — all in one place. One subscription covers everyone.">
   <meta name="theme-color" content="#52B788">
   <title>Equalize — Your household, in balance</title>
-  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-  <link rel="canonical" href="https://equalizeapp.com/">
+{% include "partials/icons.njk" %}
+  <link rel="canonical" href="{{ site.url }}/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Equalize — Your household, in balance">
   <meta property="og:description" content="Equalize helps shared households split spending fairly, manage chores, track shopping and understand their finances — all in one place. One subscription covers everyone.">
-  <meta property="og:url" content="https://equalizeapp.com/">
+  <meta property="og:url" content="{{ site.url }}/">
   <meta property="og:site_name" content="Equalize">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
@@ -211,20 +216,20 @@
           <p>Every plan includes every feature and covers everyone in your household. Eligible new subscribers can try Equalize free for 7 days.</p>
         </div>
 
-        <!-- Transitional notice: required while data/pricing.json has no App Store verifiedLiveOn date.
-             Remove it once the new App Store prices are confirmed live (enforced by tests and the release gate). -->
-        <p class="pricing-availability animate-on-scroll" id="pricing-availability" data-pricing-transition="app-store" role="note">
-          <strong>The new UK prices are live on Google Play.</strong>
-          On the App Store, they are scheduled to apply from <span data-price="app-store-scheduled-from">22 December 2026</span>. Until the change appears there, App Store prices are <span data-price="app-store-current-monthly">£3.99</span> a month or <span data-price="app-store-current-annual">£34.99</span> a year. The App Store always shows the price before you subscribe.
+{% if pricing.transition.active %}{% set p = pricing.transition.pending[0] %}        <!-- Transitional notice: required while data/pricing.json has no {{ p.label }} verifiedLiveOn date.
+             Remove it once the new {{ p.label }} prices are confirmed live (enforced by tests and the release gate). -->
+        <p class="pricing-availability animate-on-scroll" id="pricing-availability" data-pricing-transition="{{ p.slug }}" role="note">
+          <strong>The new UK prices are live on {{ pricing.transition.live | join(" and ") }}.</strong>
+          On the {{ p.label }}, they are scheduled to apply from <span data-price="{{ p.slug }}-scheduled-from">{{ p.scheduledFromText }}</span>. Until the change appears there, {{ p.label }} prices are <span data-price="{{ p.slug }}-current-monthly">{{ p.currentMonthly }}</span> a month or <span data-price="{{ p.slug }}-current-annual">{{ p.currentAnnual }}</span> a year. The {{ p.label }} always shows the price before you subscribe.
         </p>
 
-        <!-- Prices: keep in sync with data/pricing.json (enforced by tests/baseline.test.cjs). -->
+{% endif %}        <!-- Prices: keep in sync with data/pricing.json (enforced by tests/baseline.test.cjs). -->
         <div class="pricing-cards">
 
           <div class="pricing-card animate-on-scroll">
             <div class="pc-name">Monthly</div>
             <div class="pc-price-row">
-              <span class="pc-amount" data-price="monthly">£2.99</span>
+              <span class="pc-amount" data-price="monthly">{{ pricing.derived.monthly }}</span>
               <span class="pc-period">/ month</span>
             </div>
             <div class="pc-billing">Billed monthly. Cancel anytime.</div>
@@ -254,13 +259,13 @@
           </div>
 
           <div class="pricing-card pricing-card--featured animate-on-scroll">
-            <div class="pc-badge">Best value &middot; Save <span data-price="annual-saving-percent">30</span>%</div>
+            <div class="pc-badge">Best value &middot; Save <span data-price="annual-saving-percent">{{ pricing.derived.annualSavingPercent }}</span>%</div>
             <div class="pc-name">Annual</div>
             <div class="pc-price-row">
-              <span class="pc-amount" data-price="annual">£24.99</span>
+              <span class="pc-amount" data-price="annual">{{ pricing.derived.annual }}</span>
               <span class="pc-period">/ year</span>
             </div>
-            <div class="pc-equiv">Works out at about <span data-price="annual-monthly-equivalent">£2.08</span> a month</div>
+            <div class="pc-equiv">Works out at about <span data-price="annual-monthly-equivalent">{{ pricing.derived.annualMonthlyEquivalent }}</span> a month</div>
             <div class="pc-billing">Billed annually. Cancel anytime.</div>
             <ul class="pc-features pc-features--light" role="list">
               <li>
@@ -273,7 +278,7 @@
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                <span>Save <span data-price="annual-saving-amount">£10.89</span> a year compared with paying monthly</span>
+                <span>Save <span data-price="annual-saving-amount">{{ pricing.derived.annualSavingAmount }}</span> a year compared with paying monthly</span>
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -609,56 +614,7 @@
   <!-- ============================================================
        FOOTER
   ============================================================ -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-
-        <div class="footer-brand">
-          <a href="#" class="nav-logo footer-logo">
-            <img class="logo-icon" src="/images/brand/equalize-logo-64.png" srcset="/images/brand/equalize-logo-64.png 1x, /images/brand/equalize-logo-128.png 2x" width="36" height="36" alt="">
-            <span class="logo-text">Equalize</span>
-          </a>
-          <p class="footer-tagline">Your household, in balance.</p>
-          <p class="footer-desc">A household management app for couples, families, housemates and shared homes.</p>
-          <a href="mailto:hello@equalizeapp.com" class="footer-email">hello@equalizeapp.com</a>
-        </div>
-
-        <div class="footer-col">
-          <h4>Product</h4>
-          <ul role="list">
-            <li><a href="#features">Features</a></li>
-            <li><a href="#how-it-works">How it works</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#faq">FAQ</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Company</h4>
-          <ul role="list">
-            <li><a href="mailto:hello@equalizeapp.com">Contact</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <ul role="list">
-            <li><a href="privacy.html">Privacy Policy</a></li>
-            <li><a href="terms.html">Terms &amp; Conditions</a></li>
-            <li><a href="account-deletion.html">Account &amp; Data Deletion</a></li>
-            <li><a href="equalize-insights.html">Equalize Insights</a></li>
-            <li><a href="trust.html">Trust Principles</a></li>
-          </ul>
-        </div>
-
-      </div>
-
-      <div class="footer-bottom">
-        <p>&copy; 2026 Equalize. All rights reserved.</p>
-        <p>Made for fairer shared homes.</p>
-      </div>
-    </div>
-  </footer>
+{% set homeHref = "#" %}{% set sectionPrefix = "" %}{% include "partials/footer.njk" %}
 
   <script src="script.js"></script>
 </body>

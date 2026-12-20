@@ -18,6 +18,11 @@ if (!commit) { console.error('usage: make-preview-check.cjs <commit>'); process.
 const repo = path.resolve(__dirname, '..');
 const git = (...args) => execFileSync('git', args, { cwd: repo, maxBuffer: 64 * 1024 * 1024 });
 const sha = git('rev-parse', '--short', commit).toString().trim();
+if (git('ls-tree', '--name-only', commit).toString().split('\n').includes('eleventy.config.cjs')) {
+  console.error(`${sha} is an Eleventy-source commit; its served files exist only after a build. ` +
+    'Use the static W02 baseline (4f24a43) as the reference: W03 must serve byte-identical files.');
+  process.exit(2);
+}
 const ignored = git('show', `${commit}:.vercelignore`).toString().split(/\r?\n/).map(l => l.trim().replace(/\/$/, '')).filter(Boolean);
 const NOT_SERVED = new Set(['.gitignore', '.vercelignore', 'vercel.json', 'package.json', 'package-lock.json', 'eleventy.config.cjs', '.eleventyignore']);
 const files = git('ls-tree', '-r', '--name-only', commit).toString().split('\n').filter(Boolean)

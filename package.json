@@ -1,0 +1,17 @@
+{
+  "name": "equalize-website",
+  "private": true,
+  "description": "equalizeapp.com, built with Eleventy into static files in _site/.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "eleventy",
+    "test": "eleventy --quiet && node --test tests/parity.test.cjs tests/launch.test.cjs tests/campaign-auto.test.cjs tests/baseline.test.cjs",
+    "preview": "eleventy --quiet && node scripts/local-preview.cjs",
+    "check:pricing": "node scripts/check-pricing-release.cjs _site/index.html"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8"
+  }
+}

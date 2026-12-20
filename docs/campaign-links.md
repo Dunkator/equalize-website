@@ -188,7 +188,7 @@ package ID unchanged. Do not put the UTMs outside `referrer` or encode the compl
 store URL. Use the existing builders offline to avoid manual encoding errors:
 
 ```powershell
-node -e "const c=require('./v/campaign.js').validateId(process.argv[1]); if(!c) throw Error('Invalid campaign ID'); const s=require('./store-links.js'); console.log('Google Play: '+s.googleUrl(c)); console.log('App Store: '+s.appleUrl(c));" ph-launch-20261217-p01
+node -e "const c=require('./src/v/campaign.js').validateId(process.argv[1]); if(!c) throw Error('Invalid campaign ID'); const s=require('./src/store-links.js'); console.log('Google Play: '+s.googleUrl(c)); console.log('App Store: '+s.appleUrl(c));" ph-launch-20261217-p01
 ```
 
 Run this from the website repository and replace the final argument with the

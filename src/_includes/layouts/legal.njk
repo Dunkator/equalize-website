@@ -1,0 +1,61 @@
+{#- Shared layout for the legal pages. Output must stay byte-identical to the W02 baseline (tests/parity.test.cjs). -#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ description | escape }}">
+  <meta name="theme-color" content="#52B788">
+  <title>{{ title | escape }}</title>
+{% include "partials/icons.njk" %}
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title | escape }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="/analytics.js"></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="container nav-inner">
+
+      <a href="/" class="nav-logo">
+        <img class="logo-icon" src="/images/brand/equalize-logo-64.png" srcset="/images/brand/equalize-logo-64.png 1x, /images/brand/equalize-logo-128.png 2x" width="36" height="36" alt="">
+        <span class="logo-text">Equalize</span>
+      </a>
+
+      <ul class="nav-links" role="list">
+        <li><a href="/#features">Features</a></li>
+        <li><a href="/#how-it-works">How it works</a></li>
+        <li><a href="/#pricing">Pricing</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/#download" class="btn btn-primary">Start free trial</a>
+      </div>
+
+      <a href="/" class="hamburger" aria-label="Back to home">
+        <span></span>
+        <span></span>
+        <span></span>
+      </a>
+
+    </div>
+  </nav>
+
+  <main>
+{{ content | safe }}  </main>
+
+{% set homeHref = "/" %}{% set sectionPrefix = "/" %}{% include "partials/footer.njk" %}
+
+{% if bodyEndInclude %}{% include bodyEndInclude %}
+{% endif %}  <script src="script.js"></script>
+</body>
+</html>

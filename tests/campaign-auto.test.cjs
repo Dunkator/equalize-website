@@ -4,10 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
-const root = path.resolve(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const campaigns = require('../v/campaign.js');
-const stores = require('../store-links.js');
+const { root, read } = require('./helpers/paths.cjs'); // served files: _site/; repo files: root
+const campaigns = require('../src/v/campaign.js');
+const stores = require('../src/store-links.js');
 
 // Exercise production script order, DOM readiness, history, timer, link handlers
 // and the real analytics wrapper together, without contacting any marketplace.

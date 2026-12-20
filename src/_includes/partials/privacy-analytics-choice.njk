@@ -1,0 +1,40 @@
+  <script>
+    (function () {
+      var analytics = window.EqualizeAnalytics;
+      var box = document.getElementById('analytics-choice');
+      var status = document.getElementById('analytics-choice-status');
+      var button = document.getElementById('analytics-choice-button');
+      if (!analytics || !box || !status || !button) return;
+
+      function render() {
+        if (analytics.browserSignalsOptOut()) {
+          status.textContent = 'Your browser is sending a Global Privacy Control or Do Not Track signal, so website analytics is off.';
+          button.hidden = true;
+        } else if (analytics.hasOptedOut()) {
+          status.textContent = 'Website analytics is turned off in this browser.';
+          button.textContent = 'Turn website analytics back on';
+          button.hidden = false;
+        } else {
+          status.textContent = 'Website analytics is currently on in this browser.';
+          button.textContent = 'Turn off website analytics';
+          button.hidden = false;
+        }
+      }
+
+      button.addEventListener('click', function () {
+        var turningOff = !analytics.hasOptedOut();
+        if (!analytics.setOptOut(turningOff)) {
+          status.textContent = 'Your browser did not allow us to save this setting. You can use Global Privacy Control or a content blocker instead.';
+          return;
+        }
+        render();
+        if (turningOff) {
+          // Reload so the analytics script already on this page stops.
+          window.location.reload();
+        }
+      });
+
+      box.hidden = false;
+      render();
+    })();
+  </script>

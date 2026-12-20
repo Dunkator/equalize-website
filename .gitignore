@@ -1,3 +1,4 @@
 .local/
 .vercel/
 node_modules/
+_site/

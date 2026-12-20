@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const root = path.resolve(__dirname, '..');
-const read = name => fs.readFileSync(path.join(root, name), 'utf8');
-const stores = require('../store-links.js');
-const campaigns = require('../v/campaign.js');
-const fallback = require('../link-fallback.js');
+const paths = require('./helpers/paths.cjs'); // served files: _site/; repo files: root
+const { root, read } = paths;
+const stores = require('../src/store-links.js');
+const campaigns = require('../src/v/campaign.js');
+const fallback = require('../src/link-fallback.js');
 const apple = 'https://apps.apple.com/app/id6822657088';
 const google = 'https://play.google.com/store/apps/details?id=com.equalizehousehold.app';
 
@@ -245,7 +245,7 @@ test('static download links survive JavaScript failure; all local assets and anc
     for (const match of html.matchAll(/(?:src|href)="(\/[^"?#]*|images\/[^"?#]*|[a-z-]+\.(?:js|css|html|svg))"/g)) {
       const asset = match[1];
       if (asset === '/') continue;
-      assert.ok(fs.existsSync(path.join(root, asset.replace(/^\//, ''))), `${file}: ${asset}`);
+      assert.ok(fs.existsSync(path.join(paths.SITE, asset.replace(/^\//, ''))), `${file}: ${asset}`);
     }
   }
   const home = read('index.html');
@@ -313,11 +313,11 @@ test('every page uses the official logo and icon set; no legacy logo or favicon 
     for (const match of html.matchAll(/<img class="logo-icon"[^>]*>/g)) {
       assert.match(match[0], /width="36" height="36" alt=""/, file);
       for (const src of match[0].matchAll(/\/images\/brand\/[\w.-]+\.png/g)) {
-        assert.ok(fs.existsSync(path.join(root, src[0].slice(1))), `${file}: ${src[0]}`);
+        assert.ok(fs.existsSync(path.join(paths.SITE, src[0].slice(1))), `${file}: ${src[0]}`);
       }
     }
   }
   const manifest = JSON.parse(read('site.webmanifest'));
-  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, icon.src.slice(1))), icon.src);
-  assert.ok(!fs.existsSync(path.join(root, 'favicon.svg')));
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(paths.SITE, icon.src.slice(1))), icon.src);
+  assert.ok(!fs.existsSync(path.join(paths.SITE, 'favicon.svg')));
 });

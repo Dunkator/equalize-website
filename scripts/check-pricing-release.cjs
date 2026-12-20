@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Pricing release gate. Run before promoting any deployment that shows prices:
-     node scripts/check-pricing-release.cjs [path/to/index.html]
+     npm run build && node scripts/check-pricing-release.cjs [path/to/index.html]
    PASS          every store has verifiedLiveOn and no transitional notice remains.
    TRANSITIONAL  at least one store is verified live, and the homepage notice
                  accurately states which stores have the new prices, the
@@ -13,7 +13,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { derive, transition } = require('../data/pricing.cjs');
 
-const htmlPath = process.argv[2] || path.join(__dirname, '..', 'index.html');
+// Checks the built homepage (run `npm run build` first) unless a path is given.
+const htmlPath = process.argv[2] || path.join(__dirname, '..', '_site', 'index.html');
+if (!fs.existsSync(htmlPath)) { console.log(`BLOCKED: ${htmlPath} not found; run npm run build first.`); process.exit(1); }
 const html = fs.readFileSync(htmlPath, 'utf8');
 const d = derive();
 const t = transition();

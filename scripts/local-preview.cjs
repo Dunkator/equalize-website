@@ -7,19 +7,22 @@
    regression tests only; production behaviour must still be confirmed on a
    protected Vercel Preview before promotion.
 
-   Usage: node scripts/local-preview.cjs [port]   (default 4173, localhost only)
+   Usage: npm run preview   (builds, then serves _site/ on port 4173)
+      or: node scripts/local-preview.cjs [port]   (serves the existing _site/)
    No dependencies, no network calls, read-only. Excluded from deployments
    by .vercelignore. Analytics cannot send data locally because Vercel's
-   /_vercel/insights endpoints do not exist here. */
+   /_vercel/insights endpoints do not exist here. Because the CSP includes
+   upgrade-insecure-requests, browsers follow redirects (e.g. /index.html)
+   to https:// locally and fail; that does not happen on HTTPS deployments. */
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..');
-const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
-const IGNORED = fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8')
-  .split(/\r?\n/).map(line => line.trim().replace(/\/$/, '')).filter(Boolean);
+const REPO = path.resolve(__dirname, '..');
+// Vercel serves only the build output (vercel.json "outputDirectory").
+const CONFIG = JSON.parse(fs.readFileSync(path.join(REPO, 'vercel.json'), 'utf8'));
+const ROOT = path.join(REPO, CONFIG.outputDirectory || '.');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -38,9 +41,7 @@ function toRegExp(source) {
 
 function deployable(rel) {
   const top = rel.split('/')[0];
-  if (top.startsWith('.') && top !== '.well-known') return false;
-  if (rel === 'vercel.json') return false; // Vercel never serves its config (404 in production).
-  return !IGNORED.includes(top);
+  return !(top.startsWith('.') && top !== '.well-known');
 }
 
 function staticFile(pathname) {

@@ -43,7 +43,8 @@ function transition(data = pricing, today = new Date().toISOString().slice(0, 10
   const stores = Object.entries(data.stores).map(([key, s]) => ({ key, ...s }));
   const live = stores.filter(s => isIsoDate(s.verifiedLiveOn) && s.verifiedLiveOn <= today);
   const pending = stores.filter(s => !live.includes(s)).map(s => ({
-    key: s.key, label: s.label, scheduledFrom: s.scheduledFrom || null,
+    key: s.key, label: s.label, slug: s.key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()),
+    scheduledFrom: s.scheduledFrom || null,
     scheduledFromText: isIsoDate(s.scheduledFrom) ? longDate(s.scheduledFrom) : null,
     scheduleHasPassed: isIsoDate(s.scheduledFrom) && s.scheduledFrom < today,
     currentMonthly: s.currentPrices ? format(pence(s.currentPrices.monthly)) : null,
