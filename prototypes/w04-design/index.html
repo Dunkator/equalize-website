@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>W04 design review board — Equalize website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   W04 review board. NOT production code and NOT served by Eleventy.
+   Mock-ups use container queries so the same markup can be shown at
+   desktop and 390 px widths side by side; production uses @media with the
+   breakpoints in docs/w04-design-system-ia.md §10.4.
+   ===================================================================== */
+:root{
+  --green:#52B788; --green-strong:#307354; --green-deeper:#2D6A4F; --green-light:#D8F3DC; --green-tint:#EAF7EE;
+  --text:#1F2937; --text-body:#374151; --text-muted-strong:#4B5563; --text-light:#5F6B7A; --text-muted:#6B7280;
+  --bg:#F8FAFC; --white:#fff; --border:#E5E7EB; --border-strong:#8A94A3;
+  --danger:#B42318; --danger-bg:#FEF3F2; --warning:#8A4B00; --warning-bg:#FFF7E6; --info:#1D4E89; --info-bg:#EEF4FB;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px; --space-9:96px;
+  --radius-sm:6px; --radius:12px; --radius-lg:18px; --radius-xl:28px;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.05); --shadow-sm:0 1px 4px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --container:1160px; --container-tool:880px; --measure:720px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:#E9EDF1;color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.6}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--green-deeper);outline-offset:2px}
+
+/* ---------- Board chrome ---------- */
+.board{max-width:1320px;margin:0 auto;padding:40px 24px 120px}
+.board-head{background:#1A2332;color:#fff;border-radius:var(--radius-lg);padding:40px;margin-bottom:40px}
+.board-head h1{margin:0 0 8px;font-size:2rem;letter-spacing:-.02em}
+.board-head p{margin:0;color:#C7D0DB;max-width:760px}
+.board-head .status{display:inline-block;margin-bottom:16px;font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--green-strong);padding:4px 12px;border-radius:100px}
+.board-toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding:0;list-style:none}
+.board-toc a{color:#fff;font-size:.875rem;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:100px;text-decoration:none}
+.board-toc a:hover{background:rgba(255,255,255,.1)}
+.board-sec{margin-bottom:72px}
+.board-sec>h2{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 6px}
+.board-sec>.lead{margin:0 0 24px;color:var(--text-muted-strong);max-width:860px}
+.panel{background:#fff;border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-xs);margin-bottom:20px}
+.panel h3{margin:0 0 16px;font-size:1rem;letter-spacing:-.01em}
+.notes{margin:12px 0 0;padding:16px 20px 16px 36px;background:#FFFBEA;border:1px solid #F1E3A6;border-radius:var(--radius);font-size:.875rem;color:#4B4320}
+.notes li{margin:2px 0}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.frame-wrap{display:flex;flex-direction:column;gap:8px}
+.frame-label{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted-strong)}
+.frame{container-type:inline-size;background:var(--bg);border:1px solid #CBD2D9;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,.08)}
+.frame--desktop{width:100%}
+.frame--mobile{width:390px;max-width:100%}
+
+/* Swatches & foundations */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.sw{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:.8125rem}
+.sw-chip{height:64px;display:flex;align-items:flex-end;padding:8px 10px;font-weight:600}
+.sw-meta{padding:8px 10px;background:#fff}
+.sw-meta b{display:block;font-size:.8125rem}
+.sw-meta span{color:var(--text-light)}
+.new{display:inline-block;font-size:.6875rem;font-weight:700;color:var(--green-deeper);background:var(--green-light);border-radius:100px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.type-row{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--border)}
+.type-row:first-child{border-top:0}
+.type-row code{font-size:.75rem;color:var(--text-light)}
+.space-row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.space-row div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;color:var(--text-light)}
+.space-row i{display:block;background:var(--green);border-radius:2px;width:16px}
+.shape-row{display:flex;gap:16px;flex-wrap:wrap}
+.shape-row div{width:120px;height:72px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--text-muted-strong);text-align:center}
+
+/* =====================================================================
+   SITE COMPONENTS (scoped to .site)
+   ===================================================================== */
+.site{font-family:var(--font);color:var(--text);background:var(--bg);font-size:16px}
+.site h1,.site h2,.site h3,.site h4,.site p{margin:0}
+.site p{color:var(--text-muted-strong);line-height:1.7}
+.site a{color:inherit}
+.s-container{max-width:var(--container);margin-inline:auto;padding-inline:24px}
+.s-narrow{max-width:var(--container-tool);margin-inline:auto}
+.s-measure{max-width:var(--measure)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ico{width:20px;height:20px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Buttons (mirrors existing .btn family) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:var(--radius);font:600 .9375rem/1.2 var(--font);border:2px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--green-strong);border-color:var(--green-strong);color:#fff}
+.btn-primary:hover{background:var(--green-deeper);border-color:var(--green-deeper)}
+.btn-outline{background:transparent;border-color:var(--green-strong);color:var(--green-strong)}
+.btn-outline:hover{background:var(--green-light)}
+.btn-secondary{background:#fff;border-color:var(--border-strong);color:var(--text)}
+.btn-secondary:hover{background:var(--bg)}
+.btn-link{background:none;border:0;padding-inline:4px;color:var(--green-strong);text-decoration:underline;text-underline-offset:3px}
+.btn-white{background:#fff;color:var(--green-deeper);border-color:#fff}
+.btn[disabled]{background:#F3F4F6;border-color:#E5E7EB;color:#6B7280;cursor:not-allowed}
+.btn-sm{min-height:36px;padding:6px 14px;font-size:.875rem}
+
+/* Header */
+.s-nav{background:rgba(248,250,252,.97);border-bottom:1px solid var(--border)}
+.s-nav-inner{display:flex;align-items:center;gap:28px;height:68px}
+.s-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.125rem;letter-spacing:-.02em;text-decoration:none;flex-shrink:0}
+.s-logo img{width:34px;height:34px}
+.s-links{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+.s-links a{display:block;padding:8px 12px;font-size:.9375rem;font-weight:500;color:var(--text-muted-strong);border-radius:var(--radius-sm);text-decoration:none}
+.s-links a:hover{background:#F3F4F6;color:var(--text)}
+.s-links a[aria-current="page"]{color:var(--text);box-shadow:inset 0 -2px 0 var(--green-strong);border-radius:0}
+.s-nav-cta{margin-left:auto}
+.s-menu-btn{display:none;margin-left:auto;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--border-strong);background:#fff;border-radius:var(--radius);font:600 .9375rem var(--font);color:var(--text)}
+@container (max-width:768px){
+  .s-links,.s-nav-cta{display:none}
+  .s-menu-btn{display:inline-flex}
+  .s-nav-inner{height:60px}
+}
+@container (max-width:1023px) and (min-width:769px){ .s-links li.hide-md{display:none} }
+
+/* Breadcrumb */
+.crumbs ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;font-size:.875rem;color:var(--text-light)}
+.crumbs li+li::before{content:"›";margin-right:6px;color:var(--text-light)}
+.crumbs a{color:var(--green-strong);text-decoration:underline;text-underline-offset:3px}
+.crumbs [aria-current]{color:var(--text-muted-strong)}
+
+/* Page header */
+.page-head{padding:32px 0 28px}
+.eyebrow{display:inline-block;font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--green-deeper);background:var(--green-light);padding:5px 12px;border-radius:100px;margin:20px 0 14px}
+.h1{font-size:clamp(2rem,4.2cqi,2.75rem);font-weight:800;line-height:1.15;letter-spacing:-.025em;color:var(--text)}
+.lede{font-size:1.125rem;margin-top:12px!important;max-width:680px}
+.promise{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;margin:18px 0 0;padding:0}
+.promise li{display:flex;align-items:center;gap:6px;font-size:.875rem;font-weight:500;color:var(--text-muted-strong)}
+.promise .ico{width:18px;height:18px;color:var(--green-strong)}
+
+/* Workspace */
+.workspace{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);padding:28px}
+@container (max-width:640px){ .workspace{padding:18px;border-radius:var(--radius)} }
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--info-bg);color:var(--info);border-radius:var(--radius);padding:12px 14px;font-size:.875rem;line-height:1.55;margin-bottom:24px}
+.notice .ico{margin-top:1px;color:var(--info)}
+.notice p{color:var(--info)!important}
+.step{border:0;margin:0 0 26px;padding:0;min-width:0}
+.step legend{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.0625rem;margin-bottom:14px;padding:0}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--green-strong);color:#fff;font-size:.875rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@container (max-width:640px){ .fgrid{grid-template-columns:1fr} }
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lbl{font-size:.9375rem;font-weight:600;color:var(--text)}
+.hint{font-size:.875rem;color:var(--text-light);line-height:1.45}
+.input,.select{width:100%;min-height:44px;padding:10px 12px;font:400 1rem var(--font);color:var(--text);background:#fff;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm)}
+.input:focus{outline:3px solid var(--green-deeper);outline-offset:1px;border-color:var(--green-deeper)}
+.money{display:flex;align-items:stretch}
+.money span{display:flex;align-items:center;padding:0 12px;background:#F3F4F6;border:1.5px solid var(--border-strong);border-right:0;border-radius:var(--radius-sm) 0 0 var(--radius-sm);font-weight:600;color:var(--text-muted-strong)}
+.money .input{border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-variant-numeric:tabular-nums}
+.field--error .input,.field--error .money span{border-color:var(--danger)}
+.ferr{display:flex;gap:6px;align-items:flex-start;color:var(--danger);font-size:.875rem;font-weight:600}
+.ferr .ico{width:18px;height:18px}
+
+/* Radio cards */
+.rcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@container (max-width:640px){ .rcards{grid-template-columns:1fr} }
+.rcard{position:relative;display:flex;gap:10px;align-items:flex-start;padding:14px;border:1.5px solid var(--border-strong);border-radius:var(--radius);background:#fff;cursor:pointer}
+.rcard input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--green-strong)}
+.rcard b{display:block;font-size:.9375rem}
+.rcard small{display:block;color:var(--text-light);font-size:.8125rem;line-height:1.45;margin-top:2px}
+.rcard.is-selected{border:2px solid var(--green-strong);background:var(--green-tint);padding:13.5px}
+
+/* Member rows */
+.members{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg)}
+@container (max-width:640px){ .mrow{grid-template-columns:1fr} .mrow .btn{justify-self:start} }
+.add-row{margin-top:10px}
+
+/* Disclosure */
+.more{border:1px solid var(--border);border-radius:var(--radius);margin:0 0 24px;background:#fff}
+.more summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:.9375rem;display:flex;justify-content:space-between;gap:12px;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary small{font-weight:400;color:var(--text-light)}
+
+/* Action bar */
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:20px;border-top:1px solid var(--border)}
+@container (max-width:640px){ .actions .btn{width:100%} }
+
+/* Error summary */
+.esum{border:2px solid var(--danger);background:var(--danger-bg);border-radius:var(--radius);padding:16px 18px;margin-bottom:24px}
+.esum h2{display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--danger)}
+.esum ul{margin:8px 0 0;padding-left:28px}
+.esum a{color:var(--danger);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Callouts */
+.callout{display:flex;gap:10px;align-items:flex-start;border-radius:var(--radius);padding:14px 16px;font-size:.9375rem;line-height:1.6}
+.callout b{display:block}
+.callout--tip{background:var(--green-tint);color:var(--green-deeper)}
+.callout--warn{background:var(--warning-bg);color:var(--warning)}
+.callout--note{background:var(--info-bg);color:var(--info)}
+.callout p{color:inherit!important}
+
+/* Result */
+.result{margin-top:28px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;box-shadow:var(--shadow-xs)}
+@container (max-width:640px){ .result{padding:18px;border-radius:var(--radius)} }
+.result h2{font-size:1.5rem;letter-spacing:-.02em}
+.rstatus{font-size:.9375rem;margin-top:4px!important}
+.stale{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warning-bg);color:var(--warning);border:1px solid #F0D9A8;border-radius:var(--radius);padding:10px 14px;margin:16px 0 0;font-size:.875rem;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+@container (max-width:640px){ .tiles{grid-template-columns:1fr 1fr} .tiles .tile:first-child{grid-column:1/-1} }
+.tile{background:var(--green-tint);border-radius:var(--radius);padding:14px 16px}
+.tile span{display:block;font-size:.8125rem;font-weight:600;color:var(--text-muted-strong)}
+.tile b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)}
+.tile small{color:var(--text-muted-strong);font-size:.8125rem}
+table.data{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9375rem}
+table.data caption{text-align:left;font-weight:700;padding-bottom:8px}
+@container (max-width:640px){ table.data caption{display:block;width:100%} }
+table.data th,table.data td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+table.data thead th{font-size:.8125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted-strong);background:var(--bg)}
+table.data td.num,table.data th.num{text-align:right}
+table.data tfoot td{font-weight:700;border-bottom:0}
+@container (max-width:640px){
+  table.data thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  table.data,table.data tbody,table.data tr,table.data td,table.data tfoot{display:block;width:100%}
+  table.data tr{border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;margin-bottom:10px;background:#fff}
+  table.data td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-light,#F3F4F6);padding:8px 0}
+  table.data td:last-child{border-bottom:0}
+  table.data td::before{content:attr(data-label);font-weight:600;color:var(--text-muted-strong)}
+  table.data td.num{text-align:right}
+}
+.how{margin-top:18px;border-top:1px solid var(--border)}
+.how summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--green-strong)}
+
+/* Export bar */
+.export{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px;padding:14px;background:var(--bg);border-radius:var(--radius)}
+.export .grow{flex:1 1 220px;font-size:.8125rem;color:var(--text-light)}
+@container (max-width:640px){ .export .btn{flex:1 1 100%} }
+
+/* App bridge (after result only) */
+.bridge{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px 20px;border:1px solid var(--green-light);background:var(--green-tint);border-radius:var(--radius)}
+.bridge img{width:40px;height:40px;border-radius:10px}
+.bridge p{font-size:.9375rem;color:var(--text)!important}
+.bridge small{display:block;color:var(--text-light);font-size:.8125rem;margin-top:2px}
+.bridge .btn{margin-left:auto}
+@container (max-width:640px){ .bridge{flex-wrap:wrap} .bridge .btn{margin-left:0;width:100%} }
+
+/* Education */
+.edu{padding:56px 0 24px}
+.edu h2{font-size:clamp(1.5rem,3cqi,2rem);letter-spacing:-.02em;margin-bottom:12px}
+.edu h3{font-size:1.125rem;margin:22px 0 8px}
+.prose p{color:var(--text-body);font-size:1.0625rem;margin-bottom:14px}
+.example{border:1px solid var(--border);border-radius:var(--radius);background:#fff;padding:18px 20px;margin:16px 0}
+.example h4{font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;color:var(--green-deeper);margin-bottom:6px}
+.example ol{margin:6px 0 0;padding-left:20px;color:var(--text-body);font-variant-numeric:tabular-nums}
+.faq{border-top:1px solid var(--border);margin-top:12px}
+.faq details{border-bottom:1px solid var(--border)}
+.faq summary{padding:16px 0;font-weight:600;cursor:pointer}
+.faq details p{padding-bottom:14px}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@container (max-width:1023px){ .cards{grid-template-columns:repeat(2,1fr)} }
+@container (max-width:640px){ .cards{grid-template-columns:1fr} }
+.cards--4{grid-template-columns:repeat(4,1fr)}
+@container (max-width:1023px){ .cards--4{grid-template-columns:repeat(2,1fr)} }
+@container (max-width:640px){ .cards--4{grid-template-columns:1fr} }
+.tcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);transition:box-shadow .2s,border-color .2s}
+.tcard:hover{border-color:var(--green);box-shadow:var(--shadow-sm)}
+.tcard:focus-within{outline:3px solid var(--green-deeper);outline-offset:2px}
+.tcard-ico{width:40px;height:40px;border-radius:10px;background:var(--green-light);color:var(--green-deeper);display:flex;align-items:center;justify-content:center}
+.tcard h3{font-size:1.0625rem;letter-spacing:-.01em}
+.tcard h3 a{text-decoration:none;color:var(--text)}
+.tcard h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tcard h3 a:focus-visible{outline:none}
+.tcard p{font-size:.9375rem;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding:0;list-style:none}
+.tags li{font-size:.75rem;font-weight:600;color:var(--text-muted-strong);background:#F3F4F6;border-radius:100px;padding:3px 10px}
+.gcard .kind{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green-deeper)}
+
+/* Hub */
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:22px 0 0;padding:0}
+.chips a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:1.5px solid var(--border-strong);border-radius:100px;font-size:.875rem;font-weight:600;text-decoration:none;background:#fff}
+.chips a:hover{border-color:var(--green-strong);color:var(--green-strong)}
+.chips small{color:var(--text-light);font-weight:500}
+.cat{padding:36px 0 8px}
+.cat-head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.cat-head h2{font-size:1.5rem;letter-spacing:-.02em}
+.cat>p{margin-bottom:18px!important}
+
+/* App section (end of content pages) */
+.appsec{margin:56px 0 0;background:var(--green-tint);border-top:1px solid var(--green-light)}
+.appsec-inner{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center;padding:48px 0}
+@container (max-width:768px){ .appsec-inner{grid-template-columns:1fr;gap:24px;padding:36px 0} }
+.appsec h2{font-size:clamp(1.5rem,3cqi,2rem);letter-spacing:-.02em}
+.appsec ul{margin:16px 0 20px;padding:0;list-style:none;display:grid;gap:8px}
+.appsec li{display:flex;gap:8px;align-items:flex-start;color:var(--text-body);font-size:.9375rem}
+.appsec li .ico{color:var(--green-strong);margin-top:2px}
+.badges{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.badges img{height:44px;width:auto}
+.badges .gp{height:62px;margin:-9px 0}
+.appsec-phone{justify-self:center;width:190px;background:#18181B;padding:9px 7px;border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.appsec-phone img{border-radius:23px;aspect-ratio:9/19.5;object-fit:cover}
+@container (max-width:768px){ .appsec-phone{display:none} }
+.fine{font-size:.8125rem;color:var(--text-light)!important;margin-top:12px!important}
+
+/* Footer */
+.s-foot{background:var(--text);color:#fff;padding:40px 0 24px;margin-top:0}
+.s-foot-grid{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:28px}
+@container (max-width:1023px){ .s-foot-grid{grid-template-columns:1fr 1fr} .s-foot-grid>div:first-child{grid-column:1/-1} }
+@container (max-width:640px){ .s-foot-grid{grid-template-columns:1fr} }
+.s-foot h4{font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.75);margin-bottom:10px}
+.s-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:.875rem}
+.s-foot a{color:rgba(255,255,255,.7);text-decoration:none}
+.s-foot p{color:rgba(255,255,255,.7)!important;font-size:.875rem}
+
+/* Homepage mock */
+.hp-hero{background:#fff;padding:56px 0 48px}
+.hp-hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+@container (max-width:1023px){ .hp-hero-grid{grid-template-columns:1fr;text-align:center} .hp-hero-grid .badges,.hp-hero-grid .hp-actions{justify-content:center} .hp-phones{display:none!important} }
+.hp-hero h1{font-size:clamp(2.4rem,5cqi,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.hp-hero .sub{font-size:1.125rem;margin:20px 0 26px!important;color:var(--text-muted)}
+.hp-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.hp-note{font-size:.8125rem;color:var(--text-light)!important;margin-top:12px!important}
+.hp-toolslink{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:.9375rem;font-weight:600;color:var(--green-strong)!important;text-decoration:underline;text-underline-offset:3px}
+.hp-phones{display:flex;justify-content:center;gap:0;position:relative;height:420px}
+.hp-phone{width:190px;background:#18181B;padding:9px 7px;border-radius:32px;box-shadow:0 30px 70px rgba(0,0,0,.22);position:absolute}
+.hp-phone img{border-radius:25px;aspect-ratio:9/19.5;object-fit:cover}
+.hp-phone.a{left:calc(50% - 175px);top:0;transform:rotate(-3deg);z-index:2}
+.hp-phone.b{left:calc(50% - 5px);top:40px;transform:rotate(4deg);width:165px}
+.hp-sec-outline{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:4px 0}
+.hp-outline-item{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px dashed #CBD2D9;border-radius:var(--radius);font-size:.875rem;color:var(--text-muted-strong);background:#fff}
+.hp-outline-item b{color:var(--text)}
+.hp-outline-item.is-new{border:2px solid var(--green-strong);background:var(--green-tint)}
+.hp-band{background:#fff;padding:64px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.hp-band .head{text-align:center;max-width:640px;margin:0 auto 32px}
+.hp-band h2{line-height:1.2;font-size:clamp(1.8rem,3.5cqi,2.4rem);letter-spacing:-.02em;font-weight:700;margin-top:4px}
+.hp-band .head p{margin-top:12px!important;font-size:1.0625rem}
+.center{text-align:center;margin-top:28px}
+
+/* Guide */
+.g-layout{display:grid;grid-template-columns:minmax(0,var(--measure)) 240px;gap:56px;justify-content:space-between}
+@container (max-width:1099px){ .g-layout{grid-template-columns:1fr} .g-rail{display:none} .g-toc-mobile{display:block!important} }
+.g-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.875rem;color:var(--text-light);margin-top:14px}
+.keypoints{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 22px;margin:24px 0}
+.keypoints h2{font-size:1rem!important;margin-bottom:8px!important}
+.keypoints ul{margin:0;padding-left:20px;color:var(--text-body)}
+.keypoints li{margin:4px 0}
+.g-rail nav{position:sticky;top:20px;border-left:2px solid var(--border);padding-left:16px}
+.g-rail h2{font-size:.8125rem!important;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted-strong);margin-bottom:10px!important}
+.g-rail ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.875rem}
+.g-rail a{color:var(--text-muted-strong);text-decoration:none}
+.g-rail a[aria-current]{color:var(--green-strong);font-weight:600}
+.g-toc-mobile{display:none;margin:18px 0}
+.g-toc-mobile summary{cursor:pointer;font-weight:600;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.inline-tool{display:flex;gap:14px;align-items:center;padding:16px 18px;border:1.5px solid var(--green);border-radius:var(--radius-lg);background:#fff;margin:22px 0}
+.inline-tool p{color:var(--text)!important;font-weight:600}
+.inline-tool small{display:block;font-weight:400;color:var(--text-light);font-size:.875rem}
+.inline-tool .btn{margin-left:auto}
+@container (max-width:640px){ .inline-tool{flex-wrap:wrap} .inline-tool .btn{margin-left:0;width:100%} }
+table.compare{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9375rem;background:#fff}
+table.compare th,table.compare td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+table.compare thead th{background:var(--bg)}
+.compare-wrap{overflow-x:auto}
+
+/* Print preview mock */
+.print-mock{background:#fff;width:100%;max-width:560px;aspect-ratio:210/297;border:1px solid #CBD2D9;box-shadow:0 8px 30px rgba(15,23,42,.08);padding:36px 40px;font-size:11px;color:#000;font-family:var(--font)}
+.print-mock h1{font-size:18px;margin:0}
+.print-mock .ph{display:flex;justify-content:space-between;border-bottom:1px solid #000;padding-bottom:8px;margin-bottom:14px;font-size:9.5px}
+.print-mock table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+.print-mock th,.print-mock td{border:1px solid var(--border-strong);padding:6px 8px;text-align:left}
+.print-mock .pf{margin-top:24px;border-top:1px solid #999;padding-top:6px;font-size:9px;color:#333}
+
+@media (max-width:820px){ .type-row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<!-- Icon sprite (inline; production uses an icon() macro emitting inline SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-chores" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+  <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3.5 9"/><path d="M3.5 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5l1.9-2.5"/><path d="M20.5 20v-5h-5"/></symbol>
+</svg>
+
+<div class="board">
+
+  <header class="board-head">
+    <span class="status">W04 · Design proposal · for founder review</span>
+    <h1>Equalize website: design system and information architecture</h1>
+    <p>A visual companion to <code>docs/w04-design-system-ia.md</code>. Direction: <strong>"calm utility"</strong>, an evolution of the current brand for free tools and guides. The homepage stays app-first. Every mock-up below is static and illustrative. Nothing here is served, merged or deployed.</p>
+    <ul class="board-toc">
+      <li><a href="#foundations">1 Foundations</a></li>
+      <li><a href="#components">2 Components</a></li>
+      <li><a href="#homepage">3 Homepage evolution</a></li>
+      <li><a href="#hub">4 Tools hub</a></li>
+      <li><a href="#tool">5 Tool page</a></li>
+      <li><a href="#guide">6 Guide page</a></li>
+      <li><a href="#print">7 Print</a></li>
+    </ul>
+  </header>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="foundations">
+    <h2>1. Foundations</h2>
+    <p class="lead">Existing tokens are kept. New tokens are marked <span class="new">NEW</span>. Ratios are WCAG contrast against white unless stated otherwise.</p>
+
+    <div class="panel">
+      <h3>Colour</h3>
+      <div class="swatches">
+        <div class="sw"><div class="sw-chip" style="background:#52B788;color:#1F2937">Aa</div><div class="sw-meta"><b>--green #52B788</b><span>Decoration and icons only · 2.47 (not for text)</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#307354;color:#fff">Aa</div><div class="sw-meta"><b>--green-strong #307354</b><span>Links, primary buttons · 5.67</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#2D6A4F;color:#fff">Aa</div><div class="sw-meta"><b>--green-deeper #2D6A4F</b><span>Hover, focus ring · 6.39</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#D8F3DC;color:#2D6A4F">Aa</div><div class="sw-meta"><b>--green-light #D8F3DC</b><span>Tints, tags</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#EAF7EE;color:#307354">Aa</div><div class="sw-meta"><b>--green-tint #EAF7EE <span class="new">NEW</span></b><span>Result tiles · strong 5.14</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#1F2937;color:#fff">Aa</div><div class="sw-meta"><b>--text #1F2937</b><span>Headings, data · 14.68</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#374151;color:#fff">Aa</div><div class="sw-meta"><b>--text-body #374151 <span class="new">NEW</span></b><span>Long-form prose · 10.31</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#5F6B7A;color:#fff">Aa</div><div class="sw-meta"><b>--text-light #5F6B7A</b><span>Hints, meta · 5.43</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#fff;color:#1F2937;box-shadow:inset 0 0 0 2px #8A94A3">Aa</div><div class="sw-meta"><b>--border-strong #8A94A3 <span class="new">NEW</span></b><span>Form boundaries · 3.07 (WCAG 1.4.11)</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#fff;color:#1F2937;box-shadow:inset 0 0 0 2px #E5E7EB">Aa</div><div class="sw-meta"><b>--border #E5E7EB</b><span>Dividers only · 1.24</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FEF3F2;color:#B42318">Error</div><div class="sw-meta"><b>--danger #B42318 <span class="new">NEW</span></b><span>6.57 · 6.05 on its tint</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#FFF7E6;color:#8A4B00">Warning</div><div class="sw-meta"><b>--warning #8A4B00 <span class="new">NEW</span></b><span>6.80 · 6.38 on its tint</span></div></div>
+        <div class="sw"><div class="sw-chip" style="background:#EEF4FB;color:#1D4E89">Note</div><div class="sw-meta"><b>--info #1D4E89 <span class="new">NEW</span></b><span>7.58 on its tint</span></div></div>
+      </div>
+      <ul class="notes">
+        <li>Status is never shown by colour alone: always an icon and a word.</li>
+        <li>Money results are worded ("pays", "receives", "£100 more than equal"), never just green or red.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Typography: Inter (existing), weights 400–800</h3>
+      <div class="type-row"><code>Display · homepage only<br>clamp(2.4–3.6rem) / 800</code><div style="font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1.1">Your household, in balance.</div></div>
+      <div class="type-row"><code>H1 page <span class="new">NEW</span><br>clamp(2–2.75rem) / 800</code><div style="font-size:2.5rem;font-weight:800;letter-spacing:-.025em;line-height:1.15">Rent split calculator</div></div>
+      <div class="type-row"><code>H2 content<br>clamp(1.5–2rem) / 700</code><div style="font-size:1.75rem;font-weight:700;letter-spacing:-.02em">How the income method works</div></div>
+      <div class="type-row"><code>H3<br>1.25rem / 700</code><div style="font-size:1.25rem;font-weight:700">Worked example</div></div>
+      <div class="type-row"><code>Lede <span class="new">NEW</span><br>1.125rem / 400</code><div style="font-size:1.125rem;color:#4B5563">Work out each person's share of the rent: equally, by income or by room size.</div></div>
+      <div class="type-row"><code>Prose<br>1.0625rem / 1.7 · --text-body</code><div style="font-size:1.0625rem;color:#374151;max-width:68ch">There's no single fairest way to split rent. The right method is the one everyone in the household understands and agrees to.</div></div>
+      <div class="type-row"><code>Label <span class="new">NEW</span> · Hint<br>.9375rem/600 · .875rem</code><div><div style="font-weight:600">Monthly rent</div><div style="font-size:.875rem;color:#5F6B7A">The total for the whole home, before anyone's share.</div></div></div>
+      <div class="type-row"><code>Figures <span class="new">NEW</span><br>tabular-nums</code><div style="font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:700">£1,200.00 · £800.00 · £400.00</div></div>
+      <div class="type-row"><code>Eyebrow (existing)<br>.8125rem / 600 caps</code><div><span class="eyebrow" style="margin:0">Money &amp; bills</span></div></div>
+    </div>
+
+    <div class="row">
+      <div class="panel" style="flex:1 1 420px">
+        <h3>Spacing scale (4 px base)</h3>
+        <div class="space-row">
+          <div><i style="height:4px"></i>1 · 4</div><div><i style="height:8px"></i>2 · 8</div><div><i style="height:12px"></i>3 · 12</div><div><i style="height:16px"></i>4 · 16</div><div><i style="height:24px"></i>5 · 24</div><div><i style="height:32px"></i>6 · 32</div><div><i style="height:48px"></i>7 · 48</div><div><i style="height:64px"></i>8 · 64</div><div><i style="height:96px"></i>9 · 96</div>
+        </div>
+        <ul class="notes"><li>Containers: page 1160 · tool workspace 880 · reading measure 720.</li><li>Breakpoints: 480 / 640 (tables to cards) / 768 / 1024 / 1100 (guide rail).</li></ul>
+      </div>
+      <div class="panel" style="flex:1 1 420px">
+        <h3>Shape, elevation, focus</h3>
+        <div class="shape-row">
+          <div style="border-radius:6px">radius-sm 6<br>inputs</div>
+          <div style="border-radius:12px">radius 12<br>buttons</div>
+          <div style="border-radius:18px;box-shadow:var(--shadow-xs)">radius-lg 18<br>cards + xs shadow</div>
+          <div style="border-radius:12px;outline:3px solid #2D6A4F;outline-offset:2px">Focus ring<br>3px deeper green</div>
+        </div>
+        <ul class="notes"><li>Content pages use a border and an extra-small shadow. Big shadows and phone frames stay on homepage marketing.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="components">
+    <h2>2. Core components</h2>
+    <p class="lead">These are the building blocks every tool shares. Each becomes a Nunjucks macro, plus a small ES module where it has behaviour. Shown here in their key states.</p>
+
+    <div class="frame frame--desktop site" style="padding:28px">
+      <div class="row" style="gap:32px">
+        <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px">
+          <div class="lbl">Buttons</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="btn btn-primary" type="button">Calculate</button>
+            <button class="btn btn-outline" type="button">See all free tools</button>
+            <button class="btn btn-secondary" type="button"><svg class="ico"><use href="#i-print"/></svg>Print</button>
+            <button class="btn btn-link" type="button">Start over</button>
+            <button class="btn btn-secondary" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>Download CSV</button>
+          </div>
+          <div class="lbl" style="margin-top:8px">Promise strip</div>
+          <ul class="promise" style="margin:0">
+            <li><svg class="ico"><use href="#i-check"/></svg>Free</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>No account</li>
+            <li><svg class="ico"><use href="#i-lock"/></svg>Entries stay in your browser</li>
+            <li><svg class="ico"><use href="#i-print"/></svg>Print or download</li>
+          </ul>
+          <div class="lbl" style="margin-top:8px">Breadcrumb</div>
+          <nav class="crumbs" aria-label="Breadcrumb (example)"><ol><li><a href="#">Home</a></li><li><a href="#">Free tools</a></li><li aria-current="page">Rent split calculator</li></ol></nav>
+        </div>
+        <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
+          <div class="field"><label for="c-rent">Monthly rent</label><span class="hint" id="c-rent-h">The total for the whole home.</span><div class="money"><span aria-hidden="true">£</span><input class="input" id="c-rent" inputmode="decimal" value="1,200.00" aria-describedby="c-rent-h"></div></div>
+          <div class="field field--error"><label for="c-inc">Person 2's income</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="c-inc" inputmode="decimal" value="1.234,50" aria-invalid="true" aria-describedby="c-inc-e"></div><span class="ferr" id="c-inc-e"><svg class="ico"><use href="#i-error"/></svg>Enter an amount like 1234.50 or 1,234.50</span></div>
+        </div>
+        <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:12px">
+          <div class="esum" role="alert" tabindex="-1" style="margin:0"><h2><svg class="ico"><use href="#i-error"/></svg>There is a problem</h2><ul><li><a href="#c-inc">Enter an amount like 1234.50 for Person 2's income</a></li></ul></div>
+          <div class="callout callout--warn"><svg class="ico"><use href="#i-alert"/></svg><div><b>Things to check</b><p>Two tasks have no estimated time, so the daily total is partial.</p></div></div>
+          <div class="callout callout--tip"><svg class="ico"><use href="#i-info"/></svg><div><b>Tip</b><p>Agree whether you're comparing take-home or gross pay first.</p></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px" class="lbl">Radio cards: method choice (native radios, selected state uses a border and a check, not colour alone)</div>
+      <div class="rcards" role="radiogroup" aria-label="Method (example)" style="margin-top:10px">
+        <label class="rcard"><input type="radio" name="cm"><span><b>Equally</b><small>Everyone pays the same.</small></span></label>
+        <label class="rcard is-selected"><input type="radio" name="cm" checked><span><b>By income</b><small>Shares follow each person's income.</small></span></label>
+        <label class="rcard"><input type="radio" name="cm"><span><b>By room size</b><small>Common space shared, rooms by size.</small></span></label>
+      </div>
+
+      <div style="margin-top:28px" class="lbl">Cards (one tab stop each; the whole card is clickable)</div>
+      <div class="cards" style="margin-top:10px">
+        <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h3><a href="#">Rent split calculator</a></h3><p>How should we split the rent?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
+        <article class="tcard gcard"><span class="kind">Guide · 6 min</span><h3><a href="#">Equal or proportional bills? A neutral comparison</a></h3><p>When income-based splitting helps, and the conversations to have first.</p></article>
+        <div class="bridge" style="margin:0;align-self:center"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="40" height="40"><div><p>Splitting more than rent? Equalize keeps a running balance of shared spending.</p><small>App bridge: shown only after a result, never in print.</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="homepage">
+    <h2>3. Homepage evolution</h2>
+    <p class="lead">The app is still the hero. The changes are a new navigation with <b>Free tools</b> and <b>Guides</b>, an optional quiet hero link for visitors who aren't ready for an app, and a new <b>Free tools band</b> before the FAQ.</p>
+
+    <div class="row">
+      <div class="frame-wrap" style="flex:1 1 100%">
+        <span class="frame-label">Desktop · navigation, hero (unchanged message) and new tools band</span>
+        <div class="frame frame--desktop site">
+          <header class="s-nav"><div class="s-container s-nav-inner">
+            <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
+            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#">Free tools</a></li><li><a href="#">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+            <a class="btn btn-primary s-nav-cta" href="#">Start free trial</a>
+            <button class="s-menu-btn" type="button" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
+          </div></header>
+          <section class="hp-hero"><div class="s-container hp-hero-grid">
+            <div>
+              <span class="eyebrow" style="margin-top:0">Household management, simplified</span>
+              <h1>Your household,<br>in balance.</h1>
+              <p class="sub">Equalize helps shared households split spending fairly, manage chores, track shopping and understand their finances, all in one place. One subscription covers everyone.</p>
+              <div class="badges"><img src="../../src/images/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"><img class="gp" src="../../src/images/badges/google-play.png" alt="Get it on Google Play" width="646" height="250"></div>
+              <div class="hp-actions"><a class="btn btn-primary" href="#">Start your free 7-day trial</a><a class="btn btn-secondary" href="#">See how it works</a></div>
+              <p class="hp-note">7-day free trial for eligible new subscribers. Cancel anytime.</p>
+              <a class="hp-toolslink" href="#">Not ready for an app? Try our free household tools <svg class="ico" style="width:16px;height:16px"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="hp-phones" aria-hidden="true">
+              <div class="hp-phone a"><img src="../../src/images/dashboard.jpeg" alt="" width="712" height="1600"></div>
+              <div class="hp-phone b"><img src="../../src/images/money.jpeg" alt="" width="712" height="1600"></div>
+            </div>
+          </div></section>
+          <section class="hp-band"><div class="s-container">
+            <div class="head"><span class="eyebrow" style="margin:0">Free tools</span><h2>Useful on day one, even without the app.</h2><p>Calculators, checklists and schedules for shared homes. Free, no account, and your entries stay in your browser.</p></div>
+            <div class="cards cards--4">
+              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h3><a href="#">Rent split calculator</a></h3><p>How should we split the rent?</p><ul class="tags"><li>Calculator</li></ul></article>
+              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-receipt"/></svg></div><h3><a href="#">Shared expense splitter</a></h3><p>Who owes whom, and how much?</p><ul class="tags"><li>Calculator</li></ul></article>
+              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-chores"/></svg></div><h3><a href="#">Household chores checklist</a></h3><p>What actually needs doing?</p><ul class="tags"><li>Builder</li></ul></article>
+              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-people"/></svg></div><h3><a href="#">Chore chart generator</a></h3><p>Who's responsible for what?</p><ul class="tags"><li>Generator</li></ul></article>
+            </div>
+            <div class="center"><a class="btn btn-outline" href="#">See all free tools</a></div>
+          </div></section>
+        </div>
+      </div>
+
+      <div class="frame-wrap" style="flex:1 1 100%">
+        <span class="frame-label">Section order (proposed)</span>
+        <div class="hp-sec-outline">
+          <div class="hp-outline-item"><b>1</b> Hero <span>(+ optional tools link, D4)</span></div>
+          <div class="hp-outline-item"><b>2</b> Problem</div>
+          <div class="hp-outline-item"><b>3</b> How it works</div>
+          <div class="hp-outline-item"><b>4</b> Features <span>(optional: before pricing, D3)</span></div>
+          <div class="hp-outline-item"><b>5</b> Screenshots</div>
+          <div class="hp-outline-item"><b>6</b> Pricing <span>(data hooks unchanged)</span></div>
+          <div class="hp-outline-item is-new"><b>7</b> <b>NEW</b> Free tools band</div>
+          <div class="hp-outline-item"><b>8</b> FAQ <span>(+1 question on free tools)</span></div>
+          <div class="hp-outline-item"><b>9</b> Final CTA</div>
+        </div>
+        <ul class="notes">
+          <li>The band reuses the hub's tool card, so the two look the same.</li>
+          <li>It starts with four featured Batch 1 tools, and becomes one per category once each category has released tools.</li>
+          <li>No new analytics placement.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="hub">
+    <h2>4. Tools hub, <code>/tools/</code></h2>
+    <p class="lead">One crawlable index grouped by household job. Category chips are plain anchor links. Categories appear only when they have released tools, and there are no "coming soon" cards.</p>
+
+    <div class="row">
+      <div class="frame-wrap" style="flex:1 1 100%">
+        <span class="frame-label">Desktop</span>
+        <div class="frame frame--desktop site">
+          <header class="s-nav"><div class="s-container s-nav-inner">
+            <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
+            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#" aria-current="page">Free tools</a></li><li><a href="#">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+            <a class="btn btn-primary s-nav-cta" href="#">Get the app</a>
+            <button class="s-menu-btn" type="button" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
+          </div></header>
+          <main class="s-container">
+            <div class="page-head">
+              <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li aria-current="page">Free tools</li></ol></nav>
+              <span class="eyebrow">Free tools</span>
+              <h1 class="h1">Free tools for shared households</h1>
+              <p class="lede">Practical calculators, checklists and schedules for splitting costs and sharing the work. Use as many as you like.</p>
+              <ul class="promise"><li><svg class="ico"><use href="#i-check"/></svg>Free</li><li><svg class="ico"><use href="#i-check"/></svg>No account</li><li><svg class="ico"><use href="#i-lock"/></svg>Entries stay in your browser</li><li><svg class="ico"><use href="#i-print"/></svg>Print or download results</li></ul>
+              <ul class="chips"><li><a href="#"><svg class="ico" style="width:16px;height:16px"><use href="#i-money"/></svg>Money &amp; bills <small>3</small></a></li><li><a href="#"><svg class="ico" style="width:16px;height:16px"><use href="#i-chores"/></svg>Chores &amp; cleaning <small>3</small></a></li></ul>
+            </div>
+            <section class="cat" aria-labelledby="cat-money">
+              <div class="cat-head"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h2 id="cat-money">Money &amp; bills</h2></div>
+              <p>Split rent and bills, or work out who owes whom.</p>
+              <div class="cards">
+                <article class="tcard"><h3><a href="#">Rent split calculator</a></h3><p>How should we split the rent: equally, by income or by room size?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
+                <article class="tcard"><h3><a href="#">Income-based bill splitter</a></h3><p>How would bills change if we split by income?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
+                <article class="tcard"><h3><a href="#">Shared expense splitter</a></h3><p>We've all paid for things. Who owes whom?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
+              </div>
+            </section>
+            <section class="cat" aria-labelledby="cat-chores">
+              <div class="cat-head"><div class="tcard-ico"><svg class="ico"><use href="#i-chores"/></svg></div><h2 id="cat-chores">Chores &amp; cleaning</h2></div>
+              <p>Decide what needs doing, when it happens and who's responsible.</p>
+              <div class="cards">
+                <article class="tcard"><h3><a href="#">Household chores checklist</a></h3><p><b>What</b> needs doing? Build a complete, editable list.</p><ul class="tags"><li>Builder</li><li>Printable</li></ul></article>
+                <article class="tcard"><h3><a href="#">Cleaning schedule generator</a></h3><p><b>When</b> should each room be cleaned this month?</p><ul class="tags"><li>Generator</li><li>Printable</li></ul></article>
+                <article class="tcard"><h3><a href="#">Chore chart generator</a></h3><p><b>Who</b> is responsible, with fixed or rotating owners?</p><ul class="tags"><li>Generator</li><li>Printable</li></ul></article>
+              </div>
+            </section>
+          </main>
+          <section class="appsec"><div class="s-container appsec-inner">
+            <div><h2>When it's more than a one-off</h2><ul><li><svg class="ico"><use href="#i-check"/></svg>Log shared expenses and split them equally, by percentage or by custom amount</li><li><svg class="ico"><use href="#i-check"/></svg>Keep a running balance and settle up when it suits you</li><li><svg class="ico"><use href="#i-check"/></svg>Assign chores and track completion together</li></ul><div class="badges"><img src="../../src/images/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"><img class="gp" src="../../src/images/badges/google-play.png" alt="Get it on Google Play" width="646" height="250"></div><p class="fine">The free tools stay free. Equalize is a separate subscription app with a 7-day free trial for eligible new subscribers.</p></div>
+            <div class="appsec-phone"><img src="../../src/images/dashboard.jpeg" alt="Equalize household dashboard" width="712" height="1600"></div>
+          </div></section>
+        </div>
+      </div>
+
+      <div class="frame-wrap">
+        <span class="frame-label">Mobile · 390</span>
+        <div class="frame frame--mobile site">
+          <header class="s-nav"><div class="s-container s-nav-inner">
+            <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
+            <button class="s-menu-btn" type="button" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
+          </div></header>
+          <main class="s-container" style="padding-inline:16px">
+            <div class="page-head">
+              <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li aria-current="page">Free tools</li></ol></nav>
+              <span class="eyebrow">Free tools</span>
+              <h1 class="h1">Free tools for shared households</h1>
+              <p class="lede">Practical calculators, checklists and schedules for splitting costs and sharing the work.</p>
+              <ul class="chips"><li><a href="#">Money &amp; bills <small>3</small></a></li><li><a href="#">Chores &amp; cleaning <small>3</small></a></li></ul>
+            </div>
+            <section class="cat" style="padding-top:12px">
+              <div class="cat-head"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h2>Money &amp; bills</h2></div>
+              <div class="cards" style="margin-top:12px">
+                <article class="tcard"><h3><a href="#">Rent split calculator</a></h3><p>Equally, by income or by room size.</p><ul class="tags"><li>Calculator</li><li>Printable</li></ul></article>
+                <article class="tcard"><h3><a href="#">Income-based bill splitter</a></h3><p>Compare equal and income-based shares.</p><ul class="tags"><li>Calculator</li></ul></article>
+              </div>
+            </section>
+          </main>
+        </div>
+        <ul class="notes" style="max-width:390px"><li>Chips wrap; there is no page-level horizontal scroll at 320 px.</li><li>Cards stack to one column; each is a single tab stop.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="tool">
+    <h2>5. Tool page template (example: rent split calculator)</h2>
+    <p class="lead">Regions follow the W06-P01 order: header → free statement → inputs and explicit action → result and method → export → education → related → app section. The desktop shows the <b>result</b> state with a contextual app bridge. The mobile view shows the <b>error</b> state and the stacked result cards.</p>
+
+    <div class="row">
+      <div class="frame-wrap" style="flex:1 1 100%">
+        <span class="frame-label">Desktop · result state</span>
+        <div class="frame frame--desktop site">
+          <header class="s-nav"><div class="s-container s-nav-inner">
+            <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
+            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#" aria-current="page">Free tools</a></li><li><a href="#">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+            <a class="btn btn-primary s-nav-cta" href="#get-equalize-demo">Get the app</a>
+          </div></header>
+          <main class="s-container">
+            <div class="s-narrow">
+              <div class="page-head">
+                <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li><a href="#">Free tools</a></li><li aria-current="page">Rent split calculator</li></ol></nav>
+                <span class="eyebrow">Money &amp; bills</span>
+                <h1 class="h1">Rent split calculator</h1>
+                <p class="lede">Work out each person's share of the rent: equally, by income or by room size, with a clear breakdown you can print or download.</p>
+                <ul class="promise"><li><svg class="ico"><use href="#i-check"/></svg>Free</li><li><svg class="ico"><use href="#i-check"/></svg>No account</li><li><svg class="ico"><use href="#i-lock"/></svg>Entries stay in your browser</li></ul>
+              </div>
+
+              <form class="workspace" aria-labelledby="ws-h">
+                <h2 id="ws-h" class="sr-only">Calculator</h2>
+                <div class="notice"><svg class="ico"><use href="#i-info"/></svg><p>Your entries are processed in this browser and are not sent to Equalize. Download or print your result before closing the page.</p></div>
+                <fieldset class="step"><legend><span class="step-n">1</span>Rent</legend>
+                  <div class="fgrid">
+                    <div class="field"><label for="d-rent">Rent amount</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="d-rent" inputmode="decimal" value="1,200.00"></div></div>
+                    <div class="field"><label for="d-period">Period</label><select class="select" id="d-period"><option>Monthly</option><option>Weekly</option></select></div>
+                  </div>
+                </fieldset>
+                <fieldset class="step"><legend><span class="step-n">2</span>Method</legend>
+                  <div class="rcards">
+                    <label class="rcard"><input type="radio" name="dm"><span><b>Equally</b><small>Everyone pays the same.</small></span></label>
+                    <label class="rcard is-selected"><input type="radio" name="dm" checked><span><b>By income</b><small>Shares follow income.</small></span></label>
+                    <label class="rcard"><input type="radio" name="dm"><span><b>By room size</b><small>Common space shared equally.</small></span></label>
+                  </div>
+                </fieldset>
+                <fieldset class="step"><legend><span class="step-n">3</span>People and incomes</legend>
+                  <div class="members">
+                    <div class="mrow"><div class="field"><label for="m1n">Name</label><input class="input" id="m1n" value="Alex"></div><div class="field"><label for="m1i">Alex's monthly income</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="m1i" inputmode="decimal" value="2,000.00"></div></div><button class="btn btn-secondary btn-sm" type="button" aria-label="Remove Alex"><svg class="ico"><use href="#i-x"/></svg>Remove</button></div>
+                    <div class="mrow"><div class="field"><label for="m2n">Name</label><input class="input" id="m2n" value="Sam"></div><div class="field"><label for="m2i">Sam's monthly income</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="m2i" inputmode="decimal" value="1,000.00"></div></div><button class="btn btn-secondary btn-sm" type="button" aria-label="Remove Sam"><svg class="ico"><use href="#i-x"/></svg>Remove</button></div>
+                  </div>
+                  <button class="btn btn-link add-row" type="button"><svg class="ico"><use href="#i-plus"/></svg>Add a person</button>
+                </fieldset>
+                <details class="more"><summary>More options <small>Currency · income basis (take-home or gross)</small></summary><div style="padding:0 16px 16px"><p class="hint">Advanced settings are disclosed progressively (founder amendment).</p></div></details>
+                <div class="actions"><button class="btn btn-primary" type="button">Calculate</button><button class="btn btn-link" type="button">Start over</button></div>
+              </form>
+
+              <section class="result" aria-labelledby="res-h">
+                <h2 id="res-h" tabindex="-1">Your result</h2>
+                <p class="rstatus" role="status">Split by income: 2 contributions totalling £1,200.00 a month.</p>
+                <div class="tiles">
+                  <div class="tile"><span>Total rent</span><b>£1,200.00</b><small>Monthly</small></div>
+                  <div class="tile"><span>Alex pays</span><b>£800.00</b><small>about 66.7% of income total</small></div>
+                  <div class="tile"><span>Sam pays</span><b>£400.00</b><small>about 33.3% of income total</small></div>
+                </div>
+                <table class="data">
+                  <caption>Contributions by person</caption>
+                  <thead><tr><th scope="col">Person</th><th scope="col" class="num">Monthly income</th><th scope="col" class="num">Share</th><th scope="col" class="num">Pays</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row" data-label="Person">Alex</th><td class="num" data-label="Monthly income">£2,000.00</td><td class="num" data-label="Share">≈ 66.7%</td><td class="num" data-label="Pays">£800.00</td></tr>
+                    <tr><th scope="row" data-label="Person">Sam</th><td class="num" data-label="Monthly income">£1,000.00</td><td class="num" data-label="Share">≈ 33.3%</td><td class="num" data-label="Pays">£400.00</td></tr>
+                  </tbody>
+                  <tfoot><tr><td>Total</td><td></td><td></td><td class="num">£1,200.00</td></tr></tfoot>
+                </table>
+                <details class="how"><summary>How this was worked out</summary><p>Each person's share is their income divided by the total income, applied to the rent in whole pence. Any leftover penny goes to the person with the largest remainder. Percentages are rounded for display only.</p></details>
+                <div class="export">
+                  <button class="btn btn-secondary btn-sm" type="button"><svg class="ico"><use href="#i-print"/></svg>Print or save as PDF</button>
+                  <button class="btn btn-secondary btn-sm" type="button"><svg class="ico"><use href="#i-download"/></svg>Download CSV</button>
+                  <button class="btn btn-secondary btn-sm" type="button"><svg class="ico"><use href="#i-copy"/></svg>Copy summary</button>
+                  <span class="grow">Raw incomes are left out of exports by default.</span>
+                </div>
+                <div class="bridge"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="40" height="40"><div><p>Splitting more than rent? Equalize keeps a running balance of shared spending, so everyone knows where they stand.</p><small>Your result here isn't saved or sent anywhere. The app is separate.</small></div><a class="btn btn-outline btn-sm" href="#get-equalize-demo">About the app</a></div>
+              </section>
+
+              <section class="edu prose s-measure">
+                <h2>How the three methods work</h2>
+                <p>There's no single fairest way to split rent. Each method below is a starting point for a conversation your household agrees on.</p>
+                <h3>Worked example: by income</h3>
+                <div class="example"><h4>Example</h4><ol><li>Rent £1,200; incomes £2,000 and £1,000 (total £3,000).</li><li>Alex: 2,000 ÷ 3,000 × £1,200 = £800.00</li><li>Sam: 1,000 ÷ 3,000 × £1,200 = £400.00</li></ol></div>
+                <h2 style="margin-top:28px">Questions</h2>
+                <div class="faq"><details><summary>Which method is fairest?</summary><p>None is universally fairest. Choose the one everyone understands and agrees to.</p></details><details><summary>Does this change who is liable on the tenancy?</summary><p>No. It's an agreement between you, not a change to your tenancy.</p></details></div>
+                <h2 style="margin-top:28px">Related tools</h2>
+              </section>
+              <div class="cards" style="margin-top:4px">
+                <article class="tcard"><h3><a href="#">Income-based bill splitter</a></h3><p>Apply the same idea to bills.</p></article>
+                <article class="tcard"><h3><a href="#">Shared expense splitter</a></h3><p>Settle costs you've already paid.</p></article>
+                <article class="tcard gcard"><span class="kind">Guide</span><h3><a href="#">How to split rent: three methods</a></h3></article>
+              </div>
+            </div>
+          </main>
+          <section class="appsec" id="get-equalize-demo"><div class="s-container appsec-inner">
+            <div><h2>Keep your shared costs in balance, every day</h2><ul><li><svg class="ico"><use href="#i-check"/></svg>Log shared expenses and split them equally, by percentage or by custom amount</li><li><svg class="ico"><use href="#i-check"/></svg>See a running balance of who's contributed what</li><li><svg class="ico"><use href="#i-check"/></svg>One subscription covers everyone in your household</li></ul><div class="badges"><img src="../../src/images/badges/app-store.svg" alt="Download on the App Store (opens in a new tab)" width="120" height="40"><img class="gp" src="../../src/images/badges/google-play.png" alt="Get it on Google Play (opens in a new tab)" width="646" height="250"></div><p class="fine">Store links on tool pages open in a new tab, so your entries aren't lost.</p></div>
+            <div class="appsec-phone"><img src="../../src/images/money.jpeg" alt="Equalize expense splitting screen" width="712" height="1600"></div>
+          </div></section>
+          <footer class="s-foot"><div class="s-container s-foot-grid">
+            <div><a class="s-logo" href="#" style="color:#fff"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a><p style="margin-top:8px!important">Your household, in balance.</p></div>
+            <div><h4>Free tools</h4><ul><li><a href="#">Money &amp; bills</a></li><li><a href="#">Chores &amp; cleaning</a></li><li><a href="#">All tools</a></li></ul></div>
+            <div><h4>Guides</h4><ul><li><a href="#">All guides</a></li><li><a href="#">How to split rent</a></li></ul></div>
+            <div><h4>Product</h4><ul><li><a href="#">Features</a></li><li><a href="#">How it works</a></li><li><a href="#">Pricing</a></li><li><a href="#">FAQ</a></li></ul></div>
+            <div><h4>Legal</h4><ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms</a></li><li><a href="#">Trust Principles</a></li></ul></div>
+          </div></footer>
+        </div>
+      </div>
+
+      <div class="frame-wrap">
+        <span class="frame-label">Mobile · 390 · error state, then stale result</span>
+        <div class="frame frame--mobile site">
+          <header class="s-nav"><div class="s-container s-nav-inner" style="padding-inline:16px">
+            <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
+            <button class="s-menu-btn" type="button" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
+          </div></header>
+          <main class="s-container" style="padding-inline:16px">
+            <div class="page-head" style="padding-bottom:18px">
+              <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li><a href="#">Free tools</a></li><li aria-current="page">Rent split calculator</li></ol></nav>
+              <span class="eyebrow">Money &amp; bills</span>
+              <h1 class="h1">Rent split calculator</h1>
+              <p class="lede" style="font-size:1rem">Work out each person's share of the rent: equally, by income or by room size.</p>
+            </div>
+            <form class="workspace" aria-label="Calculator (mobile example)">
+              <div class="esum" role="alert" tabindex="-1"><h2><svg class="ico"><use href="#i-error"/></svg>There is a problem</h2><ul><li><a href="#mm2i">Enter Sam's income, or 0 if Sam has no income</a></li></ul></div>
+              <fieldset class="step"><legend><span class="step-n">3</span>People and incomes</legend>
+                <div class="members">
+                  <div class="mrow"><div class="field"><label for="mm1i">Alex's monthly income</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="mm1i" inputmode="decimal" value="2,000.00"></div></div><button class="btn btn-secondary btn-sm" type="button" aria-label="Remove Alex"><svg class="ico"><use href="#i-x"/></svg>Remove</button></div>
+                  <div class="mrow field--error"><div class="field field--error"><label for="mm2i">Sam's monthly income</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="mm2i" inputmode="decimal" value="" aria-invalid="true" aria-describedby="mm2e"></div><span class="ferr" id="mm2e"><svg class="ico"><use href="#i-error"/></svg>Enter Sam's income, or 0</span></div><button class="btn btn-secondary btn-sm" type="button" aria-label="Remove Sam"><svg class="ico"><use href="#i-x"/></svg>Remove</button></div>
+                </div>
+              </fieldset>
+              <div class="actions"><button class="btn btn-primary" type="button">Calculate</button></div>
+            </form>
+            <section class="result" aria-label="Result (stale example)">
+              <h2>Your result</h2>
+              <div class="stale" role="status"><span style="display:flex;gap:8px;align-items:center"><svg class="ico"><use href="#i-refresh"/></svg>Your entries have changed. Recalculate to update this result.</span></div>
+              <div style="opacity:.6">
+                <table class="data" style="margin-top:14px">
+                  <caption>Contributions by person</caption>
+                  <thead><tr><th scope="col">Person</th><th scope="col" class="num">Share</th><th scope="col" class="num">Pays</th></tr></thead>
+                  <tbody>
+                    <tr><td data-label="Person">Alex</td><td class="num" data-label="Share">≈ 66.7%</td><td class="num" data-label="Pays">£800.00</td></tr>
+                    <tr><td data-label="Person">Sam</td><td class="num" data-label="Share">≈ 33.3%</td><td class="num" data-label="Pays">£400.00</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="export"><button class="btn btn-secondary btn-sm" type="button" disabled><svg class="ico"><use href="#i-print"/></svg>Print</button><button class="btn btn-secondary btn-sm" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>Download CSV</button></div>
+            </section>
+            <div style="height:24px"></div>
+          </main>
+        </div>
+        <ul class="notes" style="max-width:390px">
+          <li>The error summary takes focus and links to the field. Core <code>{code, path}</code> maps to <code>f-&lt;path&gt;</code> and tool copy.</li>
+          <li>Rows become cards and tables become labelled stacks. No sticky bars (WCAG 2.4.11).</li>
+          <li>A stale result is dimmed but readable, and export is disabled until you recalculate (W06-P01 F5).</li>
+          <li>Without JavaScript, the workspace is replaced by an explanation; education stays.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="guide">
+    <h2>6. Guide page template</h2>
+    <p class="lead">A reading column at the 720 px measure, with an "On this page" rail at ≥ 1100 px. It has a key points box, worked examples, a comparison table and at most two inline tool cards, then the shared app section.</p>
+    <div class="frame-wrap">
+      <span class="frame-label">Desktop</span>
+      <div class="frame frame--desktop site">
+        <header class="s-nav"><div class="s-container s-nav-inner">
+          <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
+          <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#">Free tools</a></li><li><a href="#" aria-current="page">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+          <a class="btn btn-primary s-nav-cta" href="#">Get the app</a>
+        </div></header>
+        <main class="s-container" style="padding-bottom:40px">
+          <div class="page-head">
+            <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li><a href="#">Guides</a></li><li aria-current="page">How to split rent</li></ol></nav>
+            <span class="eyebrow">Money &amp; bills · Guide</span>
+            <h1 class="h1" style="max-width:820px">How to split rent: equal, by income or by room size</h1>
+            <p class="lede">Three common methods, how each works with real numbers, and the questions to agree on before you choose.</p>
+            <div class="g-meta"><span>By the Equalize team</span><span>·</span><span>Last reviewed 20 December 2026</span><span>·</span><span>6 min read</span></div>
+          </div>
+          <div class="g-layout">
+            <article class="prose">
+              <details class="g-toc-mobile"><summary>On this page</summary></details>
+              <div class="keypoints"><h2>Key points</h2><ul><li>No method is objectively fairest; agreement matters most.</li><li>Income-based splits need an agreed income basis (take-home or gross).</li><li>Room-size splits usually share common space equally first.</li></ul></div>
+              <h2 style="font-size:1.75rem;letter-spacing:-.02em;margin:8px 0 12px">Splitting equally</h2>
+              <p>The simplest method: divide the rent by the number of people. It works well when rooms and circumstances are similar.</p>
+              <div class="inline-tool"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><p>Try it with your numbers<small>Rent split calculator: free, no account</small></p><a class="btn btn-primary btn-sm" href="#">Open calculator</a></div>
+              <h2 style="font-size:1.75rem;letter-spacing:-.02em;margin:8px 0 12px">Comparing the methods</h2>
+              <div class="compare-wrap" role="region" aria-label="Comparison table" tabindex="0">
+                <table class="compare"><caption class="sr-only">Comparison of rent split methods</caption><thead><tr><th scope="col">Method</th><th scope="col">Works well when</th><th scope="col">Agree first</th></tr></thead><tbody><tr><th scope="row">Equal</th><td>Similar rooms and incomes</td><td>Nothing extra</td></tr><tr><th scope="row">By income</th><td>Incomes differ a lot</td><td>Take-home or gross</td></tr><tr><th scope="row">By room size</th><td>Rooms differ in size</td><td>Common-space share</td></tr></tbody></table>
+              </div>
+              <div class="callout callout--note" style="margin-top:16px"><svg class="ico"><use href="#i-info"/></svg><div><b>Note</b><p>A split you agree doesn't change who is liable under your tenancy.</p></div></div>
+            </article>
+            <aside class="g-rail"><nav aria-label="On this page"><h2>On this page</h2><ol><li><a href="#" aria-current="true">Key points</a></li><li><a href="#">Splitting equally</a></li><li><a href="#">Splitting by income</a></li><li><a href="#">Splitting by room size</a></li><li><a href="#">Comparing the methods</a></li><li><a href="#">Questions</a></li></ol></nav></aside>
+          </div>
+        </main>
+      </div>
+      <ul class="notes"><li>Editorial rules: neutral (methods, never "the fairest"), no statistics without sources, no invented testimonials, UK spelling, visible review date that matches <code>dateModified</code>.</li><li>Guides end with related tools and the same app section as tool pages.</li></ul>
+    </div>
+  </section>
+
+  <!-- =============================================================== -->
+  <section class="board-sec" id="print">
+    <h2>7. Print / Save as PDF</h2>
+    <p class="lead">The print layout shows the result only: no navigation, form controls, education or app promotion. Headings repeat, it's readable in greyscale, and it fits A4 and US Letter.</p>
+    <div class="row">
+      <div class="print-mock" aria-label="Print preview mock-up">
+        <div class="ph"><span>equalizeapp.com/tools/rent-split-calculator/</span><span>Generated 20 December 2026</span></div>
+        <h1>Rent split</h1>
+        <p style="margin:6px 0 0">Method: by income · Period: monthly · Currency: GBP</p>
+        <table><thead><tr><th>Person</th><th>Share</th><th>Pays</th></tr></thead><tbody><tr><td>Alex</td><td>≈ 66.7%</td><td>£800.00</td></tr><tr><td>Sam</td><td>≈ 33.3%</td><td>£400.00</td></tr><tr><td><b>Total</b></td><td></td><td><b>£1,200.00</b></td></tr></tbody></table>
+        <p style="margin-top:14px"><b>How this was worked out.</b> Income shares applied to the rent in whole pence; any leftover penny goes to the largest remainder. Percentages are approximate.</p>
+        <div class="pf">Made with Equalize's free rent split calculator · equalizeapp.com/tools/</div>
+      </div>
+      <ul class="notes" style="flex:1 1 300px;align-self:flex-start">
+        <li>Attribution line only. No app CTA, badges or trial copy (W06-P01).</li>
+        <li>Raw incomes are omitted by default; method and assumptions are always included.</li>
+        <li>The checklist prints empty boxes by default, with an option for current ticks.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
