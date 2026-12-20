@@ -2,19 +2,19 @@
 
 W06-P05 · Follow-up to provisional approval at `10a5c7e` · Local review checkpoint
 
-The six tools share the approved money and household modules. The custom grocery period and revised catalogues are ready for review. The payment-status workflow, interactive pages and printable layouts are specified for a later integration phase.
+The six tools share the approved money and household modules. The founder amendments below follow checkpoint `842ff53`. The payment-status workflow, interactive pages and printable layouts are specified for a later integration phase.
 
 [Decisions](#decisions-for-the-founder) · [Tools](#six-tool-handoff) · [Independent findings](#independent-findings-and-amendments) · [Shopping](#shopping-catalogue) · [Mental load](#mental-load-catalogue) · [First apartment](#first-apartment-catalogue) · [Design handoff](#integration-and-design-handoff)
 
 ## Decisions for the founder
 
-| Decision | Recommendation | Effect |
+| Decision | Founder direction or proposal | Effect |
 | --- | --- | --- |
-| How should a custom grocery period compare with a month? | Keep the current 52-week planning convention and label the comparison “Estimated monthly equivalent”. | A custom 28-day budget of £280 gives £303.33 per average month. Choosing February in Monthly mode keeps the monthly budget at £280. Dates and the exact balance stay visible. |
-| Which shopping suggestions belong at launch? | Accept the 205 suggestions and keep the initial list empty. Retain both optional starters and nine quick-add choices. | The 200-row selection limit applies to a shopping trip. Consider adding nappies/diapers and pet food if the initial catalogue should cover those needs. |
-| How should we present household work? | Keep six starters and the optional catalogue. Show labelled counts by stage with shared responsibilities identified separately and one discussion prompt. | A shared stage can appear under multiple people. A ranking or a percentage of total work would misrepresent the entries. |
+| How should a custom grocery period compare with a month? | Approved. Use the 52-week planning convention and label the comparison “Estimated monthly equivalent”. | A custom 28-day budget of £280 gives £303.33 per average month. Choosing February in Monthly mode keeps the monthly budget at £280. Dates and the exact balance stay visible. |
+| Which shopping suggestions belong at launch? | Include Nappies and Pet food as optional Household suggestions. Keep the initial list empty, both optional starters and nine quick-add choices. | Shoppers can browse 207 suggestions and select up to 200 rows per trip. |
+| How should we present household work? | Retain six starters and the optional catalogue. Show labelled counts by stage with shared responsibilities identified separately and one discussion prompt. | A shared stage can appear under multiple people. Counts describe reported stages only. Omit fairness scores, rankings and percentages of total work. |
 | What should “Essentials” select? | Keep the 15-item starter. Offer up to 38 essentials after profile filtering, including handover checks. | The shared-purchases task appears for shared/family profiles. An unspecified profile exposes all options. “Already owned or provided” lets renters account for supplied items. |
-| Where should the tools appear? | Confirm the six routes below. Use Money & bills for the two bill tools, Shopping & groceries for both food tools, Chores & cleaning for mental load and Household organisation for first apartment. | One canonical page serves both markets. Household organisation is also a reasonable home for mental load if the founder wants to emphasise planning beyond chores. |
+| Where should the tools appear? | Proposed grouping puts both bill tools in Money & bills, the two food tools in Shopping & groceries and both Mental Load and First Apartment in Household organisation. | Planning, care and coordination extend beyond cleaning. Keep the proposed Mental Load route and cross-link to chores on release. |
 
 ## Six-tool handoff
 
@@ -33,7 +33,7 @@ All pages are free and use memory-only entries. Every populated result supports 
 
 Four reviewers inspected the provisional work independently and read-only. The changes below reflect the parent review.
 
-- **Shopping.** The original 183 labels had no exact normalised collision. Burgers and burger patties overlapped, Bakery had only two entries and Other mixed snacks with staples. The revision consolidates the burger pair, expands Bakery, separates Snacks, moves breakfast staples and spreads to Pantry and adds Chilled foods. Twenty-three editorial suggestions fill everyday gaps. Existing item IDs survive category moves. The retired burger ID maps to the retained entry. Searches such as “chips” or “squash” can have two legitimate meanings. Show matching labels with their categories and let the shopper choose.
+- **Shopping.** The original 183 labels had no exact normalised collision. Burgers and burger patties overlapped, Bakery had only two entries and Other mixed snacks with staples. The revision consolidates the burger pair, expands Bakery, separates Snacks, moves breakfast staples and spreads to Pantry and adds Chilled foods. The first revision added 23 suggestions. After checking labels and aliases at `842ff53`, we added two more. The existing pet supplies prompt was a mental load responsibility, outside the shopping catalogue. Existing item IDs survive category moves. The retired burger ID maps to the retained entry. Searches such as “chips” or “squash” can have two legitimate meanings. Show matching labels with their categories and let the shopper choose.
 - **Mental load.** The six starters were neutral. Optional coverage leaned towards school and appointments. Added changing children's needs, regular support and bill due dates. Rephrased calendar and absence prompts around communicating changes and arranging cover. Households may edit or omit overlaps such as broad “supplies” and separate grocery or pet supplies.
 - **First apartment.** The original 100 entries missed practical handover checks. Added condition, opening meter readings, water and power, alarms, first-night access to water and regular medicines, and a sleeping arrangement. Moved contact details and shared purchases earlier. Furniture purchases are optional. Supplied appliance instructions can apply to either furnishing profile. A pan moved to the first week, seating and doormat to later, and a kitchen bin became optional.
 - **Calculations and architecture.** The reviewer found that annualised bill rows lost supplied identities and fallback labels could change after deletion. The calculator now retains and validates supplied IDs and creation indices while accepting simple arithmetic lists. Conflicting row currencies fail for bills and grocery allocations. Independent checks covered all 1,212 supported calendar months and 12,000 custom-range examples. The automated suite records reproducible boundary and reconciliation fixtures.
@@ -46,7 +46,7 @@ For a custom interval, divide the budget by its inclusive length only when compu
 
 ## Shopping catalogue
 
-**205 suggestions · 11 category headings · 77 entries with aliases.** The Flutter source supplied 191 labels. Excluding eight alcohol labels and consolidating the burger pair left 182 distinct suggestions. **New** marks the 23 website additions. The tables show every display label and available search synonym. Custom entries can cover specialist preferences. The shipped suggestions exclude brand-specific offers, prescription lists and prices.
+**207 suggestions · 11 category headings · 79 entries with aliases.** The Flutter source supplied 191 labels. Excluding eight alcohol labels and consolidating the burger pair left 182 distinct suggestions. **New** marks the 25 website additions. The tables show every display label and available search synonym. Custom entries can cover specialist preferences. The shipped suggestions exclude brand-specific offers, prescription lists and prices.
 
 - **Quick add** — Bread, Milk, Eggs, Banana, Tomato, Potato, Pasta, Rice, Toilet paper.
 - **Fresh essentials** — Apple, Banana, Carrot, Potato, Tomato, Bread, Eggs, Milk.
@@ -252,7 +252,7 @@ For a custom interval, divide the budget by its inclusive length only when compu
 | Ice cream | — |
 | Sorbet | — |
 
-### Household (21)
+### Household (23)
 
 | Suggestion | Search aliases |
 | --- | --- |
@@ -277,6 +277,8 @@ For a custom interval, divide the budget by its inclusive length only when compu
 | Hand soap **New** | — |
 | Toothpaste **New** | — |
 | Shampoo **New** | — |
+| Nappies **New** | nappy, diapers, diaper |
+| Pet food **New** | dog food, cat food |
 
 ### Drinks (10)
 

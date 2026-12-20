@@ -20,6 +20,22 @@ const category = (id, creationIndex, fields) => ({ id, creationIndex, label: id,
 const grocery = input => foundations.calculateGroceryBudget({ currency: 'GBP', budget: '100', ...input });
 const januaryWeek = { startDate: '2027-01-01', endDate: '2027-01-07', asOfDate: '2027-01-05' };
 
+test('G14: the 52-week estimate for a custom February keeps the calendar budget distinct', () => {
+  const input = {
+    budget: '280', actualSpent: '40',
+    dateRange: { startDate: '2027-02-01', endDate: '2027-02-28', asOfDate: '2027-02-05' },
+  };
+  const custom = result(grocery({ ...input, period: 'custom' }));
+  const monthly = result(grocery({ ...input, period: 'monthly' }));
+  assert.equal(custom.monthly, 30333n);
+  assert.equal(monthly.monthly, 28000n);
+  for (const plan of [custom, monthly]) {
+    assert.equal(plan.budget, 28000n);
+    assert.equal(plan.balance, 24000n);
+    assert.equal(plan.daily.amount, 1000n);
+  }
+});
+
 test('F01: shared annual factors, mixed-frequency totals and frozen definitions', () => {
   assert.deepEqual(Object.values(paymentCadences).map(value => value.annualFactor), [52, 26, 12, 4, 1]);
   assert.throws(() => { paymentCadences.monthly.annualFactor = 1; }, TypeError);

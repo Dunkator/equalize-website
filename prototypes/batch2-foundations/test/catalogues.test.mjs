@@ -5,10 +5,10 @@ import { apartmentCatalogue, mentalLoadCatalogue, shoppingCatalogue } from '../s
 test('S01: shopping data carries provenance, stable category/item IDs, and reusable suggestions', () => {
   const { categories, items, quickAddIds, starters, source } = shoppingCatalogue;
   assert.equal(categories.length, 11);
-  assert.equal(items.length, 205);
+  assert.equal(items.length, 207);
   assert.equal(new Set(items.map(item => item.id)).size, items.length);
-  assert.equal(items.filter(item => item.aliases?.length).length, 77);
-  assert.equal(source.websiteItemIds.length, 23);
+  assert.equal(items.filter(item => item.aliases?.length).length, 79);
+  assert.equal(source.websiteItemIds.length, 25);
   assert.equal(source.mergedIds['shop-meat-fish-burgers'], 'shop-meat-fish-burger-patties');
   assert.equal(items.find(item => item.id === 'shop-other-honey').categoryId, 'pantry');
   assert.equal(quickAddIds.length, 9);
@@ -22,6 +22,26 @@ test('S01: shopping data carries provenance, stable category/item IDs, and reusa
   assert.ok(items.every(item => categoryIds.has(item.categoryId)));
   assert.throws(() => { items[0].label = 'Different'; }, TypeError);
   assert.throws(() => { starters[0].itemIds.push('custom'); }, TypeError);
+});
+
+test('S01: nappies and pet food are optional Household suggestions with distinct search terms', () => {
+  const { items, quickAddIds, starters, source } = shoppingCatalogue;
+  for (const [id, label, aliases] of [
+    ['shop-household-nappies', 'Nappies', ['nappy', 'diapers', 'diaper']],
+    ['shop-household-pet-food', 'Pet food', ['dog food', 'cat food']],
+  ]) {
+    const item = items.find(row => row.id === id);
+    assert.equal(item.label, label);
+    assert.equal(item.categoryId, 'household');
+    assert.ok(source.websiteItemIds.includes(id));
+    assert.ok(!quickAddIds.includes(id));
+    assert.ok(starters.every(starter => !starter.itemIds.includes(id)));
+    for (const term of [label, ...aliases]) {
+      const matches = items.filter(row => [row.label, ...(row.aliases ?? [])]
+        .some(text => text.toLowerCase() === term.toLowerCase()));
+      assert.deepEqual(matches.map(row => row.id), [id]);
+    }
+  }
 });
 
 test('M01: ten optional topics include the original six simple starter responsibilities', () => {

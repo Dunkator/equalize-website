@@ -259,6 +259,8 @@ const websiteSuggestions = {
     ['hand-soap', 'Hand soap'],
     ['toothpaste', 'Toothpaste'],
     ['shampoo', 'Shampoo'],
+    ['nappies', 'Nappies', ['nappy', 'diapers', 'diaper']],
+    ['pet-food', 'Pet food', ['dog food', 'cat food']],
   ],
 };
 

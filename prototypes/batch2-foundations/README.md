@@ -59,13 +59,13 @@ The result includes the currency, period, mode, budget, household size, note, ca
 
 | Export | Contents |
 | --- | --- |
-| `shoppingCatalogue` | 205 suggestions, 11 categories including empty Other, 9 quick-add IDs, 2 eight-item starters and 77 suggestions with aliases |
+| `shoppingCatalogue` | 207 suggestions, 11 categories including empty Other, 9 quick-add IDs, 2 eight-item starters and 79 suggestions with aliases |
 | `mentalLoadCatalogue` | 53 responsibilities across 10 topics, with the 6 original starter flags |
 | `apartmentCatalogue` | 106 entries across 8 categories, 15 starters, 38 essentials, priority groups and furnishing/household applicability |
 
 Catalogue records are deeply frozen. Derive editable drafts from copies. Shopping rows have `{id,label,categoryId,aliases?}`, and starters refer to item IDs. Mental load rows have `{id,title,categoryId,starter?}`. Apartment rows add `priority`, `kind`, `essential` and optional `furnishing` and `household` applicability. Missing applicability means any profile. Use these data to render search, presets and user states in the eventual adapter. Preserve original IDs as source lineage when copying to the draft.
 
-Shopping provenance is in `shoppingCatalogue.source`. The read-only source was the Flutter default catalogue at `lib/features/shopping/data/category_mock_data.dart` and alternate terms in `lib/features/shopping/providers/shopping_list_provider.dart`, inspected at `1eb3ded29db3790d7135a1ac7ddc7cfa22efd1b5`. Curation omits eight alcohol suggestions, uses generic product terms, groups bread and wraps under Bakery and adds UK/US search aliases. No app runtime code or media is part of this branch. The revised catalogue records 23 new website IDs under `source.websiteItemIds` and a retired burger synonym under `source.mergedIds`. Use the explicit category field even when the stable ID still refers to an earlier category. See the [full founder review](../../docs/w06-p05-founder-review.md).
+Shopping provenance is in `shoppingCatalogue.source`. The read-only source was the Flutter default catalogue at `lib/features/shopping/data/category_mock_data.dart` and alternate terms in `lib/features/shopping/providers/shopping_list_provider.dart`, inspected at `1eb3ded29db3790d7135a1ac7ddc7cfa22efd1b5`. Curation omits eight alcohol suggestions, uses generic product terms, groups bread and wraps under Bakery and adds UK/US search aliases. No app runtime code or media is part of this branch. The revised catalogue records 25 new website IDs under `source.websiteItemIds` and a retired burger synonym under `source.mergedIds`. Use the explicit category field even when the stable ID still refers to an earlier category. See the [full founder review](../../docs/w06-p05-founder-review.md).
 
 The W04 print adapter can use these stable IDs, order, labels, quantities, dates, priorities and amount/status fields in semantic snapshots. C2 and B of the specification describe the tracker and calendar handoff; styling, page layout, theme selection and browser print verification belong to the print integration.
 
