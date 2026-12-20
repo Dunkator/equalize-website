@@ -218,6 +218,15 @@ new headline?
 Prototype: `prototypes/w04-print/print.css` (about 300 lines). Production
 should port it into the tool layout's print stylesheet, keeping these rules.
 
+> **W04-P03 update (design review checkpoint, awaiting founder approval).**
+> A premium refinement of all six printables is in `prototypes/w04-print-v2/`
+> (board: `prototypes/w04-print-v2/index.html`) and is documented in
+> `w04-p03-printable-refinement.md`. It proposes changes to 3.3 (palette),
+> 3.5 (margins, landscape cleaning schedule, one-page fit targets), 3.6
+> (per-tool layouts) and answers Q4 and Q5. This section stays as approved
+> until the founder accepts the refinement; the designs it describes are
+> preserved untouched in `prototypes/w04-print/`.
+
 ### 3.1 Principles
 
 - Branded but restrained: printouts are useful documents, not adverts.
@@ -448,8 +457,8 @@ Build these in Phase 1, from proposal §10.8, trimmed to the first six tools:
 | Q1 | Homepage order: Screenshots before or after Pricing? (Board: Features, Screenshots, Pricing.) |
 | Q2 | Footer tagline: keep "Your household, in balance." or align it with "Make household life fairer."? |
 | Q3 | Should household-core checklist group labels ("Food & shopping") be renamed to match the site taxonomy? That's a Codex core change. |
-| Q4 | Grey the logo in ink-saving prints? |
-| Q5 | Bills printout: make printing the income-share percentages optional? |
+| Q4 | Grey the logo in ink-saving prints? *(W04-P03 brief: yes. Shown in `prototypes/w04-print-v2/`.)* |
+| Q5 | Bills printout: make printing the income-share percentages optional? *(W04-P03 brief: yes, optional and off by default. Shown in `prototypes/w04-print-v2/`.)* |
 
 ---
 
@@ -465,7 +474,9 @@ Build these in Phase 1, from proposal §10.8, trimmed to the first six tools:
   (full proposal, background).
 - **Boards:**
   - `prototypes/w04-design/index.html` (web);
-  - `prototypes/w04-print/index.html` (print).
+  - `prototypes/w04-print/index.html` (print);
+  - `prototypes/w04-print-v2/index.html` (print refinement, W04-P03; see
+    `w04-p03-printable-refinement.md`).
 - **Codex cores (read-only, done; don't re-implement):**
   - Financial core: worktree `../equalize-financial-core`, branch
     `w06/financial-core` (`ef58052`), `prototypes/financial-core/src/index.mjs`,

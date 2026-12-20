@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>W04-P03 printable refinement review board · Equalize (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --green: #52B788; --green-strong: #2D6A4F; --green-tint: #ECF5EE; --text: #1F2937; --body: #374151; --muted: #4B5563; --rule: #D9DEE4; --bg: #F6F8FA; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.55 Inter, system-ui, sans-serif; color: var(--body); background: var(--bg); }
+  main { max-width: 1360px; margin: 0 auto; padding: 40px 28px 96px; }
+  h1, h2, h3 { color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+  h1 { font-size: 34px; margin: 6px 0 10px; }
+  h2 { font-size: 26px; margin: 64px 0 6px; padding-top: 8px; }
+  h3 { font-size: 20px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; } ul { margin: 6px 0 10px; padding-left: 20px; } li { margin-bottom: 3px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--green-strong); margin: 0; }
+  .status { display: inline-block; border: 1.5px solid #8A94A3; border-radius: 99px; padding: 2px 12px; font-size: 14px; font-weight: 600; color: var(--text); background: #fff; }
+  .lede { font-size: 18px; max-width: 820px; }
+  .wide { max-width: 860px; }
+  a { color: var(--green-strong); font-weight: 600; }
+  a:focus-visible { outline: 3px solid var(--green-strong); outline-offset: 2px; border-radius: 4px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+  nav.toc a { font-size: 14px; text-decoration: none; background: #fff; border: 1px solid var(--rule); border-radius: 99px; padding: 4px 14px; }
+  .box { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 20px 24px; margin-top: 16px; }
+  .box > :last-child { margin-bottom: 0; }
+  .rec { border-left: 5px solid var(--green); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 16px; align-items: start; }
+  @media (max-width: 900px) { .two, .cmp, .ba { grid-template-columns: 1fr !important; } }
+  .side { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 18px; }
+  .side h3 { font-size: 18px; } .side ul { font-size: 15px; }
+  .shot { margin: 0; }
+  .shot > a { display: block; background: #fff; border: 1px solid #C3CAD4; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,.08); }
+  .shot img { width: 100%; height: auto; display: block; }
+  .shot figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 13px; color: var(--muted); padding: 6px 2px 0; }
+  .shot figcaption b { color: var(--text); font-weight: 600; }
+  .shots { display: grid; gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; margin-top: 14px; align-items: start; }
+  .grid .shot--land { grid-column: span 2; }
+  .grid--land { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); } .grid--land .shot--land { grid-column: auto; }
+  .tool { background: #fff; border: 1px solid var(--rule); border-radius: 16px; padding: 22px 24px; margin-top: 22px; }
+  .count { font-weight: 600; color: var(--text); }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; margin: 14px 0 16px; padding: 18px; background: #EEF1F4; border-radius: 12px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 99px; padding: 2px 12px; margin-bottom: 10px; }
+  .tag--old { background: #fff; border: 1px solid #8A94A3; color: var(--muted); } .tag--new { background: var(--green-strong); color: #fff; border: 1px solid var(--green-strong); }
+  .notes { font-size: 15px; max-width: 900px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--rule); font-size: 15px; margin-top: 14px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: #F3F5F7; }
+  tbody th { font-weight: 600; color: var(--text); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+  .chip { display: inline-flex; align-items: center; gap: 10px; border: 1px solid; border-radius: 8px; padding: 2px 8px 2px 10px; font-weight: 700; font-size: 14px; }
+  .chip i { width: 16px; height: 16px; border: 2px solid; border-radius: 4px; background: #fff; }
+  code { font-size: 14px; background: #EEF1F4; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1F2937; color: #F3F5F7; padding: 14px 18px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  .ok { color: var(--green-strong); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Equalize · W04-P03 design review</p>
+  <h1>Premium printables: refinement review board</h1>
+  <p><span class="status">Prototype for founder review · not production · not deployed</span></p>
+  <p class="lede">A redesign of the six free-tool printables as one planner collection. Every image here is a page of a real PDF made by Chrome's own print engine (the engine behind "Print → Save as PDF"). The example data is fictional and comes from the Codex financial and household cores, used read-only.</p>
+  <p>The previous designs are untouched: <a href="../w04-print/index.html">previous print board</a> · <a href="../w04-design/index.html">web design board</a>. Click any page to see it full size.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#glance">At a glance</a><a href="#directions">Directions A and B</a><a href="#before-after">Before and after</a><a href="#weeks">Every chore-chart week</a>
+    <a href="#robust">Robustness</a><a href="#system">The system</a><a href="#rules">Rules</a><a href="#limits">Limits and decisions</a><a href="#rebuild">Rebuild</a>
+  </nav>
+
+  <section id="glance" aria-labelledby="h-glance"><h2 id="h-glance">At a glance</h2>
+    <div class="box rec wide">
+      <h3>Recommendation: Direction B for the chore chart and the checklist</h3>
+      <p>B (the warmer, more colourful planner) is the one that looks like something a household would choose to put on the fridge: people and areas of the home are recognisable at a glance, and it is the more distinctive of the two. Its ink cost is modest (pale tints, no solid blocks), and the ink-saving switch gives anyone who wants it a page very close to Direction A.</p>
+      <p>A (the understated editorial planner) is calmer and cheaper to print, but the checklist in particular reads as a tidy form more than a planner. If you prefer A's restraint, the best hybrid is B's layout with A's large date heading.</p>
+    </div>
+    <div class="scroll"><table><caption style="text-align:left;font-weight:600;color:var(--text);padding:14px 0 8px">Page counts, standard examples (previous design → refined design)</caption>
+      <thead><tr><th scope="col">Printable</th><th scope="col" class="n">Previous, A4</th><th scope="col" class="n">Previous, US Letter</th><th scope="col" class="n">Refined, A4</th><th scope="col" class="n">Refined, US Letter</th></tr></thead>
+      <tbody><tr><th scope="row">Rent split</th><td class="n">1</td><td class="n">2</td><td class="n"><b>1</b></td><td class="n"><b>1</b></td></tr><tr><th scope="row">Bills: equal or by income?</th><td class="n">1</td><td class="n">not rendered</td><td class="n"><b>1</b></td><td class="n"><b>1</b></td></tr><tr><th scope="row">Settling up (8 expenses)</th><td class="n">2</td><td class="n">not rendered</td><td class="n"><b>1</b></td><td class="n"><b>1</b></td></tr><tr><th scope="row">Checklist (15 tasks)</th><td class="n">1</td><td class="n">not rendered</td><td class="n"><b>1</b></td><td class="n"><b>1</b></td></tr><tr><th scope="row">Cleaning: monthly overview</th><td class="n">no overview</td><td class="n">no overview</td><td class="n"><b>1</b></td><td class="n"><b>1</b></td></tr><tr><th scope="row">Cleaning: detailed schedule</th><td class="n">2</td><td class="n">not rendered</td><td class="n"><b>1</b></td><td class="n"><b>1</b></td></tr><tr><th scope="row">Chore chart (4 weeks)</th><td class="n">4 (1 a week)</td><td class="n">not rendered</td><td class="n"><b>4 (1 a week)</b></td><td class="n"><b>4 (1 a week)</b></td></tr></tbody></table></div>
+    <div class="scroll"><table><caption style="text-align:left;font-weight:600;color:var(--text);padding:14px 0 8px">Page counts, long examples</caption>
+      <thead><tr><th scope="col">Example</th><th scope="col">Paper</th><th scope="col" class="n">Pages</th></tr></thead>
+      <tbody><tr><th scope="row">Rent, 5 people, one shared room, a 27-letter name</th><td>US Letter portrait</td><td class="n"><b>2</b></td></tr><tr><th scope="row">Bills, 12 bills, 4 people</th><td>US Letter portrait</td><td class="n"><b>2</b></td></tr><tr><th scope="row">Settling up, 46 expenses, 5 people (summary + appendix)</th><td>A4 portrait</td><td class="n"><b>3</b></td></tr><tr><th scope="row">Settling up, 46 expenses, US Letter</th><td>US Letter portrait</td><td class="n"><b>3</b></td></tr><tr><th scope="row">Settling up, 46 expenses, summary only</th><td>A4 portrait</td><td class="n"><b>1</b></td></tr><tr><th scope="row">Chore chart, 12 chores, 5 people, 4 weeks</th><td>A4 landscape</td><td class="n"><b>4</b></td></tr><tr><th scope="row">Chore chart, 12 chores, 5 people, US Letter</th><td>US Letter landscape</td><td class="n"><b>4</b></td></tr><tr><th scope="row">Cleaning overview, 17 routines, a six-row month</th><td>A4 landscape</td><td class="n"><b>2</b></td></tr><tr><th scope="row">Cleaning detailed schedule, 17 routines</th><td>A4 landscape</td><td class="n"><b>2</b></td></tr><tr><th scope="row">Checklist, 49 tasks, 10 areas</th><td>A4 portrait</td><td class="n"><b>2</b></td></tr><tr><th scope="row">Checklist, 49 tasks, US Letter</th><td>US Letter portrait</td><td class="n"><b>2</b></td></tr></tbody></table></div>
+    <p style="margin-top:14px"><span class="ok">All 46 PDFs (85 pages) pass the automatic checks</span>: page ceilings, no text under 7.5 pt, nothing wider than the page, no promotional wording, and no income percentages unless switched on. Every page was also inspected by eye.</p>
+  </section>
+
+  <section id="directions" aria-labelledby="h-dir"><h2 id="h-dir">Two directions, identical data</h2>
+    <p class="wide">Both directions use the same example household, the same core output and the same page structure, so the comparison is only about visual treatment. Ink-saving versions of both are under <a href="#robust">Robustness</a>.</p>
+    <h3 style="margin-top:22px">Chore chart, week 1</h3>
+    <div class="cmp">
+      <div class="side"><p class="tag tag--old">Direction A · understated editorial</p><figure class="shot shot--land">
+    <a href="png/chores-a-a4-1.png"><img src="png/chores-a-a4-1.png" alt="Chore chart A, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-a-a4.pdf">PDF</a></span></figcaption></figure>
+        <ul><li>Light, large date as the heading; "Week 1" as a small label.</li><li>No cell fills: a coloured dot and the name, square tick boxes.</li><li>People shown as names under thin coloured rules.</li><li>Weekend marked by a double rule and lighter dates.</li><li>Least ink of the two.</li></ul></div>
+      <div class="side"><p class="tag tag--new">Direction B · warmer contemporary (recommended)</p><figure class="shot shot--land">
+    <a href="png/chores-b-a4-1.png"><img src="png/chores-b-a4-1.png" alt="Chore chart B, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-b-a4.pdf">PDF</a></span></figcaption></figure>
+        <ul><li>Bold "Week 1" with the dates beside it.</li><li>Softly tinted, outlined cells in each person's colour; rounded tick boxes.</li><li>People shown as tinted chips with initials, job count and minutes.</li><li>Weekend columns in a gentle butter tint.</li><li>Easiest to scan from across a kitchen.</li></ul></div>
+    </div>
+    <h3 style="margin-top:28px">Checklist</h3>
+    <div class="cmp">
+      <div class="side"><p class="tag tag--old">Direction A · understated editorial</p><figure class="shot">
+    <a href="png/checklist-a-a4-1.png"><img src="png/checklist-a-a4-1.png" alt="Checklist A, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist A</b><span>A4 portrait · page 1 of 1 · <a href="pdf/checklist-a-a4.pdf">PDF</a></span></figcaption></figure>
+        <ul><li>Numbered sections ("01 Kitchen") under a strong rule, in small capitals.</li><li>Colour only in the numerals.</li><li>Square tick boxes, dotted row rules.</li><li>Reads as an editorial list.</li></ul></div>
+      <div class="side"><p class="tag tag--new">Direction B · warmer contemporary (recommended)</p><figure class="shot">
+    <a href="png/checklist-b-a4-1.png"><img src="png/checklist-b-a4-1.png" alt="Checklist B, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist B</b><span>A4 portrait · page 1 of 1 · <a href="pdf/checklist-b-a4.pdf">PDF</a></span></figcaption></figure>
+        <ul><li>Each area of the home is a card with its own colour and line icon.</li><li>Tick boxes in the area colour.</li><li>"Our extra tasks" as a full-width card.</li><li>Reads as a planner page.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="before-after" aria-labelledby="h-ba"><h2 id="h-ba">Before and after, tool by tool</h2>
+    <p class="wide">Previous designs are on the left (rendered from the untouched PDFs in <code>prototypes/w04-print/pdf</code>), refined designs on the right, both from the same example data.</p>
+    <article class="tool" id="ba-rent">
+  <h3>Rent split</h3>
+  <p class="count">Before: 1 page on A4, 2 pages on US Letter. Now: 1 page on A4 and 1 page on US Letter.</p>
+  <div class="ba">
+    <div><p class="tag tag--old">Previous design</p><div class="shots"><figure class="shot">
+    <a href="png/prev/rent-a4-1.png"><img src="png/prev/rent-a4-1.png" alt="Previous, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 1 of 1 · <a href="../w04-print/pdf/rent-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/prev/rent-letter-1.png"><img src="png/prev/rent-letter-1.png" alt="Previous, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>US Letter portrait · page 1 of 2 · <a href="../w04-print/pdf/rent-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/prev/rent-letter-2.png"><img src="png/prev/rent-letter-2.png" alt="Previous, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>US Letter portrait · page 2 of 2 · <a href="../w04-print/pdf/rent-letter.pdf">PDF</a></span></figcaption></figure></div></div>
+    <div><p class="tag tag--new">Refined design</p><div class="shots"><figure class="shot">
+    <a href="png/rent-a4-1.png"><img src="png/rent-a4-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 portrait · page 1 of 1 · <a href="pdf/rent-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/rent-letter-1.png"><img src="png/rent-letter-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/rent-letter.pdf">PDF</a></span></figcaption></figure></div></div>
+  </div>
+  <div class="notes"><p><b>Kept.</b> The total, the person cards, the share bar, the breakdown table and the agreement area are all kept.</p><p><b>Changed.</b></p><ul><li>Tighter vertical rhythm so the standard example fits one US Letter page (it ran to two before) without smaller type.</li><li>Person cards carry a coloured top rule and outlined initials; the same colours follow each person through the bar and the table.</li><li>Section headings have a small icon tile and a hairline; the brand bar has a short accent segment.</li><li>The footer now carries the logo and name as well as the tool address and page number.</li></ul></div>
+</article>
+    <article class="tool" id="ba-bills">
+  <h3>Bills: equal or by income?</h3>
+  <p class="count">Before: 1 page on A4 (US Letter was not rendered). Now: 1 page on A4 and 1 page on US Letter.</p>
+  <div class="ba">
+    <div><p class="tag tag--old">Previous design</p><div class="shots"><figure class="shot">
+    <a href="png/prev/bills-a4-1.png"><img src="png/prev/bills-a4-1.png" alt="Previous, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 1 of 1 · <a href="../w04-print/pdf/bills-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+    <div><p class="tag tag--new">Refined design</p><div class="shots"><figure class="shot">
+    <a href="png/bills-a4-1.png"><img src="png/bills-a4-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 portrait · page 1 of 1 · <a href="pdf/bills-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/bills-letter-1.png"><img src="png/bills-letter-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/bills-letter.pdf">PDF</a></span></figcaption></figure></div></div>
+  </div>
+  <div class="notes"><p><b>Kept.</b> The comparison cards, the outlined and filled bars and the bill-by-bill table are kept.</p><p><b>Changed.</b></p><ul><li>Income percentages are off by default. They print only if the person chooses to include them (see &quot;Bills with percentages&quot; under Robustness).</li><li>The privacy note now says exactly what a reader can still work out: the by-income amounts follow each share of income, so the ratio between incomes can be inferred, but not the incomes.</li><li>With four or more people the table stacks each person's two figures (equal above, by income below) instead of running off the page.</li><li>Raw incomes are never printed.</li></ul></div>
+</article>
+    <article class="tool" id="ba-settlement">
+  <h3>Settling up</h3>
+  <p class="count">Before: 2 pages on A4 for the eight-expense example. Now: 1 page on A4 and 1 page on US Letter.</p>
+  <div class="ba">
+    <div><p class="tag tag--old">Previous design</p><div class="shots"><figure class="shot">
+    <a href="png/prev/settlement-a4-1.png"><img src="png/prev/settlement-a4-1.png" alt="Previous, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 1 of 2 · <a href="../w04-print/pdf/settlement-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/prev/settlement-a4-2.png"><img src="png/prev/settlement-a4-2.png" alt="Previous, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 2 of 2 · <a href="../w04-print/pdf/settlement-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+    <div><p class="tag tag--new">Refined design</p><div class="shots"><figure class="shot">
+    <a href="png/settlement-a4-1.png"><img src="png/settlement-a4-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 portrait · page 1 of 1 · <a href="pdf/settlement-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-letter-1.png"><img src="png/settlement-letter-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/settlement-letter.pdf">PDF</a></span></figcaption></figure></div></div>
+  </div>
+  <div class="notes"><p><b>Kept.</b> Payment instructions come first, each with a &quot;Paid&quot; box.</p><p><b>Changed.</b></p><ul><li>Three clearly different treatments: payments in a tinted panel with large amounts, balances as person cards (&quot;Receives&quot; or &quot;Pays&quot;, with paid and fair share), expenses as a numbered ledger.</li><li>Up to 10 expenses print on the same page. Longer lists move to an appendix that starts on page 2, and page 1 says so in words.</li><li>A summary-only printout is possible, but it must state how many expenses and how much money were left out. Nothing is dropped silently.</li><li>The method is one short paragraph instead of a boxed list.</li></ul></div>
+</article>
+    <article class="tool" id="ba-chores">
+  <h3>Chore chart (flagship)</h3>
+  <p class="count">Before and now: one landscape page per week (4 pages for four weeks) on A4 and US Letter.</p>
+  <div class="ba">
+    <div><p class="tag tag--old">Previous design</p><div class="shots"><figure class="shot shot--land">
+    <a href="png/prev/chores-a4-landscape-1.png"><img src="png/prev/chores-a4-landscape-1.png" alt="Previous, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 landscape · page 1 of 4 · <a href="../w04-print/pdf/chores-a4-landscape.pdf">PDF</a></span></figcaption></figure></div></div>
+    <div><p class="tag tag--new">Refined design</p><div class="shots"><figure class="shot shot--land">
+    <a href="png/chores-b-a4-1.png"><img src="png/chores-b-a4-1.png" alt="Refined, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-b-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+  </div>
+  <div class="notes"><p><b>Kept.</b> One week per landscape page, a name and a tick box in every cell.</p><p><b>Changed.</b></p><ul><li>Each page is a complete sheet: brand bar, optional household name, &quot;Week 2&quot; and its dates as the title, the people, and the footer. Weeks two to four no longer look like continuation pages.</li><li>Softly tinted cells in each person's colour, with the name printed larger (10.5 pt). Empty days are left empty instead of dashed boxes.</li><li>Big day numbers in the header and a gentle butter tint for the weekend.</li><li>A &quot;Done this week&quot; strip to tally by hand, with each person's job count from the core.</li><li>Fixed chores say &quot;every week&quot; under the name.</li></ul></div>
+</article>
+    <article class="tool" id="ba-cleaning">
+  <h3>Cleaning schedule</h3>
+  <p class="count">Before: 2 pages of portrait lists. Now: a one-page monthly overview and a one-page detailed schedule, both landscape, on A4 and US Letter.</p>
+  <div class="ba">
+    <div><p class="tag tag--old">Previous design</p><div class="shots"><figure class="shot">
+    <a href="png/prev/cleaning-a4-1.png"><img src="png/prev/cleaning-a4-1.png" alt="Previous, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 1 of 2 · <a href="../w04-print/pdf/cleaning-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/prev/cleaning-a4-2.png"><img src="png/prev/cleaning-a4-2.png" alt="Previous, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 2 of 2 · <a href="../w04-print/pdf/cleaning-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+    <div><p class="tag tag--new">Refined design</p><div class="shots"><figure class="shot shot--land">
+    <a href="png/cleaning-overview-a4-1.png"><img src="png/cleaning-overview-a4-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 landscape · page 1 of 1 · <a href="pdf/cleaning-overview-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-detail-a4-1.png"><img src="png/cleaning-detail-a4-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 landscape · page 1 of 1 · <a href="pdf/cleaning-detail-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+  </div>
+  <div class="notes"><p><b>Kept.</b> Every scheduled job, room, time estimate and workload warning from the core is still printed.</p><p><b>Changed.</b></p><ul><li>Redesigned as a calendar. The monthly overview is one page: a real month grid with one circle a day for the daily routine and a box for each weekly or monthly job.</li><li>Frequency has a shape as well as a colour: circle = every day, square = every week, double square = once this month. It reads the same in ink-saving mode.</li><li>Days over the time guide carry a small tag with the day's total, and the page says that nothing was moved or removed to fit the guide.</li><li>The detailed schedule is a tracker: a tick grid for daily routines, a box per occurrence for weekly jobs, dated monthly jobs, the time summary, and space for extra jobs.</li></ul></div>
+</article>
+    <article class="tool" id="ba-checklist">
+  <h3>Household chores checklist</h3>
+  <p class="count">Before and now: 1 page for the 15-task example on A4 and US Letter.</p>
+  <div class="ba">
+    <div><p class="tag tag--old">Previous design</p><div class="shots"><figure class="shot">
+    <a href="png/prev/checklist-a4-1.png"><img src="png/prev/checklist-a4-1.png" alt="Previous, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Previous</b><span>A4 portrait · page 1 of 1 · <a href="../w04-print/pdf/checklist-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+    <div><p class="tag tag--new">Refined design</p><div class="shots"><figure class="shot">
+    <a href="png/checklist-b-a4-1.png"><img src="png/checklist-b-a4-1.png" alt="Refined, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Refined</b><span>A4 portrait · page 1 of 1 · <a href="pdf/checklist-b-a4.pdf">PDF</a></span></figcaption></figure></div></div>
+  </div>
+  <div class="notes"><p><b>Kept.</b> Two columns, grouped by area, one blank line per group and an &quot;Our extra tasks&quot; block.</p><p><b>Changed.</b></p><ul><li>Each area of the home has its own colour and line icon, so the page reads as a planner, not a form.</li><li>Optional household name and a &quot;Week of&quot; line to fill in by hand.</li><li>Larger tick boxes (5.4 mm) in the area colour and a ruled line under every task.</li><li>The &quot;Our extra tasks&quot; block spans the page with six ruled lines.</li></ul></div>
+</article>
+  </section>
+
+  <section id="weeks" aria-labelledby="h-weeks"><h2 id="h-weeks">Every chore-chart week</h2>
+    <p class="wide">Each week is a complete page with the same branding, title, date range, people and footer. Names rotate; fixed chores stay with the same person.</p>
+    <h3 style="margin-top:18px">Direction B, weeks 1 to 4</h3><div class="grid grid--land"><figure class="shot shot--land">
+    <a href="png/chores-b-a4-1.png"><img src="png/chores-b-a4-1.png" alt="Chore chart B, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-b-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-2.png"><img src="png/chores-b-a4-2.png" alt="Chore chart B, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 2 of 4 · <a href="pdf/chores-b-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-3.png"><img src="png/chores-b-a4-3.png" alt="Chore chart B, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 3 of 4 · <a href="pdf/chores-b-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-4.png"><img src="png/chores-b-a4-4.png" alt="Chore chart B, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 4 of 4 · <a href="pdf/chores-b-a4.pdf">PDF</a></span></figcaption></figure></div>
+    <h3 style="margin-top:26px">Direction A, weeks 1 to 4</h3><div class="grid grid--land"><figure class="shot shot--land">
+    <a href="png/chores-a-a4-1.png"><img src="png/chores-a-a4-1.png" alt="Chore chart A, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-a-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-a4-2.png"><img src="png/chores-a-a4-2.png" alt="Chore chart A, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 2 of 4 · <a href="pdf/chores-a-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-a4-3.png"><img src="png/chores-a-a4-3.png" alt="Chore chart A, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 3 of 4 · <a href="pdf/chores-a-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-a4-4.png"><img src="png/chores-a-a4-4.png" alt="Chore chart A, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 4 of 4 · <a href="pdf/chores-a-a4.pdf">PDF</a></span></figcaption></figure></div>
+  </section>
+
+  <section id="robust" aria-labelledby="h-robust"><h2 id="h-robust">Robustness</h2>
+    <h3 id="g-letter" style="margin-top:26px">US Letter</h3><p class="wide">The same pages on US Letter. Letter is shorter than A4 in portrait and narrower in landscape; nothing is scaled, the layout simply has less spare room.</p>
+    <div class="grid"><figure class="shot">
+    <a href="png/rent-letter-1.png"><img src="png/rent-letter-1.png" alt="Rent, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Rent</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/rent-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/bills-letter-1.png"><img src="png/bills-letter-1.png" alt="Bills, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Bills</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/bills-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-letter-1.png"><img src="png/settlement-letter-1.png" alt="Settling up, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Settling up</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/settlement-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-b-letter-1.png"><img src="png/checklist-b-letter-1.png" alt="Checklist B, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist B</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/checklist-b-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-a-letter-1.png"><img src="png/checklist-a-letter-1.png" alt="Checklist A, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist A</b><span>US Letter portrait · page 1 of 1 · <a href="pdf/checklist-a-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-overview-letter-1.png"><img src="png/cleaning-overview-letter-1.png" alt="Cleaning overview, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Cleaning overview</b><span>US Letter landscape · page 1 of 1 · <a href="pdf/cleaning-overview-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-detail-letter-1.png"><img src="png/cleaning-detail-letter-1.png" alt="Cleaning detail, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Cleaning detail</b><span>US Letter landscape · page 1 of 1 · <a href="pdf/cleaning-detail-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-letter-1.png"><img src="png/chores-b-letter-1.png" alt="Chore chart B, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>US Letter landscape · page 1 of 4 · <a href="pdf/chores-b-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-letter-2.png"><img src="png/chores-b-letter-2.png" alt="Chore chart B, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>US Letter landscape · page 2 of 4 · <a href="pdf/chores-b-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-letter-3.png"><img src="png/chores-b-letter-3.png" alt="Chore chart B, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>US Letter landscape · page 3 of 4 · <a href="pdf/chores-b-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-letter-4.png"><img src="png/chores-b-letter-4.png" alt="Chore chart B, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>US Letter landscape · page 4 of 4 · <a href="pdf/chores-b-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-letter-1.png"><img src="png/chores-a-letter-1.png" alt="Chore chart A, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>US Letter landscape · page 1 of 4 · <a href="pdf/chores-a-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-letter-2.png"><img src="png/chores-a-letter-2.png" alt="Chore chart A, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>US Letter landscape · page 2 of 4 · <a href="pdf/chores-a-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-letter-3.png"><img src="png/chores-a-letter-3.png" alt="Chore chart A, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>US Letter landscape · page 3 of 4 · <a href="pdf/chores-a-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-letter-4.png"><img src="png/chores-a-letter-4.png" alt="Chore chart A, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>US Letter landscape · page 4 of 4 · <a href="pdf/chores-a-letter.pdf">PDF</a></span></figcaption></figure></div>
+    <h3 id="g-ink" style="margin-top:26px">Ink-saving alternative</h3><p class="wide">One switch removes every tint and turns every colour into neutral ink. The logo turns grey (in the header and the footer). Names, icons, shapes and patterns carry the meaning.</p>
+    <div class="grid"><figure class="shot">
+    <a href="png/rent-ink-a4-1.png"><img src="png/rent-ink-a4-1.png" alt="Rent, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Rent</b><span>A4 portrait · page 1 of 1 · <a href="pdf/rent-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/bills-ink-a4-1.png"><img src="png/bills-ink-a4-1.png" alt="Bills, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Bills</b><span>A4 portrait · page 1 of 1 · <a href="pdf/bills-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-ink-a4-1.png"><img src="png/settlement-ink-a4-1.png" alt="Settling up, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Settling up</b><span>A4 portrait · page 1 of 1 · <a href="pdf/settlement-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-b-ink-a4-1.png"><img src="png/checklist-b-ink-a4-1.png" alt="Checklist B, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist B</b><span>A4 portrait · page 1 of 1 · <a href="pdf/checklist-b-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-a-ink-a4-1.png"><img src="png/checklist-a-ink-a4-1.png" alt="Checklist A, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist A</b><span>A4 portrait · page 1 of 1 · <a href="pdf/checklist-a-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-overview-ink-a4-1.png"><img src="png/cleaning-overview-ink-a4-1.png" alt="Cleaning overview, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Cleaning overview</b><span>A4 landscape · page 1 of 1 · <a href="pdf/cleaning-overview-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-detail-ink-a4-1.png"><img src="png/cleaning-detail-ink-a4-1.png" alt="Cleaning detail, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Cleaning detail</b><span>A4 landscape · page 1 of 1 · <a href="pdf/cleaning-detail-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-ink-a4-1.png"><img src="png/chores-b-ink-a4-1.png" alt="Chore chart B, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-b-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-ink-a4-2.png"><img src="png/chores-b-ink-a4-2.png" alt="Chore chart B, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 2 of 4 · <a href="pdf/chores-b-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-ink-a4-3.png"><img src="png/chores-b-ink-a4-3.png" alt="Chore chart B, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 3 of 4 · <a href="pdf/chores-b-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-ink-a4-4.png"><img src="png/chores-b-ink-a4-4.png" alt="Chore chart B, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 4 of 4 · <a href="pdf/chores-b-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-ink-a4-1.png"><img src="png/chores-a-ink-a4-1.png" alt="Chore chart A, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-a-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-ink-a4-2.png"><img src="png/chores-a-ink-a4-2.png" alt="Chore chart A, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 2 of 4 · <a href="pdf/chores-a-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-ink-a4-3.png"><img src="png/chores-a-ink-a4-3.png" alt="Chore chart A, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 3 of 4 · <a href="pdf/chores-a-ink-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-a-ink-a4-4.png"><img src="png/chores-a-ink-a4-4.png" alt="Chore chart A, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart A</b><span>A4 landscape · page 4 of 4 · <a href="pdf/chores-a-ink-a4.pdf">PDF</a></span></figcaption></figure></div>
+    <h3 id="g-nobg" style="margin-top:26px">Colour version with &quot;Background graphics&quot; switched off</h3><p class="wide">The honest worst case: the browser drops every background fill. Borders, names, icons, tick boxes and SVG bars remain, so each page is still usable.</p>
+    <div class="grid"><figure class="shot">
+    <a href="png/rent-a4-no-backgrounds-1.png"><img src="png/rent-a4-no-backgrounds-1.png" alt="Rent, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Rent</b><span>A4 portrait · page 1 of 1 · <a href="pdf/rent-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-a4-no-backgrounds-1.png"><img src="png/settlement-a4-no-backgrounds-1.png" alt="Settling up, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Settling up</b><span>A4 portrait · page 1 of 1 · <a href="pdf/settlement-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-b-a4-no-backgrounds-1.png"><img src="png/checklist-b-a4-no-backgrounds-1.png" alt="Checklist B, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Checklist B</b><span>A4 portrait · page 1 of 1 · <a href="pdf/checklist-b-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-overview-a4-no-backgrounds-1.png"><img src="png/cleaning-overview-a4-no-backgrounds-1.png" alt="Cleaning overview, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Cleaning overview</b><span>A4 landscape · page 1 of 1 · <a href="pdf/cleaning-overview-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-no-backgrounds-1.png"><img src="png/chores-b-a4-no-backgrounds-1.png" alt="Chore chart B, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-b-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-no-backgrounds-2.png"><img src="png/chores-b-a4-no-backgrounds-2.png" alt="Chore chart B, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 2 of 4 · <a href="pdf/chores-b-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-no-backgrounds-3.png"><img src="png/chores-b-a4-no-backgrounds-3.png" alt="Chore chart B, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 3 of 4 · <a href="pdf/chores-b-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-b-a4-no-backgrounds-4.png"><img src="png/chores-b-a4-no-backgrounds-4.png" alt="Chore chart B, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart B</b><span>A4 landscape · page 4 of 4 · <a href="pdf/chores-b-a4-no-backgrounds.pdf">PDF</a></span></figcaption></figure></div>
+    <h3 id="g-pct" style="margin-top:26px">Bills with percentages switched on</h3><p class="wide">The opt-in version. Each card shows that person's percentage of household income, and the privacy note changes to say so. Incomes are still not printed.</p>
+    <div class="grid"><figure class="shot">
+    <a href="png/bills-pct-a4-1.png"><img src="png/bills-pct-a4-1.png" alt="Bills with income percentages, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Bills with income percentages</b><span>A4 portrait · page 1 of 1 · <a href="pdf/bills-pct-a4.pdf">PDF</a></span></figcaption></figure></div>
+    <h3 id="g-long" style="margin-top:26px">Long examples, long names</h3><p class="wide">Stress cases. Continuation pages keep a running title, the table headings, the footer branding and the page number. Type is never reduced.</p>
+    <div class="grid"><figure class="shot">
+    <a href="png/rent-long-letter-1.png"><img src="png/rent-long-letter-1.png" alt="Rent, 5 people, one shared room, a 27-letter name, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Rent, 5 people, one shared room, a 27-letter name</b><span>US Letter portrait · page 1 of 2 · <a href="pdf/rent-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/rent-long-letter-2.png"><img src="png/rent-long-letter-2.png" alt="Rent, 5 people, one shared room, a 27-letter name, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Rent, 5 people, one shared room, a 27-letter name</b><span>US Letter portrait · page 2 of 2 · <a href="pdf/rent-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/bills-long-letter-1.png"><img src="png/bills-long-letter-1.png" alt="Bills, 12 bills, 4 people, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Bills, 12 bills, 4 people</b><span>US Letter portrait · page 1 of 2 · <a href="pdf/bills-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/bills-long-letter-2.png"><img src="png/bills-long-letter-2.png" alt="Bills, 12 bills, 4 people, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Bills, 12 bills, 4 people</b><span>US Letter portrait · page 2 of 2 · <a href="pdf/bills-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-a4-1.png"><img src="png/settlement-long-a4-1.png" alt="Settling up, 46 expenses, 5 people (summary + appendix), page 1 of 3" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, 5 people (summary + appendix)</b><span>A4 portrait · page 1 of 3 · <a href="pdf/settlement-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-a4-2.png"><img src="png/settlement-long-a4-2.png" alt="Settling up, 46 expenses, 5 people (summary + appendix), page 2 of 3" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, 5 people (summary + appendix)</b><span>A4 portrait · page 2 of 3 · <a href="pdf/settlement-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-a4-3.png"><img src="png/settlement-long-a4-3.png" alt="Settling up, 46 expenses, 5 people (summary + appendix), page 3 of 3" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, 5 people (summary + appendix)</b><span>A4 portrait · page 3 of 3 · <a href="pdf/settlement-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-letter-1.png"><img src="png/settlement-long-letter-1.png" alt="Settling up, 46 expenses, US Letter, page 1 of 3" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, US Letter</b><span>US Letter portrait · page 1 of 3 · <a href="pdf/settlement-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-letter-2.png"><img src="png/settlement-long-letter-2.png" alt="Settling up, 46 expenses, US Letter, page 2 of 3" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, US Letter</b><span>US Letter portrait · page 2 of 3 · <a href="pdf/settlement-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-letter-3.png"><img src="png/settlement-long-letter-3.png" alt="Settling up, 46 expenses, US Letter, page 3 of 3" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, US Letter</b><span>US Letter portrait · page 3 of 3 · <a href="pdf/settlement-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/settlement-long-summary-a4-1.png"><img src="png/settlement-long-summary-a4-1.png" alt="Settling up, 46 expenses, summary only, page 1 of 1" loading="lazy"></a>
+    <figcaption><b>Settling up, 46 expenses, summary only</b><span>A4 portrait · page 1 of 1 · <a href="pdf/settlement-long-summary-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-a4-1.png"><img src="png/chores-long-a4-1.png" alt="Chore chart, 12 chores, 5 people, 4 weeks, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, 4 weeks</b><span>A4 landscape · page 1 of 4 · <a href="pdf/chores-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-a4-2.png"><img src="png/chores-long-a4-2.png" alt="Chore chart, 12 chores, 5 people, 4 weeks, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, 4 weeks</b><span>A4 landscape · page 2 of 4 · <a href="pdf/chores-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-a4-3.png"><img src="png/chores-long-a4-3.png" alt="Chore chart, 12 chores, 5 people, 4 weeks, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, 4 weeks</b><span>A4 landscape · page 3 of 4 · <a href="pdf/chores-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-a4-4.png"><img src="png/chores-long-a4-4.png" alt="Chore chart, 12 chores, 5 people, 4 weeks, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, 4 weeks</b><span>A4 landscape · page 4 of 4 · <a href="pdf/chores-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-letter-1.png"><img src="png/chores-long-letter-1.png" alt="Chore chart, 12 chores, 5 people, US Letter, page 1 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, US Letter</b><span>US Letter landscape · page 1 of 4 · <a href="pdf/chores-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-letter-2.png"><img src="png/chores-long-letter-2.png" alt="Chore chart, 12 chores, 5 people, US Letter, page 2 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, US Letter</b><span>US Letter landscape · page 2 of 4 · <a href="pdf/chores-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-letter-3.png"><img src="png/chores-long-letter-3.png" alt="Chore chart, 12 chores, 5 people, US Letter, page 3 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, US Letter</b><span>US Letter landscape · page 3 of 4 · <a href="pdf/chores-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/chores-long-letter-4.png"><img src="png/chores-long-letter-4.png" alt="Chore chart, 12 chores, 5 people, US Letter, page 4 of 4" loading="lazy"></a>
+    <figcaption><b>Chore chart, 12 chores, 5 people, US Letter</b><span>US Letter landscape · page 4 of 4 · <a href="pdf/chores-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-long-overview-a4-1.png"><img src="png/cleaning-long-overview-a4-1.png" alt="Cleaning overview, 17 routines, a six-row month, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Cleaning overview, 17 routines, a six-row month</b><span>A4 landscape · page 1 of 2 · <a href="pdf/cleaning-long-overview-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-long-overview-a4-2.png"><img src="png/cleaning-long-overview-a4-2.png" alt="Cleaning overview, 17 routines, a six-row month, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Cleaning overview, 17 routines, a six-row month</b><span>A4 landscape · page 2 of 2 · <a href="pdf/cleaning-long-overview-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-long-detail-a4-1.png"><img src="png/cleaning-long-detail-a4-1.png" alt="Cleaning detailed schedule, 17 routines, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Cleaning detailed schedule, 17 routines</b><span>A4 landscape · page 1 of 2 · <a href="pdf/cleaning-long-detail-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot shot--land">
+    <a href="png/cleaning-long-detail-a4-2.png"><img src="png/cleaning-long-detail-a4-2.png" alt="Cleaning detailed schedule, 17 routines, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Cleaning detailed schedule, 17 routines</b><span>A4 landscape · page 2 of 2 · <a href="pdf/cleaning-long-detail-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-long-a4-1.png"><img src="png/checklist-long-a4-1.png" alt="Checklist, 49 tasks, 10 areas, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Checklist, 49 tasks, 10 areas</b><span>A4 portrait · page 1 of 2 · <a href="pdf/checklist-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-long-a4-2.png"><img src="png/checklist-long-a4-2.png" alt="Checklist, 49 tasks, 10 areas, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Checklist, 49 tasks, 10 areas</b><span>A4 portrait · page 2 of 2 · <a href="pdf/checklist-long-a4.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-long-letter-1.png"><img src="png/checklist-long-letter-1.png" alt="Checklist, 49 tasks, US Letter, page 1 of 2" loading="lazy"></a>
+    <figcaption><b>Checklist, 49 tasks, US Letter</b><span>US Letter portrait · page 1 of 2 · <a href="pdf/checklist-long-letter.pdf">PDF</a></span></figcaption></figure><figure class="shot">
+    <a href="png/checklist-long-letter-2.png"><img src="png/checklist-long-letter-2.png" alt="Checklist, 49 tasks, US Letter, page 2 of 2" loading="lazy"></a>
+    <figcaption><b>Checklist, 49 tasks, US Letter</b><span>US Letter portrait · page 2 of 2 · <a href="pdf/checklist-long-letter.pdf">PDF</a></span></figcaption></figure></div>
+    <h3 style="margin-top:30px">Automatic checks for every PDF</h3>
+    <div class="scroll"><table><thead><tr><th scope="col">PDF</th><th scope="col">Paper</th><th scope="col">Backgrounds</th><th scope="col" class="n">Pages</th><th scope="col" class="n">Ceiling</th><th scope="col" class="n">Smallest text</th><th scope="col" class="n">Smallest tick box</th><th scope="col">Result</th></tr></thead>
+      <tbody><tr><th scope="row"><a href="pdf/rent-a4.pdf">rent-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/rent-letter.pdf">rent-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/rent-ink-a4.pdf">rent-ink-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/rent-a4-no-backgrounds.pdf">rent-a4-no-backgrounds</a></th><td>A4 portrait</td><td>off</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/rent-long-letter.pdf">rent-long-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/bills-a4.pdf">bills-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/bills-letter.pdf">bills-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/bills-ink-a4.pdf">bills-ink-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/bills-pct-a4.pdf">bills-pct-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/bills-long-letter.pdf">bills-long-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">none</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-a4.pdf">settlement-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-letter.pdf">settlement-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-ink-a4.pdf">settlement-ink-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-a4-no-backgrounds.pdf">settlement-a4-no-backgrounds</a></th><td>A4 portrait</td><td>off</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-long-a4.pdf">settlement-long-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">3</td><td class="n">3</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-long-letter.pdf">settlement-long-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">3</td><td class="n">3</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/settlement-long-summary-a4.pdf">settlement-long-summary-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-a-a4.pdf">chores-a-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">5.6 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-b-a4.pdf">chores-b-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-a-letter.pdf">chores-a-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">5.6 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-b-letter.pdf">chores-b-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-a-ink-a4.pdf">chores-a-ink-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">5.6 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-b-ink-a4.pdf">chores-b-ink-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-b-a4-no-backgrounds.pdf">chores-b-a4-no-backgrounds</a></th><td>A4 landscape</td><td>off</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">6.2 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-long-a4.pdf">chores-long-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">5.8 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/chores-long-letter.pdf">chores-long-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">4</td><td class="n">4</td><td class="n">7.5 pt</td><td class="n">5.8 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-overview-a4.pdf">cleaning-overview-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-overview-letter.pdf">cleaning-overview-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-overview-ink-a4.pdf">cleaning-overview-ink-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-overview-a4-no-backgrounds.pdf">cleaning-overview-a4-no-backgrounds</a></th><td>A4 landscape</td><td>off</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-detail-a4.pdf">cleaning-detail-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-detail-letter.pdf">cleaning-detail-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-detail-ink-a4.pdf">cleaning-detail-ink-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-long-overview-a4.pdf">cleaning-long-overview-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-long-overview-letter.pdf">cleaning-long-overview-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-long-detail-a4.pdf">cleaning-long-detail-a4</a></th><td>A4 landscape</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/cleaning-long-detail-letter.pdf">cleaning-long-detail-letter</a></th><td>US Letter landscape</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-a-a4.pdf">checklist-a-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-b-a4.pdf">checklist-b-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-a-letter.pdf">checklist-a-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-b-letter.pdf">checklist-b-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-a-ink-a4.pdf">checklist-a-ink-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-b-ink-a4.pdf">checklist-b-ink-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-b-a4-no-backgrounds.pdf">checklist-b-a4-no-backgrounds</a></th><td>A4 portrait</td><td>off</td><td class="n">1</td><td class="n">1</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-long-a4.pdf">checklist-long-a4</a></th><td>A4 portrait</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr><tr><th scope="row"><a href="pdf/checklist-long-letter.pdf">checklist-long-letter</a></th><td>US Letter portrait</td><td>on</td><td class="n">2</td><td class="n">2</td><td class="n">7.5 pt</td><td class="n">4.4 mm</td><td><span class="ok">pass</span></td></tr></tbody></table></div>
+  </section>
+
+  <section id="system" aria-labelledby="h-system"><h2 id="h-system">The system behind the collection</h2>
+    <div class="two">
+      <div class="box"><h3>Colour has one job per page</h3><ul>
+        <li><b>People</b> on the chore chart, rent, bills and settling up.</li>
+        <li><b>Areas of the home</b> on the checklist.</li>
+        <li><b>How often</b> on the cleaning schedule.</li>
+        <li>Page furniture stays in the two category colours: green for Money &amp; bills, blue for Chores &amp; cleaning.</li>
+        <li>Colour is never the only cue. A name, initials, an icon, a label or a shape always says the same thing.</li></ul></div>
+      <div class="box"><h3>Every page</h3><ul>
+        <li>Brand bar: the official logo, "Equalize", a short descriptor and the category.</li>
+        <li>Title, one-line summary, date or period.</li>
+        <li>Sections with an icon tile and a hairline rule.</li>
+        <li>Footer on every page: small logo and name, the tool's equalizeapp.com address, "Page X of Y".</li>
+        <li>Continuation pages add a running title at the top.</li>
+        <li>No banners, badges, QR codes, prices or sales messages.</li></ul></div>
+    </div>
+    <div class="scroll"><table><caption style="text-align:left;font-weight:600;color:var(--text);padding:14px 0 8px">Household palette: four roles for each hue</caption>
+      <thead><tr><th scope="col">Hue</th><th scope="col">In use</th><th scope="col">Strong (text, icons, boxes)</th><th scope="col">Mid (bars, dots)</th><th scope="col">Line (borders)</th><th scope="col">Tint (fills)</th><th scope="col">Strong on white</th><th scope="col">Strong on tint</th></tr></thead>
+      <tbody><tr><th scope="row">Sage green</th>
+  <td><span class="chip" style="background:#ECF5EE;border-color:#B9D6C3;color:#2D6A4F">Name <i style="border-color:#2D6A4F"></i></span></td>
+  <td><span class="sw" style="background:#2D6A4F"></span>#2D6A4F</td><td><span class="sw" style="background:#7DB393"></span>#7DB393</td>
+  <td><span class="sw" style="background:#B9D6C3"></span>#B9D6C3</td><td><span class="sw" style="background:#ECF5EE"></span>#ECF5EE</td>
+  <td>6.4:1</td><td>5.7:1</td></tr><tr><th scope="row">Powder blue</th>
+  <td><span class="chip" style="background:#ECF3FA;border-color:#BFD3EA;color:#2C5A8C">Name <i style="border-color:#2C5A8C"></i></span></td>
+  <td><span class="sw" style="background:#2C5A8C"></span>#2C5A8C</td><td><span class="sw" style="background:#86ABD6"></span>#86ABD6</td>
+  <td><span class="sw" style="background:#BFD3EA"></span>#BFD3EA</td><td><span class="sw" style="background:#ECF3FA"></span>#ECF3FA</td>
+  <td>7.1:1</td><td>6.4:1</td></tr><tr><th scope="row">Warm peach</th>
+  <td><span class="chip" style="background:#FDF1E8;border-color:#F0CFB8;color:#9C4A14">Name <i style="border-color:#9C4A14"></i></span></td>
+  <td><span class="sw" style="background:#9C4A14"></span>#9C4A14</td><td><span class="sw" style="background:#E6A47D"></span>#E6A47D</td>
+  <td><span class="sw" style="background:#F0CFB8"></span>#F0CFB8</td><td><span class="sw" style="background:#FDF1E8"></span>#FDF1E8</td>
+  <td>6.2:1</td><td>5.6:1</td></tr><tr><th scope="row">Soft lavender</th>
+  <td><span class="chip" style="background:#F4F1FA;border-color:#D4CAEC;color:#62479A">Name <i style="border-color:#62479A"></i></span></td>
+  <td><span class="sw" style="background:#62479A"></span>#62479A</td><td><span class="sw" style="background:#A996D6"></span>#A996D6</td>
+  <td><span class="sw" style="background:#D4CAEC"></span>#D4CAEC</td><td><span class="sw" style="background:#F4F1FA"></span>#F4F1FA</td>
+  <td>7.3:1</td><td>6.5:1</td></tr><tr><th scope="row">Muted teal</th>
+  <td><span class="chip" style="background:#E8F4F3;border-color:#B5D9D6;color:#0F6B6B">Name <i style="border-color:#0F6B6B"></i></span></td>
+  <td><span class="sw" style="background:#0F6B6B"></span>#0F6B6B</td><td><span class="sw" style="background:#70B5B1"></span>#70B5B1</td>
+  <td><span class="sw" style="background:#B5D9D6"></span>#B5D9D6</td><td><span class="sw" style="background:#E8F4F3"></span>#E8F4F3</td>
+  <td>6.3:1</td><td>5.6:1</td></tr><tr><th scope="row">Butter yellow</th>
+  <td><span class="chip" style="background:#FBF7E0;border-color:#E9DC9F;color:#6F5A00">Name <i style="border-color:#6F5A00"></i></span></td>
+  <td><span class="sw" style="background:#6F5A00"></span>#6F5A00</td><td><span class="sw" style="background:#DCC35A"></span>#DCC35A</td>
+  <td><span class="sw" style="background:#E9DC9F"></span>#E9DC9F</td><td><span class="sw" style="background:#FBF7E0"></span>#FBF7E0</td>
+  <td>6.7:1</td><td>6.2:1</td></tr><tr><th scope="row">Dusty rose</th>
+  <td><span class="chip" style="background:#FBF0F3;border-color:#EEC8D4;color:#9B3558">Name <i style="border-color:#9B3558"></i></span></td>
+  <td><span class="sw" style="background:#9B3558"></span>#9B3558</td><td><span class="sw" style="background:#DB93AC"></span>#DB93AC</td>
+  <td><span class="sw" style="background:#EEC8D4"></span>#EEC8D4</td><td><span class="sw" style="background:#FBF0F3"></span>#FBF0F3</td>
+  <td>6.9:1</td><td>6.2:1</td></tr><tr><th scope="row">Slate</th>
+  <td><span class="chip" style="background:#F1F3F6;border-color:#CDD4DC;color:#475467">Name <i style="border-color:#475467"></i></span></td>
+  <td><span class="sw" style="background:#475467"></span>#475467</td><td><span class="sw" style="background:#98A2B3"></span>#98A2B3</td>
+  <td><span class="sw" style="background:#CDD4DC"></span>#CDD4DC</td><td><span class="sw" style="background:#F1F3F6"></span>#F1F3F6</td>
+  <td>7.7:1</td><td>6.9:1</td></tr></tbody></table></div>
+    <p class="wide" style="margin-top:12px">The six hues in the brief plus dusty rose and slate, which are needed for a seventh and eighth person or area. Every strong colour is at least 5.6:1 against white and against its own tint; every text colour is at least 5.1:1 (WCAG AA needs 4.5:1). Checked by <code>palette-check.mjs</code>.</p>
+    <div class="two">
+      <div class="box"><h3>Type and writing space</h3><ul>
+        <li>Inter throughout. Body 9.5 to 10.5 pt; titles 24 to 26 pt; nothing under 7.5 pt.</li>
+        <li>Names in chore-chart cells 10.5 pt (9 pt only for given names of nine letters or more).</li>
+        <li>Tick boxes: 6.2 mm on the chore chart and "Paid" boxes, 5.4 mm on the checklist, 4.4 to 5.4 mm on the cleaning calendar.</li>
+        <li>Write-in lines are about 7 mm apart.</li></ul></div>
+      <div class="box"><h3>Ink and paper</h3><ul>
+        <li>Default colour version: pale tints and thin coloured rules, no solid blocks, no gradients.</li>
+        <li>Ink-saving alternative: no fills, neutral ink, grey logo, patterns in place of coloured bars.</li>
+        <li>Works with "Background graphics" off.</li>
+        <li>A4 and US Letter from the same layout; paper size is never forced.</li>
+        <li>Chore chart and cleaning schedule ask for landscape; the rest are portrait.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="rules" aria-labelledby="h-rules"><h2 id="h-rules">Rules this pass settled</h2>
+    <div class="scroll"><table><thead><tr><th scope="col">Topic</th><th scope="col">Rule in the prototype</th></tr></thead><tbody>
+      <tr><th scope="row">Bills privacy</th><td>Incomes are never printed. Income percentages print only when the person switches them on. The note always states what is and is not printed and that the ratio between incomes can be inferred from the by-income amounts.</td></tr>
+      <tr><th scope="row">Settlement ledger</th><td>Up to 10 expenses: on the same page. More: an appendix from page 2, announced on page 1. Summary only: allowed, with the number and total of omitted expenses stated on the page.</td></tr>
+      <tr><th scope="row">Long names</th><td>Full names in legends, cards and signature lines. Small cells and narrow columns use the given name, with a surname initial only if two people share it.</td></tr>
+      <tr><th scope="row">Chore chart density</th><td>Up to 10 chores: 10.2 mm rows. 11 or 12 chores: 8.2 mm rows and 5.8 mm boxes, names the same size. Four or more people: legend chips without initials.</td></tr>
+      <tr><th scope="row">Rent with five or more people</th><td>Page 1 is the overview (total, cards, share bar); the breakdown, method and agreement start page 2.</td></tr>
+      <tr><th scope="row">Cleaning schedule</th><td>Two printouts: a one-page monthly overview and a detailed schedule. Warnings and moved jobs are printed in words on both.</td></tr>
+      <tr><th scope="row">Optional fields</th><td>Household name is optional on the chore chart, cleaning schedule and checklist. If it is left out on the checklist, a line to write it in is printed instead.</td></tr>
+      <tr><th scope="row">Ink-saving logo</th><td>Grey, in the header and the footer.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">Limits and decisions needed</h2>
+    <div class="two">
+      <div class="box"><h3>Decisions for the founder</h3><ul>
+        <li><b>Direction A or B</b> for the chore chart and checklist (recommended: B).</li>
+        <li><b>Cleaning schedule in landscape</b>, as an overview plus a detailed schedule. This replaces the previous portrait list.</li>
+        <li><b>Settlement thresholds</b>: inline up to 10 expenses, appendix beyond, and whether to offer "summary only" at all.</li>
+        <li><b>Two extra hues</b> (dusty rose, slate) beyond the six named in the brief.</li>
+        <li><b>Bills wording</b>: the privacy note text.</li></ul></div>
+      <div class="box"><h3>Known limits</h3><ul>
+        <li>Rendered in Chrome only. The footer and running title use page-margin boxes, which must be tested in Firefox and Safari, with a fallback where they are missing. Asking for landscape from CSS has the same caveat.</li>
+        <li>Nothing was printed on paper. Handwriting and tick-box comfort were judged from measured sizes.</li>
+        <li>One chore-chart page per week is verified up to 12 chores and 5 people; on A4 that case has no spare room, so more chores or wrapped titles will run on to a second page for that week.</li>
+        <li>Some last pages are short because of the data: the 46-expense appendix, the 49-task checklist, and the long cleaning schedule.</li>
+        <li>The long cleaning example shows the core scheduling daily routines on a day that was excluded from cleaning days. The printout follows the core; whether that is intended is a question for the core.</li>
+        <li>The switches (ink-saving, include percentages, summary only) exist here as separate example pages, not as controls.</li>
+        <li>The grey footer logo is made by filtering the colour PNG; production should use a proper greyscale asset.</li>
+        <li>The prototype pages load Inter from Google Fonts, as the previous prototype did; production should use the site's own font files.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="rebuild" aria-labelledby="h-rebuild"><h2 id="h-rebuild">Rebuild</h2>
+    <pre>cd prototypes/w04-print-v2
+node build.mjs          # pages/*.html from the cores (needs both core worktrees beside this repo)
+node render.mjs         # pdf/*.pdf, pdf/manifest.json, png/*.png via headless Chrome and the Windows PDF renderer
+node palette-check.mjs  # contrast check for the palette
+node board.mjs          # this page
+# ONLY=rent,chores-b node render.mjs   re-renders selected jobs</pre>
+    <p class="wide">Needs Node 24 and Chrome at the default Windows path (or pass the path as the first argument to <code>render.mjs</code>). No packages are installed. The PDFs are generated files and are not committed; the page images are.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Generated PDFs: recreate with `node render.mjs` (see docs/w04-p03-printable-refinement.md).
+pdf/*.pdf
+.raster-jobs.txt
