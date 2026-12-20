@@ -28,4 +28,28 @@ function derive(data = pricing) {
   };
 }
 
-module.exports = { pricing, derive, format };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+  'September', 'October', 'November', 'December'];
+const isIsoDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+// "2026-12-22" -> "22 December 2026" (UK style, no timezone dependence).
+function longDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/* Store availability of the new prices. A store counts as live only with a
+   verifiedLiveOn date; a schedule never counts. */
+function transition(data = pricing, today = new Date().toISOString().slice(0, 10)) {
+  const stores = Object.entries(data.stores).map(([key, s]) => ({ key, ...s }));
+  const live = stores.filter(s => isIsoDate(s.verifiedLiveOn) && s.verifiedLiveOn <= today);
+  const pending = stores.filter(s => !live.includes(s)).map(s => ({
+    key: s.key, label: s.label, scheduledFrom: s.scheduledFrom || null,
+    scheduledFromText: isIsoDate(s.scheduledFrom) ? longDate(s.scheduledFrom) : null,
+    scheduleHasPassed: isIsoDate(s.scheduledFrom) && s.scheduledFrom < today,
+    currentMonthly: s.currentPrices ? format(pence(s.currentPrices.monthly)) : null,
+    currentAnnual: s.currentPrices ? format(pence(s.currentPrices.annual)) : null
+  }));
+  return { active: pending.length > 0, live: live.map(s => s.label), pending };
+}
+
+module.exports = { pricing, derive, format, transition, longDate, isIsoDate };

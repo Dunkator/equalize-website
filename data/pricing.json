@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of truth for website subscription prices. index.html must match the values derived by data/pricing.cjs (enforced by tests/baseline.test.cjs). Record verifiedLiveOn only after checking the live store listing or a real purchase screen; never from a schedule. scripts/check-pricing-release.cjs blocks promotion until both stores are verified.",
+  "$comment": "Single source of truth for website subscription prices. index.html must match the values derived by data/pricing.cjs (enforced by tests/baseline.test.cjs). Record verifiedLiveOn only after the new price is confirmed live on that store; never from a schedule. While any store is unverified, the homepage must show the transitional availability notice built from 'currentPrices' and 'scheduledFrom' (scripts/check-pricing-release.cjs checks this).",
   "region": "UK",
   "currency": "GBP",
   "currencySymbol": "£",
@@ -10,15 +10,24 @@
   },
   "stores": {
     "googlePlay": {
-      "status": "configured-by-owner",
-      "verifiedLiveOn": null,
-      "note": "Owner reports the Android base plans are configured. On 2026-12-20 the public UK Play listing still showed '£3.99 – £34.99 if billed through Play'."
+      "label": "Google Play",
+      "status": "live",
+      "verifiedLiveOn": "2026-12-20",
+      "verifiedBy": "founder",
+      "note": "Founder confirmed the new Android base-plan prices are active on 2026-12-20. The public UK Play listing page still showed a '£3.99 – £34.99 if billed through Play' range on 2026-12-20 17:17 UTC; listing ranges can lag configured base plans. Re-check the listing."
     },
     "appStore": {
+      "label": "App Store",
       "status": "scheduled",
       "scheduledFrom": "2026-12-22",
       "verifiedLiveOn": null,
-      "note": "Scheduled Apple price change. Do not treat as effective until verified on the live UK listing or purchase sheet."
+      "currentPrices": {
+        "monthly": 3.99,
+        "annual": 34.99,
+        "observedOn": "2026-12-20",
+        "source": "public UK App Store listing (in-app purchase list)"
+      },
+      "note": "Scheduled Apple price change. Do not set verifiedLiveOn until the new prices are confirmed live on the UK App Store."
     }
   }
 }

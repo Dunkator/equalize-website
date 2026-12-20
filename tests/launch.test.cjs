@@ -257,7 +257,9 @@ test('static download links survive JavaScript failure; all local assets and anc
   const prices = require('../data/pricing.cjs').derive();
   assert.ok(home.includes(`data-price="monthly">${prices.monthly}<`));
   assert.ok(home.includes(`data-price="annual">${prices.annual}<`));
-  assert.doesNotMatch(home, /£3\.99|£34\.99|£2\.92|£2\.66|£31\.99/);
+  // Old prices may appear only inside the transitional App Store notice (see baseline tests).
+  const outsideNotice = home.replace(/<p class="pricing-availability[\s\S]*?<\/p>/, '');
+  assert.doesNotMatch(outsideNotice, /£3\.99|£34\.99|£2\.92|£2\.66|£31\.99/);
   for (const match of home.matchAll(/href="#([^"#]+)"/g)) assert.ok(home.includes(`id="${match[1]}"`), match[1]);
 });
 

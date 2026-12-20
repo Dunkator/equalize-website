@@ -211,6 +211,13 @@
           <p>Every plan includes every feature and covers everyone in your household. Eligible new subscribers can try Equalize free for 7 days.</p>
         </div>
 
+        <!-- Transitional notice: required while data/pricing.json has no App Store verifiedLiveOn date.
+             Remove it once the new App Store prices are confirmed live (enforced by tests and the release gate). -->
+        <p class="pricing-availability animate-on-scroll" id="pricing-availability" data-pricing-transition="app-store" role="note">
+          <strong>The new UK prices are live on Google Play.</strong>
+          On the App Store, they are scheduled to apply from <span data-price="app-store-scheduled-from">22 December 2026</span>. Until the change appears there, App Store prices are <span data-price="app-store-current-monthly">£3.99</span> a month or <span data-price="app-store-current-annual">£34.99</span> a year. The App Store always shows the price before you subscribe.
+        </p>
+
         <!-- Prices: keep in sync with data/pricing.json (enforced by tests/baseline.test.cjs). -->
         <div class="pricing-cards">
 
@@ -547,13 +554,13 @@
 
           <details class="faq-item animate-on-scroll" name="faq">
             <summary class="faq-q">
-              <span class="faq-q-text">Is my financial data secure?</span>
+              <span class="faq-q-text">How does Equalize handle my data?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             </summary>
             <div class="faq-a">
-              <p>Equalize uses industry-standard encryption for all data in transit and at rest. We never sell your data. Your household's information is yours.</p>
+              <p>Equalize uses Google's Firebase and Google Cloud services for sign-in and data storage. We do not sell your personal information or household-level data. Our <a href="/privacy.html">Privacy Policy</a> explains what we collect, how we use it and how long we keep it.</p>
             </div>
           </details>
 
@@ -582,14 +589,7 @@
         <div class="final-cta-inner animate-on-scroll">
           <h2>Your fairer household starts today.</h2>
           <p>Join shared households using Equalize to split money, manage chores and live more fairly — together.</p>
-          <div class="cta-phone">
-            <div class="cta-frame">
-              <div class="cta-notch"></div>
-              <img src="images/trial.jpeg" alt="Equalize 7-day free trial welcome screen" class="cta-img" width="712" height="1600" loading="lazy" decoding="async">
-              <div class="cta-home"></div>
-            </div>
-          </div>
-          <a href="#download" class="btn btn-white btn-large">Start your free 7-day trial</a>
+          <a href="#download" class="btn btn-white btn-large final-cta-button">Start your free 7-day trial</a>
           <p class="cta-note">7-day free trial for eligible new subscribers. Cancel anytime.</p>
           <div class="store-badges" role="group" aria-label="Download Equalize">
             <a class="store-badge" data-store="apple" data-placement="final" href="https://apps.apple.com/app/id6822657088" aria-label="Download Equalize on the App Store">

@@ -831,6 +831,22 @@ p  { color: var(--text-muted); line-height: 1.7; }
   flex-shrink: 0;
 }
 
+/* Per-platform price availability during a store price transition */
+.pricing-availability {
+  max-width: 640px;
+  margin: -24px auto 40px;
+  padding: 14px 18px;
+  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-muted-strong);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--green-strong);
+  border-radius: var(--radius);
+}
+.pricing-availability strong { color: var(--text); }
+
 /* UK pricing, trial and renewal qualifications */
 .pricing-terms {
   max-width: 640px;
@@ -1036,6 +1052,12 @@ p  { color: var(--text-muted); line-height: 1.7; }
   color: var(--green-strong);
 }
 
+.faq-a a {
+  color: var(--green-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .faq-a p {
   padding-bottom: 22px;
   font-size: 0.9375rem;
@@ -1068,6 +1090,8 @@ p  { color: var(--text-muted); line-height: 1.7; }
   color: rgba(255,255,255,0.92);
   font-size: 1.1rem;
 }
+
+.final-cta-button { margin-top: 32px; }
 
 /* Phone inside final CTA */
 .cta-phone {

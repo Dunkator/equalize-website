@@ -46,9 +46,13 @@ external setting).
 deployment only. Run the Preview checks in section 5.
 
 **Step 3: ship W02 (needs approval).** Merge `w02/production-baseline` into
-`main` only when `node scripts/check-pricing-release.cjs` passes (both store
-prices verified live) and the Preview checks pass. Before merging, set the
-homepage `<lastmod>` in `sitemap.xml` to the release date if it differs.
+`main` only when `node scripts/check-pricing-release.cjs` exits 0 (PASS, or
+TRANSITIONAL with an accurate per-platform notice, see section 7) and the
+Preview checks pass. Before merging, set the homepage `<lastmod>` in
+`sitemap.xml` to the release date if it differs.
+
+Status: `main` was fast-forwarded to `2d1c504` on 20 Dec 2026 (16:57 UTC);
+production content was verified unchanged.
 
 ## 2. What changed
 
@@ -126,3 +130,51 @@ directly.
 - Not addressed (out of scope): trailing-slash household/campaign links (404),
   branded 404 page, `og:image`, structured data, raw device status bars in
   screenshots.
+
+## 7. Follow-up changes (20 December 2026, founder-approved)
+
+- **Trial screenshot removed.** `images/trial.jpeg` showed pre-July 2026 app
+  copy ("We'll send you a reminder before your trial ends"), which app commit
+  `6a8ea76` removed; the release build has no trial-reminder code. No verified
+  current screenshot exists (the app repo's untracked `design/` images are
+  mock-ups or predate build 11), so the final CTA now has no phone image.
+- **Data FAQ softened.** The unverified "industry-standard encryption… in
+  transit and at rest" claim is replaced by statements that match the Privacy
+  Policy: Google Firebase / Google Cloud for sign-in and storage; no sale of
+  personal or household-level data; link to the policy. Policy text unchanged.
+- **Transitional pricing.** Founder confirmed the Android prices are live
+  (`googlePlay.verifiedLiveOn = 2026-12-20`); Apple's change is scheduled for
+  22 December 2026 and stays unverified. The homepage shows a notice above the
+  price cards: new prices live on Google Play; App Store scheduled from
+  22 December 2026, currently £3.99/month or £34.99/year (observed on the public
+  UK listing, 20 Dec). The release gate now returns TRANSITIONAL (exit 0) only
+  while that notice matches `data/pricing.json`; it blocks if the notice is
+  missing, inaccurate, or left in place after every store is verified.
+- **When Apple is confirmed live:** set `appStore.verifiedLiveOn` (the date
+  you confirmed it), remove the `pricing-availability` paragraph from
+  `index.html`, run the tests and the gate (expect PASS).
+- Note: the public Play listing still displayed "£3.99 – £34.99 if billed
+  through Play" on 20 Dec 17:17 UTC despite the confirmed base-plan change;
+  re-check it.
+
+## 8. Verifying a protected Preview from your signed-in browser
+
+No bypass tokens, shared links or protection changes are needed.
+
+1. Generate the check script (prints to a file; no network access):
+   `node scripts/make-preview-check.cjs <reference-commit> > .local/preview-check.js`
+   (`.local/` is git-ignored). For W02 use the W02 commit; for W03 use the
+   same W02 commit, because W03 must serve byte-identical files.
+2. Sign in to Vercel in your normal browser and open the Preview URL.
+3. Open DevTools (F12) → Console. If Chrome asks, type `allow pasting` first.
+4. Open `.local/preview-check.js`, read it (same-origin GET requests only),
+   paste it into the console and press Enter.
+5. Expect `ALL CHECKS PASSED`: every served file byte-identical to the
+   reference commit, security headers, `/index.html` redirect, Apple
+   association content type, private files not served, noindex on household
+   and campaign pages, no analytics on household pages, analytics script
+   available.
+6. Then check by hand: on a phone, open the menu and an FAQ answer; on
+   Android, a test `/challenge/<code>` link should open Google Play with the
+   referral payload (use a disposable test code; do not redeem real referrals).
+Never paste cookies, tokens or Vercel session details into chats or reports.

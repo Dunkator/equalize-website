@@ -11,7 +11,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
-const { derive, pricing } = require('../data/pricing.cjs');
+const { derive, pricing, transition } = require('../data/pricing.cjs');
 const preview = require('../scripts/local-preview.cjs');
 
 const APEX = 'https://equalizeapp.com';
@@ -121,6 +121,8 @@ test('homepage prices match data/pricing.json and no other amounts appear on mar
     assert.deepEqual(found, [value], key);
   }
   const allowed = new Set([d.monthly, d.annual, d.annualMonthlyEquivalent, d.annualSavingAmount]);
+  // Current prices on stores still pending the change may appear only in the transitional notice.
+  for (const p of transition().pending) { allowed.add(p.currentMonthly); allowed.add(p.currentAnnual); }
   for (const file of MARKETING) {
     for (const [amount] of read(file).matchAll(/£\d+(?:\.\d{2})?/g)) assert.ok(allowed.has(amount), `${file}: ${amount}`);
   }
@@ -141,26 +143,71 @@ test('UK pricing is distinguished from store pricing elsewhere, with trial and r
   }
 });
 
-test('outdated pricing screenshot is removed from the site and repository', () => {
-  assert.ok(!fs.existsSync(path.join(root, 'images/pricing.jpeg')));
-  for (const file of deployableTextFiles()) assert.doesNotMatch(read(file), /pricing\.jpe?g/, file);
+test('outdated pricing and trial screenshots are removed from the site and repository', () => {
+  for (const img of ['pricing', 'trial']) {
+    assert.ok(!fs.existsSync(path.join(root, `images/${img}.jpeg`)), img);
+    for (const file of deployableTextFiles()) assert.doesNotMatch(read(file), new RegExp(`${img}\\.jpe?g`), file);
+  }
+});
+
+test('per-platform availability notice matches verified store status (transitional pricing)', () => {
+  const t = transition();
+  const home = read('index.html');
+  const m = /<p class="pricing-availability[^"]*"[^>]*>([\s\S]*?)<\/p>/.exec(home);
+  if (!t.active) { assert.equal(m, null, 'remove the transitional notice once every store is verified'); return; }
+  assert.ok(m, 'a store is pending: the transitional notice must be present');
+  const text = m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  assert.ok(t.live.length >= 1, 'transitional release needs at least one verified store');
+  for (const label of t.live) assert.ok(text.includes(`live on ${label}`), label);
+  for (const p of t.pending) {
+    for (const s of [p.label, p.scheduledFromText, p.currentMonthly, p.currentAnnual]) assert.ok(text.includes(s), `${p.label}: ${s}`);
+    assert.doesNotMatch(text, new RegExp(`live on ${p.label}`), `${p.label} must not be described as live`);
+  }
+  assert.ok(home.indexOf('id="pricing-availability"') < home.indexOf('class="pricing-cards"'), 'notice precedes the price cards');
+  // Founder decision (20 Dec 2026): Android confirmed live; Apple scheduled, not verified.
+  assert.equal(pricing.stores.googlePlay.verifiedLiveOn, '2026-12-20');
+  assert.equal(pricing.stores.appStore.scheduledFrom, '2026-12-22');
+});
+
+test('store verification dates are never in the future or earlier than a schedule', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [key, s] of Object.entries(pricing.stores)) {
+    if (s.verifiedLiveOn === null) continue;
+    assert.match(s.verifiedLiveOn, /^\d{4}-\d{2}-\d{2}$/, key);
+    assert.ok(s.verifiedLiveOn <= today, `${key} verifiedLiveOn is in the future`);
+    if (s.scheduledFrom) assert.ok(s.verifiedLiveOn >= s.scheduledFrom, `${key} verified before its scheduled date`);
+  }
 });
 
 test('unsupported or unverified claims identified in W01 are no longer published', () => {
   const banned = [/priority support/i, /one tap/i, /credit any remaining/i, /unlimited household/i,
     /until day 8/i, /reminder before/i, /send you a reminder/i, /web version is on the roadmap/i,
-    /switch plans at any time from within the app/i];
+    /switch plans at any time from within the app/i, /industry-standard encryption/i, /in transit and at rest/i,
+    /we never sell your data/i];
   for (const file of MARKETING) for (const re of banned) assert.doesNotMatch(read(file), re, `${file}: ${re}`);
 });
 
-test('pricing release gate blocks promotion until both store prices are verified live', () => {
-  let status = 0, out = '';
+function runGate(htmlFile) {
   try {
-    out = execFileSync(process.execPath, ['scripts/check-pricing-release.cjs'], { cwd: root, encoding: 'utf8', stdio: 'pipe' });
-  } catch (e) { status = e.status; out = e.stdout; }
-  const verified = Object.values(pricing.stores).every(s => /^\d{4}-\d{2}-\d{2}$/.test(s.verifiedLiveOn || ''));
-  assert.equal(status, verified ? 0 : 1, out);
-  assert.match(out, verified ? /PASS/ : /BLOCKED/);
+    return { status: 0, out: execFileSync(process.execPath, ['scripts/check-pricing-release.cjs', ...(htmlFile ? [htmlFile] : [])], { cwd: root, encoding: 'utf8', stdio: 'pipe' }) };
+  } catch (e) { return { status: e.status, out: e.stdout }; }
+}
+
+test('pricing release gate: transitional pass with an accurate notice, blocked without it', () => {
+  const t = transition();
+  const gate = runGate();
+  if (!t.active) assert.match(gate.out, /PASS/);
+  else if (t.live.length) { assert.equal(gate.status, 0, gate.out); assert.match(gate.out, /TRANSITIONAL/); }
+  else { assert.equal(gate.status, 1, gate.out); }
+  // Removing or falsifying the notice must block the release.
+  const tmp = path.join(require('node:os').tmpdir(), `eq-gate-${process.pid}.html`);
+  try {
+    const home = read('index.html');
+    fs.writeFileSync(tmp, home.replace(/<p class="pricing-availability[\s\S]*?<\/p>/, ''));
+    if (t.active) assert.equal(runGate(tmp).status, 1, 'missing notice must block');
+    fs.writeFileSync(tmp, home.replace('22 December 2026', '1 December 2026'));
+    if (t.active) assert.equal(runGate(tmp).status, 1, 'wrong schedule must block');
+  } finally { fs.rmSync(tmp, { force: true }); }
 });
 
 /* ---------- Foundational accessibility ---------- */
