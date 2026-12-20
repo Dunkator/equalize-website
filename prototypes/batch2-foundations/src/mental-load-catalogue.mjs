@@ -79,9 +79,15 @@ export const mentalLoadResponsibilities = [
   { id: 'mental-irregular-costs', title: 'Planning for irregular household costs', categoryId: 'finances' },
   { id: 'mental-reimbursements', title: 'Following up on shared reimbursements', categoryId: 'finances' },
   { id: 'mental-subscriptions', title: 'Keeping subscriptions under review', categoryId: 'finances' },
+  { id: 'mental-due-dates', title: 'Tracking when regular bills are due', categoryId: 'finances' },
 
   // Childcare and school
   { id: 'mental-childcare-cover', title: 'Coordinating childcare cover', categoryId: 'childcare' },
+  {
+    id: 'mental-changing-needs',
+    title: 'Keeping track of children’s changing clothing and equipment needs',
+    categoryId: 'childcare',
+  },
   {
     id: 'mental-school-messages',
     title: 'Keeping up with school or childcare messages',
@@ -132,6 +138,11 @@ export const mentalLoadResponsibilities = [
   // Appointments and care
   { id: 'mental-appointments', title: 'Arranging appointments', categoryId: 'appointments', starter: true },
   {
+    id: 'mental-regular-support',
+    title: 'Coordinating regular support with someone who needs it',
+    categoryId: 'appointments',
+  },
+  {
     id: 'mental-appointment-travel',
     title: 'Coordinating transport to appointments',
     categoryId: 'appointments',
@@ -153,13 +164,17 @@ export const mentalLoadResponsibilities = [
   },
 
   // Family and household coordination
-  { id: 'mental-shared-calendar', title: 'Keeping the shared calendar up to date', categoryId: 'family' },
+  {
+    id: 'mental-shared-calendar',
+    title: 'Keeping everyone up to date when household plans change',
+    categoryId: 'family',
+  },
   { id: 'mental-visits', title: 'Coordinating visits with friends and family', categoryId: 'family' },
   { id: 'mental-occasions', title: 'Remembering birthdays and other occasions', categoryId: 'family' },
   { id: 'mental-travel', title: 'Organising holiday or travel plans', categoryId: 'family' },
   {
     id: 'mental-household-cover',
-    title: 'Planning household cover when someone is away',
+    title: 'Arranging who handles home routines when someone is away',
     categoryId: 'family',
   },
 ];

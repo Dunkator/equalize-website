@@ -1,4 +1,4 @@
-import { coreValue, identity, record, sum } from './contract.mjs';
+import { coreValue, record, sum } from './contract.mjs';
 import { dateParts, dayIndex } from './dates.mjs';
 import { currency, paymentCadences, readBills } from './money.mjs';
 
@@ -15,13 +15,9 @@ export function generateBillOccurrences(input, financial, household) {
   const monthStart = dateParts(dates[0], 'month', household);
   const startIndex = dayIndex(monthStart, household);
   const code = currency(input.currency, financial);
-  const ids = new Set();
-  const indices = new Set();
   const bills = readBills(input.bills, code, financial, (row, at) => ({
-    ...identity(row, at, ids, indices),
     anchor: dateParts(row.firstDueDate, `${at}.firstDueDate`, household),
   }));
-  bills.sort((a, b) => a.creationIndex - b.creationIndex);
   const order = new Map(bills.map(bill => [bill.id, bill.creationIndex]));
   const occurrences = [];
   for (const bill of bills) {

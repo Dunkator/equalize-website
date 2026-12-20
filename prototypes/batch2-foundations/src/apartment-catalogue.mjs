@@ -12,6 +12,47 @@ export const apartmentCategories = [
 export const apartmentEntries = [
   // Before move-in
   {
+    id: 'apartment-condition',
+    title: 'Note existing damage at handover and report it where appropriate',
+    categoryId: 'before-move-in',
+    priority: 'before_move_in',
+    kind: 'setup',
+    essential: true,
+  },
+  {
+    id: 'apartment-meters',
+    title: 'Record opening meter readings if you manage the accounts',
+    categoryId: 'before-move-in',
+    priority: 'before_move_in',
+    kind: 'setup',
+    essential: false,
+  },
+  {
+    id: 'apartment-services-check',
+    title: 'Check that water and power are working at handover',
+    categoryId: 'before-move-in',
+    priority: 'before_move_in',
+    kind: 'setup',
+    essential: true,
+  },
+  {
+    id: 'apartment-alarms',
+    title: 'Check the alarms provided and find out how to report faults',
+    categoryId: 'before-move-in',
+    priority: 'before_move_in',
+    kind: 'setup',
+    essential: true,
+  },
+  {
+    id: 'apartment-shared-purchases',
+    title: 'Agree who is bringing what and which purchases to share',
+    categoryId: 'before-move-in',
+    priority: 'before_move_in',
+    kind: 'setup',
+    essential: true,
+    household: ['shared', 'family'],
+  },
+  {
     id: 'apartment-keys',
     title: 'Arrange access and key collection',
     categoryId: 'before-move-in',
@@ -82,12 +123,11 @@ export const apartmentEntries = [
   },
   {
     id: 'apartment-provided-appliances',
-    title: 'Find instructions for provided appliances',
+    title: 'Find instructions for any appliances provided',
     categoryId: 'before-move-in',
     priority: 'before_move_in',
     kind: 'setup',
     essential: false,
-    furnishing: 'furnished',
   },
   {
     id: 'apartment-moving-day-childcare',
@@ -100,6 +140,14 @@ export const apartmentEntries = [
   },
 
   // First night
+  {
+    id: 'apartment-first-night-access',
+    title: 'Keep drinking water and any regular medicines within reach',
+    categoryId: 'first-night',
+    priority: 'first_night',
+    kind: 'setup',
+    essential: true,
+  },
   {
     id: 'apartment-bedding',
     title: 'Bedding',
@@ -210,7 +258,7 @@ export const apartmentEntries = [
     id: 'apartment-pan',
     title: 'A pan',
     categoryId: 'kitchen-basics',
-    priority: 'first_night',
+    priority: 'first_week',
     kind: 'item',
     essential: true,
     starter: true,
@@ -443,7 +491,7 @@ export const apartmentEntries = [
     categoryId: 'bathroom-cleaning',
     priority: 'first_week',
     kind: 'item',
-    essential: true,
+    essential: false,
   },
   {
     id: 'apartment-broom-dustpan',
@@ -496,12 +544,20 @@ export const apartmentEntries = [
 
   // Bedroom and living
   {
-    id: 'apartment-bed-mattress',
-    title: 'Bed and mattress',
+    id: 'apartment-sleeping-arrangement',
+    title: 'Arrange somewhere to sleep for the first night',
     categoryId: 'bedroom-living',
     priority: 'first_night',
-    kind: 'item',
+    kind: 'setup',
     essential: true,
+  },
+  {
+    id: 'apartment-bed-mattress',
+    title: 'Mattress or bed frame, if needed',
+    categoryId: 'bedroom-living',
+    priority: 'later',
+    kind: 'item',
+    essential: false,
     furnishing: 'unfurnished',
   },
   {
@@ -549,7 +605,7 @@ export const apartmentEntries = [
     id: 'apartment-seating',
     title: 'Sofa or seating',
     categoryId: 'bedroom-living',
-    priority: 'first_week',
+    priority: 'later',
     kind: 'item',
     essential: false,
     furnishing: 'unfurnished',
@@ -584,7 +640,7 @@ export const apartmentEntries = [
     id: 'apartment-doormat',
     title: 'Doormat',
     categoryId: 'bedroom-living',
-    priority: 'first_week',
+    priority: 'later',
     kind: 'item',
     essential: false,
   },
@@ -739,11 +795,11 @@ export const apartmentEntries = [
   },
   {
     id: 'apartment-building-contacts',
-    title: 'Save relevant building contact details',
+    title: 'Find out who to contact about access and urgent repairs',
     categoryId: 'practical-setup',
-    priority: 'first_week',
+    priority: 'before_move_in',
     kind: 'setup',
-    essential: false,
+    essential: true,
   },
   {
     id: 'apartment-building-notices',
@@ -820,15 +876,6 @@ export const apartmentEntries = [
     priority: 'first_week',
     kind: 'setup',
     essential: false,
-  },
-  {
-    id: 'apartment-shared-purchases',
-    title: 'Agree how to handle shared purchases',
-    categoryId: 'first-week',
-    priority: 'first_week',
-    kind: 'setup',
-    essential: false,
-    household: ['shared', 'family'],
   },
   {
     id: 'apartment-shared-storage',

@@ -1,6 +1,6 @@
 import { coreValue, fail, identity, integer, list, record, sum, text, textKey, unique } from './contract.mjs';
 import { dateParts, dayIndex, monthLength } from './dates.mjs';
-import { currency, equivalent, halfUp, paymentCadences, readAmount } from './money.mjs';
+import { checkRowCurrency, currency, equivalent, halfUp, paymentCadences, readAmount } from './money.mjs';
 
 const WHOLE_PERCENT = 10_000n;
 
@@ -21,6 +21,7 @@ function allocations(input, mode, budget, code, financial) {
   const categories = list(input, 'categories', 12).map((row, index) => {
     const at = `categories[${index}]`;
     record(row, at);
+    checkRowCurrency(row, code, at);
     const identifier = identity(row, at, ids, indices);
     const label = text(row.label, `${at}.label`, 60, true);
     unique(labels, textKey(label), 'DUPLICATE_LABEL', `${at}.label`, 'Use a different category name.');
@@ -53,42 +54,53 @@ function allocations(input, mode, budget, code, financial) {
   };
 }
 
-function dailyBudget(range, period, remaining, household) {
+function spendingRange(range, period, balance, household) {
   record(range, 'dateRange');
-  const { startDate, endDate, asOfDate } = range;
+  const { startDate, asOfDate } = range;
+  let { endDate } = range;
   const start = dateParts(startDate, 'dateRange.startDate', household);
+  const expectedDays = paymentCadences[period]?.days;
+  if (endDate === undefined && expectedDays) {
+    endDate = coreValue(household.addDays(startDate, expectedDays - 1), 'dateRange.endDate');
+  }
   const end = dateParts(endDate, 'dateRange.endDate', household);
-  const asOf = dateParts(asOfDate, 'dateRange.asOfDate', household);
-  const startIndex = dayIndex(start, household);
+  if (endDate < startDate) fail('REVERSED_DATES', 'dateRange.endDate', 'Choose an end date on or after the start.');
   const endIndex = dayIndex(end, household);
-  const elapsedIndex = Math.max(startIndex, dayIndex(asOf, household));
+  const days = endIndex - dayIndex(start, household) + 1;
 
   if (period === 'monthly') {
     if (start.year !== end.year || start.month !== end.month || start.day !== 1 ||
         end.day !== monthLength(end.year, end.month, household)) {
       fail('PERIOD_LENGTH', 'dateRange.endDate', 'Choose one complete calendar month.');
     }
-  } else if (endIndex - startIndex + 1 !== paymentCadences[period].days) {
+  } else if (expectedDays && days !== expectedDays) {
     fail('PERIOD_LENGTH', 'dateRange.endDate', 'Use the full length of the selected spending period.');
   }
-
-  const remainingDays = Math.max(0, endIndex - elapsedIndex + 1);
-  return {
+  const dateRange = { startDate, endDate, days };
+  if (balance === null && period !== 'custom') {
+    fail('REQUIRED', 'actualSpent', 'Enter actual spending, including zero if applicable.');
+  }
+  if (balance === null && asOfDate === undefined) return { dateRange, daily: null };
+  const asOf = dateParts(asOfDate, 'dateRange.asOfDate', household);
+  if (balance === null) return { dateRange, daily: null };
+  const remainingDays = Math.min(days, Math.max(0, endIndex - dayIndex(asOf, household) + 1));
+  const remaining = balance < 0n ? 0n : balance;
+  const daily = {
     startDate, endDate, asOfDate, remainingDays,
     amount: remainingDays ? halfUp(remaining, BigInt(remainingDays)) : null,
   };
+  return { dateRange, daily };
 }
 
 export function calculateGroceryBudget(input, financial, household) {
   record(input, 'input');
   const code = currency(input.currency, financial);
   const { period = 'monthly', mode = 'amount', categories = [] } = input;
-  if (!['weekly', 'biweekly', 'monthly'].includes(period)) {
-    fail('INVALID_CADENCE', 'period', 'Select weekly, every two weeks or monthly.');
+  if (!['weekly', 'biweekly', 'monthly', 'custom'].includes(period)) {
+    fail('INVALID_CADENCE', 'period', 'Select weekly, every two weeks, monthly or custom dates.');
   }
   if (!['amount', 'percentage'].includes(mode)) fail('INVALID_MODE', 'mode', 'Select amount or percentage.');
   const budget = readAmount(input.budget, code, 'budget', financial, true);
-  const annualised = budget * BigInt(paymentCadences[period].annualFactor);
   const householdSize = input.householdSize === undefined
     ? null : integer(input.householdSize, 'householdSize', 1, 20);
   const note = text(input.note, 'note', 240);
@@ -99,15 +111,23 @@ export function calculateGroceryBudget(input, financial, household) {
   const actualSpent = hasActual ? readAmount(input.actualSpent, code, 'actualSpent', financial) : null;
   const balance = hasActual ? budget - actualSpent : null;
   const overage = hasActual && balance < 0n ? -balance : 0n;
-  let daily = null;
-  if (input.dateRange !== undefined) {
-    if (!hasActual) fail('REQUIRED', 'actualSpent', 'Enter actual spending, including zero if applicable.');
-    daily = dailyBudget(input.dateRange, period, balance < 0n ? 0n : balance, household);
+  if (period === 'custom' && input.dateRange === undefined) {
+    fail('REQUIRED', 'dateRange', 'Enter start and end dates for the custom period.');
   }
+  const { dateRange, daily } = input.dateRange === undefined
+    ? { dateRange: null, daily: null }
+    : spendingRange(input.dateRange, period, balance, household);
 
+  // Keep the 52-week planning convention without rounding an intermediate daily rate.
+  const custom = period === 'custom';
+  const { days, annualFactor } = paymentCadences.weekly;
+  const factor = custom ? days * annualFactor : paymentCadences[period].annualFactor;
+  const annualised = budget * BigInt(factor);
+  const divisor = custom ? BigInt(dateRange.days) : 1n;
   return {
     currency: code, period, mode, budget, householdSize, note, ...plan,
-    weekly: equivalent(annualised, 'weekly'), monthly: equivalent(annualised, 'monthly'),
+    dateRange,
+    weekly: equivalent(annualised, 'weekly', divisor), monthly: equivalent(annualised, 'monthly', divisor),
     perPerson: householdSize === null ? null : halfUp(budget, BigInt(householdSize)),
     actualSpent, balance, overage, daily,
     utilisation: {

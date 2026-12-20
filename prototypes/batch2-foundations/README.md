@@ -27,7 +27,7 @@ Supply money as decimal strings, and keep returned money in BigInt minor units. 
 
 - `roundMinorRatio(numerator, divisor)` uses a nonnegative BigInt numerator and positive BigInt divisor, and rounds half up once.
 - `convertPeriodAmount({currency,amount,from,to})` accepts a nonnegative amount and cadence IDs. It returns `{currency,from,to,sourceAmount,amount}` with the original and converted minor units.
-- `calculateAnnualisedBills({currency,bills})` accepts 1–100 rows `{amount,cadence,label?}` with positive amounts. It returns `{currency,bills,weekly,monthly,annualised}`. Returned bill rows retain the input order and contain normalised labels, BigInt amounts and cadence IDs. The exact annualised estimate under the planning factors is rounded only when deriving weekly and monthly equivalents. Dated calendars can contain a different number of occurrences.
+- `calculateAnnualisedBills({currency,bills})` accepts 1–100 rows `{amount,cadence,label?}` with positive amounts. It returns `{currency,bills,weekly,monthly,annualised}`. Returned bill rows retain the input order and contain normalised labels, BigInt amounts and cadence IDs. The exact annualised estimate under the planning factors is rounded only when deriving weekly and monthly equivalents. Dated calendars can contain a different number of occurrences. For editable drafts supply `id` and `creationIndex` on every row. The result then preserves both fields and derives fallback labels from creation order. Arithmetic-only callers may omit both fields on every row. A supplied row currency must match the session on bills and grocery categories.
 
 ### Anchored bills
 
@@ -46,7 +46,12 @@ const result = batch2.calculateGroceryBudget({
 // result.value.daily.amount is 1000n (GBP 10.00 per day).
 ```
 
-`period` defaults to `monthly` and also accepts `weekly` and `biweekly`. `mode` defaults to `amount`. Categories default to empty and accept up to 12 stable rows with a label and `amount` or decimal-string `percent`, depending on mode. `householdSize` is an optional integer from 1 to 20. `note` is optional single-line text up to 240 characters. `actualSpent` can be omitted or blank. With a `dateRange`, supply an explicit value, including zero. The range must cover the same entered budget period. An average daily amount can round up by a minor unit and is presented as an average, never a per-day guarantee.
+`period` accepts `monthly` (default), `weekly`, `biweekly` (fortnightly) or `custom`. Mode defaults to `amount`. Categories default to empty and accept up to 12 stable rows with a label and `amount` or decimal-string `percent`. Optional fields include `householdSize` (1–20), a single-line `note` (240 characters) and one `actualSpent` total. Blank spending is distinct from zero.
+
+- Weekly and fortnightly ranges take any `startDate` and derive omitted ends by adding 6 or 13 days. Monthly ranges require the first and last days of one calendar month. Standard periods can omit the range. If supplied, include actual spending and `asOfDate`.
+- Custom accepts `dateRange: {startDate, endDate, asOfDate?}` using inclusive ISO calendar dates in 2000–2100. A single day is valid. The endpoints alone suffice to plan. Adding actual spending requires the as-of date. Missing ranges return `REQUIRED`, malformed dates return `INVALID_DATE`, and reversed ranges return `REVERSED_DATES` on the end. Invalid fixed lengths give `PERIOD_LENGTH`.
+- The returned `dateRange` is null or `{startDate,endDate,days}`. For custom periods, multiply the budget by 7 / days for the weekly equivalent, or 364 / (12 × days) for the monthly estimate. These comparisons use the 52-week convention. Keep whole-month mode for a calendar-month budget. All monetary ratios round half up once.
+- `daily` is null without a dated spending comparison. Before the period all days remain. Count today through the end inclusively, with zero days after the end. The daily average uses the positive part of the balance and becomes null on completion. For 29 April–1 May, GBP 10 less GBP 1.01 on 30 April gives GBP 8.99 over two days. Show the rounded GBP 4.50 average alongside the exact balance. Never reconstruct a balance by multiplying a rounded average.
 
 The result includes the currency, period, mode, budget, household size, note, categories, allocated and unallocated amounts, weekly and monthly equivalents, and optional per-person average. Category rows retain input order and expose the exact reconciled `amount`, plus `percentBasisPoints` in percentage mode. The result also includes `actualSpent`, signed `balance`, positive `overage` or zero, optional `daily`, and `utilisation` with `basis` (`actual` or `allocated`) and `basisPoints`. `daily` contains the three date strings, `remainingDays` and `amount`. Missing comparisons and an expired daily figure use `null` as documented in the specification. Treat basis points as BigInt, and render percentages with their calculation basis. For example, `11429n` means 114.29%.
 
@@ -54,25 +59,25 @@ The result includes the currency, period, mode, budget, household size, note, ca
 
 | Export | Contents |
 | --- | --- |
-| `shoppingCatalogue` | 183 suggestions, 9 categories, 9 quick-add IDs, 2 eight-item starters and 55 suggestions with aliases |
-| `mentalLoadCatalogue` | 50 responsibilities across 10 topics, with the 6 original starter flags |
-| `apartmentCatalogue` | 100 entries across 8 categories, 15 starters, 33 essentials, priority groups and furnishing/household applicability |
+| `shoppingCatalogue` | 205 suggestions, 11 categories including empty Other, 9 quick-add IDs, 2 eight-item starters and 77 suggestions with aliases |
+| `mentalLoadCatalogue` | 53 responsibilities across 10 topics, with the 6 original starter flags |
+| `apartmentCatalogue` | 106 entries across 8 categories, 15 starters, 38 essentials, priority groups and furnishing/household applicability |
 
 Catalogue records are deeply frozen. Derive editable drafts from copies. Shopping rows have `{id,label,categoryId,aliases?}`, and starters refer to item IDs. Mental load rows have `{id,title,categoryId,starter?}`. Apartment rows add `priority`, `kind`, `essential` and optional `furnishing` and `household` applicability. Missing applicability means any profile. Use these data to render search, presets and user states in the eventual adapter. Preserve original IDs as source lineage when copying to the draft.
 
-Shopping provenance is in `shoppingCatalogue.source`. The read-only source was the Flutter default catalogue at `lib/features/shopping/data/category_mock_data.dart` and alternate terms in `lib/features/shopping/providers/shopping_list_provider.dart`, inspected at `1eb3ded29db3790d7135a1ac7ddc7cfa22efd1b5`. Curation omits eight alcohol suggestions, uses generic product terms, groups bread and wraps under Bakery and adds UK/US search aliases. No app runtime code or media is part of this branch.
+Shopping provenance is in `shoppingCatalogue.source`. The read-only source was the Flutter default catalogue at `lib/features/shopping/data/category_mock_data.dart` and alternate terms in `lib/features/shopping/providers/shopping_list_provider.dart`, inspected at `1eb3ded29db3790d7135a1ac7ddc7cfa22efd1b5`. Curation omits eight alcohol suggestions, uses generic product terms, groups bread and wraps under Bakery and adds UK/US search aliases. No app runtime code or media is part of this branch. The revised catalogue records 23 new website IDs under `source.websiteItemIds` and a retired burger synonym under `source.mergedIds`. Use the explicit category field even when the stable ID still refers to an earlier category. See the [full founder review](../../docs/w06-p05-founder-review.md).
 
 The W04 print adapter can use these stable IDs, order, labels, quantities, dates, priorities and amount/status fields in semantic snapshots. C2 and B of the specification describe the tracker and calendar handoff; styling, page layout, theme selection and browser print verification belong to the print integration.
 
 ## Verification
 
-From this worktree on Windows PowerShell with Node 24:
+From the checkout root with Node 24, run the following commands. The website suite also requires the existing npm dependencies.
 
 ```powershell
-$env:EQUALIZE_FINANCIAL_CORE = 'D:\Flutter Apps\equalize-financial-core\prototypes\financial-core\src\index.mjs'
-$env:EQUALIZE_HOUSEHOLD_CORE = 'D:\Flutter Apps\equalize-household-core\prototypes\household-core\src\index.mjs'
 node --test prototypes/batch2-foundations/test/*.test.mjs
 npm.cmd test
 ```
 
-The two variables can point to the approved modules in any absolute local location. The Batch 2 suite uses Node built-ins and checks calculation, Gregorian anchoring, rejection without partial totals, catalogue counts and references, and precision. `npm.cmd test` is the existing Eleventy parity, launch, campaign and baseline suite. Integration fixtures in D remain for later UI, print and accessibility work.
+The test-only loader first honours optional `EQUALIZE_FINANCIAL_CORE` and `EQUALIZE_HOUSEHOLD_CORE` entry paths, relative to the working directory or absolute. Without overrides it looks for each entry in this checkout at the paths above. Until core integration, the fallback uses Git and tar to extract only the pinned core source into disposable test directories. A fresh branch-only clone must also have both commit objects locally or receive both modules via the documented paths. No network fetch occurs. The production factory only consumes injected namespaces.
+
+For a future combined checkout, import both public indexes by relative module URL from the approved location and pass them to the factory. After a path move, update the relative harness paths or supply relative overrides. Run the same tests from a clean checkout without external path settings. The website suite checks Eleventy parity, launch, campaign and baseline behaviour. Browser and print fixtures remain in the integration specification.

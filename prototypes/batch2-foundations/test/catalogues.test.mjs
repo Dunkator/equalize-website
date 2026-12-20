@@ -4,10 +4,13 @@ import { apartmentCatalogue, mentalLoadCatalogue, shoppingCatalogue } from '../s
 
 test('S01: shopping data carries provenance, stable category/item IDs, and reusable suggestions', () => {
   const { categories, items, quickAddIds, starters, source } = shoppingCatalogue;
-  assert.equal(categories.length, 9);
-  assert.equal(items.length, 183);
+  assert.equal(categories.length, 11);
+  assert.equal(items.length, 205);
   assert.equal(new Set(items.map(item => item.id)).size, items.length);
-  assert.equal(items.filter(item => item.aliases?.length).length, 55);
+  assert.equal(items.filter(item => item.aliases?.length).length, 77);
+  assert.equal(source.websiteItemIds.length, 23);
+  assert.equal(source.mergedIds['shop-meat-fish-burgers'], 'shop-meat-fish-burger-patties');
+  assert.equal(items.find(item => item.id === 'shop-other-honey').categoryId, 'pantry');
   assert.equal(quickAddIds.length, 9);
   assert.deepEqual(starters.map(starter => [starter.id, starter.itemIds.length]), [['fresh-essentials', 8], ['pantry-basics', 8]]);
   assert.equal(items.find(item => item.aliases?.includes('courgette')).id, 'shop-produce-zucchini');
@@ -24,21 +27,27 @@ test('S01: shopping data carries provenance, stable category/item IDs, and reusa
 test('M01: ten optional topics include the original six simple starter responsibilities', () => {
   const { categories, responsibilities } = mentalLoadCatalogue;
   assert.equal(categories.length, 10);
-  assert.equal(responsibilities.length, 50);
-  assert.equal(new Set(responsibilities.map(task => task.id)).size, 50);
+  assert.equal(responsibilities.length, 53);
+  assert.equal(new Set(responsibilities.map(task => task.id)).size, responsibilities.length);
   assert.deepEqual(new Set(responsibilities.filter(task => task.starter).map(task => task.title)), new Set([
     'Meal planning', 'Keeping household supplies stocked', 'Laundry', 'Arranging appointments', 'Reviewing bills', 'Arranging repairs',
   ]));
-  for (const { id } of categories) assert.equal(responsibilities.filter(task => task.categoryId === id).length, 5);
+  for (const { id } of categories) assert.ok(responsibilities.filter(task => task.categoryId === id).length >= 5);
+  assert.ok(responsibilities.some(task => task.id === 'mental-regular-support' && !task.starter));
   assert.ok(responsibilities.every(task => !Object.hasOwn(task, 'assignee')));
 });
 
 test('A01: move-in catalogue keeps its starter and supports all proposed profile intersections', () => {
   const { entries, categories, priorities, furnishingProfiles, householdProfiles } = apartmentCatalogue;
-  assert.equal(entries.length, 100);
+  assert.equal(entries.length, 106);
   assert.equal(categories.length, 8);
-  assert.equal(new Set(entries.map(entry => entry.id)).size, 100);
-  assert.equal(entries.filter(entry => entry.essential).length, 33);
+  assert.equal(new Set(entries.map(entry => entry.id)).size, entries.length);
+  assert.equal(entries.filter(entry => entry.essential).length, 38);
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  assert.equal(byId.get('apartment-sleeping-arrangement').kind, 'setup');
+  assert.equal(byId.get('apartment-bed-mattress').essential, false);
+  assert.equal(byId.get('apartment-shared-purchases').priority, 'before_move_in');
+  assert.equal(byId.get('apartment-provided-appliances').furnishing, undefined);
   const starter = entries.filter(entry => entry.starter);
   assert.equal(starter.length, 15);
   assert.ok(starter.every(entry => entry.essential && !entry.furnishing && !entry.household));

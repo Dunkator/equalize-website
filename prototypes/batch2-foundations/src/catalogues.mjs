@@ -59,10 +59,15 @@ function checkReferences(values, entries, path) {
 
 const shoppingIds = checkRecords(shoppingItems, shoppingCategories, 'shopping', 'label', false);
 requireData(shoppingCategories.some(row => row.id === 'other'), 'shopping.categories.other');
-for (const row of shoppingItems) {
-  if (row.aliases === undefined) continue;
-  requireData(Array.isArray(row.aliases), `shopping.${row.id}.aliases`);
-  unique(row.aliases.map(alias => label(alias, 100, `shopping.${row.id}.aliases`)), `shopping.${row.id}.aliases`);
+const searchTerms = shoppingItems.flatMap(row => {
+  const aliases = row.aliases ?? [];
+  requireData(Array.isArray(aliases), `shopping.${row.id}.aliases`);
+  return [row.label, ...aliases].map(term => row.categoryId + ':' + label(term, 100, `shopping.${row.id}`));
+});
+unique(searchTerms, 'shopping.categorySearchTerms');
+checkReferences(shoppingSource.websiteItemIds, shoppingIds, 'shopping.websiteItemIds');
+for (const [retired, current] of Object.entries(shoppingSource.mergedIds)) {
+  requireData(!shoppingIds.has(retired) && shoppingIds.has(current), 'shopping.mergedIds');
 }
 ids(shoppingStarters, 'shopping.starters');
 checkReferences(shoppingQuickAddIds, shoppingIds, 'shopping.quickAddIds');

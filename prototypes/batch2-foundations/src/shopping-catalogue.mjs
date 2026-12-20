@@ -4,28 +4,31 @@ export const shoppingSource = {
   catalogueFile: 'lib/features/shopping/data/category_mock_data.dart',
   catalogueLastChanged: '22e689f4eacad6adc49680cebd3600437d6f2a1b',
   alternateLabelsFile: 'lib/features/shopping/providers/shopping_list_provider.dart',
-  curation: 'Adapted 183 of 191 first-party suggestions. Omitted eight alcohol labels, moved bread and wraps to Bakery, used generic spread names, clarified ambiguous labels, and kept useful UK and US search terms. Only labels and category information were adapted.',
+  curation: '183 of 191 Flutter labels were adapted. Eight alcohol labels were excluded. Burgers and Burger patties now share one suggestion. Website additions are listed separately below.',
+  mergedIds: { 'shop-meat-fish-burgers': 'shop-meat-fish-burger-patties' },
 };
 
 export const shoppingCategories = [
   { id: 'produce', label: 'Produce' },
   { id: 'bakery', label: 'Bakery' },
   { id: 'meat-fish', label: 'Meat and fish' },
-  { id: 'dairy-alternatives', label: 'Dairy and alternatives' },
+  { id: 'dairy-alternatives', label: 'Dairy, eggs and alternatives' },
+  { id: 'chilled', label: 'Chilled foods' },
   { id: 'pantry', label: 'Pantry' },
   { id: 'frozen', label: 'Frozen' },
   { id: 'household', label: 'Household' },
   { id: 'drinks', label: 'Drinks' },
+  { id: 'snacks', label: 'Snacks' },
   { id: 'other', label: 'Other' },
 ];
 
-// Keep ID suffixes stable if labels change. Category order comes from the list above.
+// Keys here are original ID namespaces. Display categories can change independently.
 const itemsByCategory = {
   produce: [
-    ['apple', 'Apple'],
-    ['banana', 'Banana'],
-    ['blackberry', 'Blackberry'],
-    ['blueberry', 'Blueberry'],
+    ['apple', 'Apple', ['apples']],
+    ['banana', 'Banana', ['bananas']],
+    ['blackberry', 'Blackberry', ['blackberries']],
+    ['blueberry', 'Blueberry', ['blueberries']],
     ['grapefruit', 'Grapefruit'],
     ['grapes', 'Grapes'],
     ['kiwi', 'Kiwi'],
@@ -38,8 +41,8 @@ const itemsByCategory = {
     ['pear', 'Pear'],
     ['pineapple', 'Pineapple'],
     ['plum', 'Plum'],
-    ['raspberry', 'Raspberry'],
-    ['strawberry', 'Strawberry'],
+    ['raspberry', 'Raspberry', ['raspberries']],
+    ['strawberry', 'Strawberry', ['strawberries']],
     ['watermelon', 'Watermelon'],
     ['arugula', 'Arugula', ['rocket']],
     ['cabbage', 'Cabbage'],
@@ -47,22 +50,22 @@ const itemsByCategory = {
     ['lettuce', 'Lettuce'],
     ['spinach', 'Spinach'],
     ['beet', 'Beet', ['beetroot']],
-    ['carrot', 'Carrot'],
+    ['carrot', 'Carrot', ['carrots']],
     ['garlic', 'Garlic'],
     ['ginger', 'Ginger'],
-    ['onion', 'Onion'],
+    ['onion', 'Onion', ['onions']],
     ['potato', 'Potato', ['potatoes']],
     ['sweet-potato', 'Sweet potato', ['sweet potatoes']],
     ['avocado', 'Avocado'],
     ['cucumber', 'Cucumber'],
     ['green-onion', 'Green onion', ['spring onion', 'spring onions', 'scallion', 'scallions']],
-    ['bell-pepper', 'Bell pepper', ['sweet pepper', 'capsicum']],
+    ['bell-pepper', 'Bell pepper', ['bell peppers', 'sweet pepper', 'capsicum']],
     ['tomato', 'Tomato', ['tomatoes']],
     ['broccoli', 'Broccoli'],
     ['cauliflower', 'Cauliflower'],
     ['eggplant', 'Eggplant', ['aubergine']],
     ['green-beans', 'Green beans'],
-    ['mushroom', 'Mushroom'],
+    ['mushroom', 'Mushroom', ['mushrooms']],
     ['zucchini', 'Zucchini', ['courgette']],
     ['basil', 'Basil'],
     ['cilantro', 'Cilantro', ['fresh coriander']],
@@ -84,7 +87,6 @@ const itemsByCategory = {
     ['ground-turkey', 'Ground turkey', ['turkey mince']],
     ['whole-chicken', 'Whole chicken'],
     ['beef-joint', 'Beef joint', ['beef roast']],
-    ['burgers', 'Burgers'],
     ['ground-beef', 'Ground beef', ['beef mince', 'minced beef']],
     ['meatballs', 'Meatballs'],
     ['steak', 'Steak'],
@@ -98,7 +100,7 @@ const itemsByCategory = {
     ['pork-belly', 'Pork belly'],
     ['pork-chops', 'Pork chops'],
     ['sausages', 'Sausages'],
-    ['burger-patties', 'Burger patties'],
+    ['burger-patties', 'Burger patties', ['burgers', 'hamburgers']],
     ['chorizo', 'Chorizo'],
     ['ham', 'Ham'],
     ['kebabs', 'Kebabs', ['kabobs']],
@@ -189,7 +191,7 @@ const itemsByCategory = {
     ['aluminum-foil', 'Aluminum foil', ['aluminium foil', 'tin foil']],
     ['baking-paper', 'Baking paper', ['parchment paper']],
     ['plastic-wrap', 'Plastic wrap', ['cling film']],
-    ['trash-bags', 'Trash bags', ['bin bags', 'bin liners', 'rubbish bags']],
+    ['trash-bags', 'Trash bags', ['bin bags', 'bin liners', 'rubbish bags', 'garbage bags']],
     ['resealable-bags', 'Resealable bags', ['zip lock bags', 'zip-top bags']],
   ],
   drinks: [
@@ -208,29 +210,75 @@ const itemsByCategory = {
     ['crackers', 'Crackers'],
     ['nuts', 'Nuts'],
     ['popcorn', 'Popcorn'],
-    ['potato-chips', 'Potato chips', ['crisps']],
+    ['potato-chips', 'Potato chips', ['crisps', 'chips']],
     ['rice-cakes', 'Rice cakes'],
     ['candy', 'Candy', ['sweets']],
     ['cereal-bars', 'Cereal bars'],
     ['chocolate', 'Chocolate'],
     ['cookies', 'Cookies', ['biscuits']],
-    ['cereal', 'Cereal'],
-    ['granola', 'Granola'],
-    ['honey', 'Honey'],
-    ['jam', 'Jam'],
-    ['yeast-extract-spread', 'Yeast extract spread'],
-    ['chocolate-hazelnut-spread', 'Chocolate hazelnut spread'],
-    ['peanut-butter', 'Peanut butter'],
+    ['cereal', 'Cereal', [], 'pantry'],
+    ['granola', 'Granola', [], 'pantry'],
+    ['honey', 'Honey', [], 'pantry'],
+    ['jam', 'Jam', [], 'pantry'],
+    ['yeast-extract-spread', 'Yeast extract spread', [], 'pantry'],
+    ['chocolate-hazelnut-spread', 'Chocolate hazelnut spread', [], 'pantry'],
+    ['peanut-butter', 'Peanut butter', [], 'pantry'],
   ],
 };
 
-export const shoppingItems = shoppingCategories.flatMap(({ id: categoryId }) =>
-  itemsByCategory[categoryId].map(([id, label, aliases]) => ({
-    id: `shop-${categoryId}-${id}`,
-    label,
-    categoryId,
-    ...(aliases ? { aliases } : {}),
-  })),
+const websiteSuggestions = {
+  produce: [
+    ['salad-leaves', 'Salad leaves', ['salad greens']],
+    ['celery', 'Celery'],
+    ['fresh-sweetcorn', 'Fresh sweetcorn', ['corn on the cob']],
+    ['chillies', 'Chilli peppers', ['chillies', 'chili peppers', 'chiles']],
+    ['squash', 'Butternut squash', ['squash']],
+  ],
+  bakery: [
+    ['bread-rolls', 'Bread rolls', ['buns']],
+    ['bagels', 'Bagels'],
+    ['pitta', 'Pitta bread', ['pita bread']],
+    ['naan', 'Naan bread'],
+  ],
+  chilled: [
+    ['tofu', 'Tofu'],
+    ['hummus', 'Hummus', ['houmous']],
+  ],
+  pantry: [
+    ['kidney-beans', 'Kidney beans'],
+    ['black-beans', 'Black beans'],
+    ['coconut-milk', 'Coconut milk'],
+    ['tomato-paste', 'Tomato paste', ['tomato purée', 'tomato puree']],
+    ['cooking-oil', 'Cooking oil', ['vegetable oil']],
+    ['soup', 'Soup'],
+    ['baking-soda', 'Bicarbonate of soda', ['baking soda']],
+  ],
+  household: [
+    ['dishwasher-tablets', 'Dishwasher tablets', ['dishwasher pods']],
+    ['liquid-detergent', 'Liquid laundry detergent', ['washing liquid', 'laundry liquid']],
+    ['hand-soap', 'Hand soap'],
+    ['toothpaste', 'Toothpaste'],
+    ['shampoo', 'Shampoo'],
+  ],
+};
+
+function suggestions(groups) {
+  return Object.entries(groups).flatMap(([namespace, rows]) => {
+    const defaultCategory = namespace === 'other' ? 'snacks' : namespace;
+    return rows.map(([id, label, aliases, categoryId = defaultCategory]) => ({
+      id: `shop-${namespace}-${id}`,
+      label,
+      categoryId,
+      ...(aliases?.length ? { aliases } : {}),
+    }));
+  });
+}
+
+const additions = suggestions(websiteSuggestions);
+shoppingSource.websiteItemIds = additions.map(item => item.id);
+const allItems = [...suggestions(itemsByCategory), ...additions];
+export const shoppingItems = shoppingCategories.flatMap(category =>
+  allItems.filter(item => item.categoryId === category.id),
 );
 
 export const shoppingQuickAddIds = [

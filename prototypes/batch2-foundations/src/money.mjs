@@ -1,4 +1,4 @@
-import { coreValue, fail, list, record, run, sum, text } from './contract.mjs';
+import { coreValue, fail, identity, list, record, run, sum, text } from './contract.mjs';
 
 export const paymentCadences = Object.freeze({
   weekly: Object.freeze({ annualFactor: 52, days: 7 }),
@@ -28,6 +28,12 @@ export function readAmount(value, code, path, financial, positive = false) {
   return amount;
 }
 
+export function checkRowCurrency(row, code, at) {
+  if (row.currency !== undefined && row.currency !== code) {
+    fail('CURRENCY_MISMATCH', at + '.currency', 'Use the same currency throughout.');
+  }
+}
+
 // All internal callers supply a nonnegative numerator and a positive divisor.
 export const halfUp = (numerator, divisor) => (numerator * 2n + divisor) / (divisor * 2n);
 
@@ -43,8 +49,8 @@ export function roundMinorRatio(numerator, divisor) {
   });
 }
 
-export function equivalent(annualised, period) {
-  return halfUp(annualised, BigInt(paymentCadences[period].annualFactor));
+export function equivalent(annualised, period, denominator = 1n) {
+  return halfUp(annualised, denominator * BigInt(paymentCadences[period].annualFactor));
 }
 
 export function convertPeriodAmount(input, financial) {
@@ -57,16 +63,23 @@ export function convertPeriodAmount(input, financial) {
   return { currency: code, from: input.from, to: input.to, sourceAmount, amount };
 }
 
-export function readBills(bills, code, financial, extend = () => ({})) {
-  return list(bills, 'bills', 100, 1).map((row, index) => {
+export function readBills(bills, code, financial, extend) {
+  const ids = new Set();
+  const indices = new Set();
+  // The calculator also accepts a plain arithmetic list. If any ID is supplied,
+  // validate the whole roster to prevent ambiguous fallback labels after edits.
+  const rows = list(bills, 'bills', 100, 1);
+  const identified = extend !== undefined || rows.some(row => row?.id !== undefined || row?.creationIndex !== undefined);
+  return rows.map((row, index) => {
     const at = `bills[${index}]`;
     record(row, at);
-    const details = extend(row, at);
-    const number = details.creationIndex === undefined ? index + 1 : details.creationIndex + 1;
+    checkRowCurrency(row, code, at);
+    const details = identified ? identity(row, at, ids, indices) : {};
+    const number = (details.creationIndex ?? index) + 1;
     const label = text(row.label, `${at}.label`, 100) || `Bill ${number}`;
     const amount = readAmount(row.amount, code, `${at}.amount`, financial, true);
     cadence(row.cadence, `${at}.cadence`);
-    return { ...details, label, amount, cadence: row.cadence };
+    return { ...details, ...extend?.(row, at), label, amount, cadence: row.cadence };
   });
 }
 
