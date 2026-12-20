@@ -8,6 +8,8 @@ The six tools share the approved money and household modules. The founder amendm
 
 ## Decisions for the founder
 
+See the [Sunday recurrence decision](w06-recurrence-review.md) and [integration contract for all three foundations](w06-integration-contract.md). The proposed contract covers the transition from the temporary checkout arrangements below.
+
 | Decision | Founder direction or proposal | Effect |
 | --- | --- | --- |
 | How should a custom grocery period compare with a month? | Approved. Use the 52-week planning convention and label the comparison “Estimated monthly equivalent”. | A custom 28-day budget of £280 gives £303.33 per average month. Choosing February in Monthly mode keeps the monthly budget at £280. Dates and the exact balance stay visible. |
