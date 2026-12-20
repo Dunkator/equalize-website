@@ -77,7 +77,7 @@ img{display:block;max-width:100%;height:auto}
 .site{font-family:var(--font);color:var(--text);background:var(--bg);font-size:16px}
 .site h1,.site h2,.site h3,.site h4,.site p{margin:0}
 .site p{color:var(--text-muted-strong);line-height:1.7}
-.site a{color:inherit}
+:where(.site) a{color:inherit} /* zero-specificity reset: never beats .btn colours (founder review: button contrast) */
 .s-container{max-width:var(--container);margin-inline:auto;padding-inline:24px}
 .s-narrow{max-width:var(--container-tool);margin-inline:auto}
 .s-measure{max-width:var(--measure)}
@@ -140,7 +140,8 @@ img{display:block;max-width:100%;height:auto}
 .step legend{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.0625rem;margin-bottom:14px;padding:0}
 .step-n{width:28px;height:28px;border-radius:50%;background:var(--green-strong);color:#fff;font-size:.875rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@container (max-width:640px){ .fgrid{grid-template-columns:1fr} }
+.fgrid--money{grid-template-columns:minmax(0,1.6fr) minmax(7.5rem,.8fr) minmax(0,1fr)}
+@container (max-width:640px){ .fgrid{grid-template-columns:1fr} .fgrid--money{grid-template-columns:minmax(0,1fr) 7.5rem} .fgrid--money>.field:last-child{grid-column:1/-1} }
 .field{display:flex;flex-direction:column;gap:6px}
 .field label,.lbl{font-size:.9375rem;font-weight:600;color:var(--text)}
 .hint{font-size:.875rem;color:var(--text-light);line-height:1.45}
@@ -199,10 +200,17 @@ img{display:block;max-width:100%;height:auto}
 .rstatus{font-size:.9375rem;margin-top:4px!important}
 .stale{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warning-bg);color:var(--warning);border:1px solid #F0D9A8;border-radius:var(--radius);padding:10px 14px;margin:16px 0 0;font-size:.875rem;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
-@container (max-width:640px){ .tiles{grid-template-columns:1fr 1fr} .tiles .tile:first-child{grid-column:1/-1} }
+@container (max-width:640px){ .tiles{grid-template-columns:1fr} } /* per-person figures stack, one per row, on mobile */
+.tile{min-width:0}
 .tile{background:var(--green-tint);border-radius:var(--radius);padding:14px 16px}
 .tile span{display:block;font-size:.8125rem;font-weight:600;color:var(--text-muted-strong)}
 .tile b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)}
+.tile--total{background:#fff;border:1px solid var(--border)}
+.tile--person{background:#fff;border:1px solid var(--border);border-top:4px solid var(--mc,var(--green-strong))}
+.tile--person b{font-size:2.25rem;line-height:1.1;margin:4px 0 2px}
+.rnav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;font-size:.9375rem}
+.rnav a{color:var(--green-strong);font-weight:600;text-underline-offset:3px}
+.rnav span{color:var(--text-light)}
 .tile small{color:var(--text-muted-strong);font-size:.8125rem}
 table.data{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9375rem}
 table.data caption{text-align:left;font-weight:700;padding-bottom:8px}
@@ -231,7 +239,8 @@ table.data tfoot td{font-weight:700;border-bottom:0}
 /* App bridge (after result only) */
 .bridge{display:flex;gap:16px;align-items:center;margin-top:20px;padding:18px 20px;border:1px solid var(--green-light);background:var(--green-tint);border-radius:var(--radius)}
 .bridge img{width:40px;height:40px;border-radius:10px}
-.bridge p{font-size:.9375rem;color:var(--text)!important}
+.bridge h3{font-size:1.0625rem;letter-spacing:-.01em;margin:0 0 4px;color:var(--text)}
+.bridge p{font-size:.9375rem;color:var(--text-body)!important}
 .bridge small{display:block;color:var(--text-light);font-size:.8125rem;margin-top:2px}
 .bridge .btn{margin-left:auto}
 @container (max-width:640px){ .bridge{flex-wrap:wrap} .bridge .btn{margin-left:0;width:100%} }
@@ -257,9 +266,26 @@ table.data tfoot td{font-weight:700;border-bottom:0}
 @container (max-width:1023px){ .cards--4{grid-template-columns:repeat(2,1fr)} }
 @container (max-width:640px){ .cards--4{grid-template-columns:1fr} }
 .tcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);transition:box-shadow .2s,border-color .2s}
-.tcard:hover{border-color:var(--green);box-shadow:var(--shadow-sm)}
+.tcard:hover{border-color:var(--acc-mid,var(--green));box-shadow:var(--shadow-sm)}
 .tcard:focus-within{outline:3px solid var(--green-deeper);outline-offset:2px}
-.tcard-ico{width:40px;height:40px;border-radius:10px;background:var(--green-light);color:var(--green-deeper);display:flex;align-items:center;justify-content:center}
+.tcard-ico{width:40px;height:40px;border-radius:10px;background:var(--acc-tint,var(--green-light));color:var(--acc,var(--green-deeper));border:1px solid var(--acc-line,transparent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* Category accents (founder review): subtle, the green identity stays dominant */
+.acc-money{--acc:#2D6A4F;--acc-mid:#52B788;--acc-tint:#EDF7F0;--acc-line:#B7E0C7}
+.acc-chores{--acc:#2C5A8C;--acc-mid:#5B8FCB;--acc-tint:#EDF3FA;--acc-line:#BBD0EA}
+.acc-shopping{--acc:#835400;--acc-mid:#D49A2E;--acc-tint:#FCF4E4;--acc-line:#EBD3A2}
+.acc-org{--acc:#64489A;--acc-mid:#9277C7;--acc-tint:#F3EFFA;--acc-line:#D2C6EB}
+.tcard-top{display:flex;gap:12px;align-items:center}
+.tcard-top h3{margin:0}
+.cat-head h2 .dot,.chips .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc-mid);margin-right:2px}
+.future{margin-top:18px;padding:12px 16px;border:1.5px dashed #B8C0CA;border-radius:var(--radius);font-size:.875rem;color:var(--text-muted-strong);display:flex;gap:10px;align-items:center;background:#fff}
+.future b{color:var(--text)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.swatch-card{border:1px solid var(--acc-line);background:var(--acc-tint);border-radius:var(--radius);padding:12px 14px;font-size:.875rem}
+.swatch-card b{display:block;color:var(--acc);font-size:1rem}
+.fr-box{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:40px}
+.fr-box h2{font-size:1.25rem;margin:0 0 8px}
+.fr-box ul{margin:0;padding-left:20px}
+.fr-box li{margin:3px 0}
 .tcard h3{font-size:1.0625rem;letter-spacing:-.01em}
 .tcard h3 a{text-decoration:none;color:var(--text)}
 .tcard h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
@@ -310,15 +336,16 @@ table.data tfoot td{font-weight:700;border-bottom:0}
 .hp-hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
 @container (max-width:1023px){ .hp-hero-grid{grid-template-columns:1fr;text-align:center} .hp-hero-grid .badges,.hp-hero-grid .hp-actions{justify-content:center} .hp-phones{display:none!important} }
 .hp-hero h1{font-size:clamp(2.4rem,5cqi,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-.03em}
-.hp-hero .sub{font-size:1.125rem;margin:20px 0 26px!important;color:var(--text-muted)}
+.hp-hero .sub{font-size:1.1875rem;line-height:1.6;margin:20px 0 26px!important;color:var(--text-body)}
+.hp-hero .sub b{color:var(--text)}
 .hp-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .hp-note{font-size:.8125rem;color:var(--text-light)!important;margin-top:12px!important}
 .hp-toolslink{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:.9375rem;font-weight:600;color:var(--green-strong)!important;text-decoration:underline;text-underline-offset:3px}
-.hp-phones{display:flex;justify-content:center;gap:0;position:relative;height:420px}
-.hp-phone{width:190px;background:#18181B;padding:9px 7px;border-radius:32px;box-shadow:0 30px 70px rgba(0,0,0,.22);position:absolute}
+.hp-phones{display:flex;justify-content:center;gap:0;position:relative;height:500px}
+.hp-phone{width:224px;background:#18181B;padding:9px 7px;border-radius:32px;box-shadow:0 30px 70px rgba(0,0,0,.22);position:absolute}
 .hp-phone img{border-radius:25px;aspect-ratio:9/19.5;object-fit:cover}
-.hp-phone.a{left:calc(50% - 175px);top:0;transform:rotate(-3deg);z-index:2}
-.hp-phone.b{left:calc(50% - 5px);top:40px;transform:rotate(4deg);width:165px}
+.hp-phone.a{left:calc(50% - 205px);top:0;transform:rotate(-3deg);z-index:2}
+.hp-phone.b{left:calc(50% - 2px);top:44px;transform:rotate(4deg);width:196px}
 .hp-sec-outline{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:4px 0}
 .hp-outline-item{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px dashed #CBD2D9;border-radius:var(--radius);font-size:.875rem;color:var(--text-muted-strong);background:#fff}
 .hp-outline-item b{color:var(--text)}
@@ -389,13 +416,18 @@ table.compare thead th{background:var(--bg)}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3.5 9"/><path d="M3.5 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5l1.9-2.5"/><path d="M20.5 20v-5h-5"/></symbol>
 </svg>
 
 <div class="board">
 
   <header class="board-head">
-    <span class="status">W04 · Design proposal · for founder review</span>
+    <span class="status">W04 · Design proposal · refined after founder review</span>
     <h1>Equalize website: design system and information architecture</h1>
     <p>A visual companion to <code>docs/w04-design-system-ia.md</code>. Direction: <strong>"calm utility"</strong>, an evolution of the current brand for free tools and guides. The homepage stays app-first. Every mock-up below is static and illustrative. Nothing here is served, merged or deployed.</p>
     <ul class="board-toc">
@@ -405,13 +437,33 @@ table.compare thead th{background:var(--bg)}
       <li><a href="#hub">4 Tools hub</a></li>
       <li><a href="#tool">5 Tool page</a></li>
       <li><a href="#guide">6 Guide page</a></li>
-      <li><a href="#print">7 Print</a></li>
+      <li><a href="#print">7 Printables</a></li>
+      <li><a href="../w04-print/index.html">Printable review board →</a></li>
     </ul>
   </header>
+
+  <section class="fr-box" aria-labelledby="fr-h">
+    <h2 id="fr-h">What changed after the founder review</h2>
+    <ul>
+      <li><b>Button contrast fixed.</b> A board-only CSS rule (<code>.site a</code>) outranked <code>.btn-primary</code> and made "Get the app" and "Start free trial" text dark. Production CSS isn't affected; the implementation adds an automated contrast test for every button state.</li>
+      <li><b>Homepage:</b> "Make household life fairer." headline, fairness and one-subscription message, no eyebrow pill or audience tags, store badges plus one quiet free tools link, larger screenshots.</li>
+      <li><b>Tools hub:</b> one recognisable icon per tool, subtle category accents, capability labels only, no empty categories, Guides nav hidden until guides exist, search planned but deferred.</li>
+      <li><b>Calculator:</b> currency beside the amount, large per-person figures, result navigation after Calculate, advanced settings still behind "More options".</li>
+      <li><b>Conversion:</b> a contextual message per tool, written for the task just completed. Tools stay free and ungated.</li>
+      <li><b>Printables:</b> a full branded print system, demonstrated on the separate <a href="../w04-print/index.html" style="color:inherit">printable review board</a> with real PDFs.</li>
+    </ul>
+  </section>
 
   <!-- =============================================================== -->
   <section class="board-sec" id="foundations">
     <h2>1. Foundations</h2>
+    <div class="swatches" aria-label="Category accents">
+      <div class="swatch-card acc-money"><b>Money &amp; bills</b>Green #2D6A4F on #EDF7F0 · 5.83:1</div>
+      <div class="swatch-card acc-chores"><b>Chores &amp; cleaning</b>Soft blue #2C5A8C on #EDF3FA · 6.38:1</div>
+      <div class="swatch-card acc-shopping"><b>Shopping &amp; groceries</b>Muted amber #835400 on #FCF4E4 · 5.94:1</div>
+      <div class="swatch-card acc-org"><b>Household organisation</b>Soft purple #64489A on #F3EFFA · 6.32:1</div>
+    </div>
+    <p style="margin:10px 0 18px;font-size:.9375rem">Accents tint icons, category dots and card hover borders only. Buttons, links and focus rings stay brand green everywhere.</p>
     <p class="lead">Existing tokens are kept. New tokens are marked <span class="new">NEW</span>. Ratios are WCAG contrast against white unless stated otherwise.</p>
 
     <div class="panel">
@@ -527,25 +579,23 @@ table.compare thead th{background:var(--bg)}
   <!-- =============================================================== -->
   <section class="board-sec" id="homepage">
     <h2>3. Homepage evolution</h2>
-    <p class="lead">The app is still the hero. The changes are a new navigation with <b>Free tools</b> and <b>Guides</b>, an optional quiet hero link for visitors who aren't ready for an app, and a new <b>Free tools band</b> before the FAQ.</p>
+    <p class="lead">App-first (approved). The hero leads with fairness, says once that one subscription covers the household, and keeps a single action type: the store badges. Visitors not ready for an app get one quiet link to the free tools. The <b>Free tools band</b> sits before the FAQ, and Pricing moves after Features.</p>
 
     <div class="row">
       <div class="frame-wrap" style="flex:1 1 100%">
-        <span class="frame-label">Desktop · navigation, hero (unchanged message) and new tools band</span>
+        <span class="frame-label">Desktop · refined hero and the new tools band</span>
         <div class="frame frame--desktop site">
           <header class="s-nav"><div class="s-container s-nav-inner">
             <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
-            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#">Free tools</a></li><li><a href="#">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#">Free tools</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
             <a class="btn btn-primary s-nav-cta" href="#">Start free trial</a>
             <button class="s-menu-btn" type="button" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
           </div></header>
           <section class="hp-hero"><div class="s-container hp-hero-grid">
             <div>
-              <span class="eyebrow" style="margin-top:0">Household management, simplified</span>
-              <h1>Your household,<br>in balance.</h1>
-              <p class="sub">Equalize helps shared households split spending fairly, manage chores, track shopping and understand their finances, all in one place. One subscription covers everyone.</p>
+              <h1>Make household life fairer.</h1>
+              <p class="sub">Equalize helps couples, families and housemates share costs, chores and shopping fairly, so no one quietly carries more than their share. <b>One subscription covers your whole household.</b></p>
               <div class="badges"><img src="../../src/images/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"><img class="gp" src="../../src/images/badges/google-play.png" alt="Get it on Google Play" width="646" height="250"></div>
-              <div class="hp-actions"><a class="btn btn-primary" href="#">Start your free 7-day trial</a><a class="btn btn-secondary" href="#">See how it works</a></div>
               <p class="hp-note">7-day free trial for eligible new subscribers. Cancel anytime.</p>
               <a class="hp-toolslink" href="#">Not ready for an app? Try our free household tools <svg class="ico" style="width:16px;height:16px"><use href="#i-arrow"/></svg></a>
             </div>
@@ -557,10 +607,10 @@ table.compare thead th{background:var(--bg)}
           <section class="hp-band"><div class="s-container">
             <div class="head"><span class="eyebrow" style="margin:0">Free tools</span><h2>Useful on day one, even without the app.</h2><p>Calculators, checklists and schedules for shared homes. Free, no account, and your entries stay in your browser.</p></div>
             <div class="cards cards--4">
-              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h3><a href="#">Rent split calculator</a></h3><p>How should we split the rent?</p><ul class="tags"><li>Calculator</li></ul></article>
-              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-receipt"/></svg></div><h3><a href="#">Shared expense splitter</a></h3><p>Who owes whom, and how much?</p><ul class="tags"><li>Calculator</li></ul></article>
-              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-chores"/></svg></div><h3><a href="#">Household chores checklist</a></h3><p>What actually needs doing?</p><ul class="tags"><li>Builder</li></ul></article>
-              <article class="tcard"><div class="tcard-ico"><svg class="ico"><use href="#i-people"/></svg></div><h3><a href="#">Chore chart generator</a></h3><p>Who's responsible for what?</p><ul class="tags"><li>Generator</li></ul></article>
+              <article class="tcard acc-money"><div class="tcard-ico"><svg class="ico"><use href="#i-home"/></svg></div><h3><a href="#">Rent split calculator</a></h3><p>How should we split the rent?</p><ul class="tags"><li>Printable</li></ul></article>
+              <article class="tcard acc-money"><div class="tcard-ico"><svg class="ico"><use href="#i-swap"/></svg></div><h3><a href="#">Shared expense splitter</a></h3><p>Who owes whom, and how much?</p><ul class="tags"><li>Printable</li></ul></article>
+              <article class="tcard acc-chores"><div class="tcard-ico"><svg class="ico"><use href="#i-list"/></svg></div><h3><a href="#">Household chores checklist</a></h3><p>What actually needs doing?</p><ul class="tags"><li>Printable</li></ul></article>
+              <article class="tcard acc-chores"><div class="tcard-ico"><svg class="ico"><use href="#i-rotate"/></svg></div><h3><a href="#">Chore chart generator</a></h3><p>Who's responsible for what?</p><ul class="tags"><li>Fixed or rotating</li></ul></article>
             </div>
             <div class="center"><a class="btn btn-outline" href="#">See all free tools</a></div>
           </div></section>
@@ -570,17 +620,20 @@ table.compare thead th{background:var(--bg)}
       <div class="frame-wrap" style="flex:1 1 100%">
         <span class="frame-label">Section order (proposed)</span>
         <div class="hp-sec-outline">
-          <div class="hp-outline-item"><b>1</b> Hero <span>(+ optional tools link, D4)</span></div>
+          <div class="hp-outline-item is-new"><b>1</b> Hero <span>(refined: headline, badges + tools link)</span></div>
           <div class="hp-outline-item"><b>2</b> Problem</div>
           <div class="hp-outline-item"><b>3</b> How it works</div>
-          <div class="hp-outline-item"><b>4</b> Features <span>(optional: before pricing, D3)</span></div>
+          <div class="hp-outline-item"><b>4</b> Features</div>
           <div class="hp-outline-item"><b>5</b> Screenshots</div>
-          <div class="hp-outline-item"><b>6</b> Pricing <span>(data hooks unchanged)</span></div>
+          <div class="hp-outline-item is-new"><b>6</b> Pricing <span>(moved after Features; data hooks unchanged)</span></div>
           <div class="hp-outline-item is-new"><b>7</b> <b>NEW</b> Free tools band</div>
           <div class="hp-outline-item"><b>8</b> FAQ <span>(+1 question on free tools)</span></div>
           <div class="hp-outline-item"><b>9</b> Final CTA</div>
         </div>
         <ul class="notes">
+          <li>Hero actions: store badges (keep <code>id="download"</code> and <code>data-placement="hero"</code>) and one text link. The trial line stays as plain text, not a button.</li>
+          <li>Removed: the eyebrow pill and the audience tags. The audience now sits in the sentence instead.</li>
+          <li>Screenshots are about 18% larger; on narrow screens they still drop below 1024 px as today.</li>
           <li>The band reuses the hub's tool card, so the two look the same.</li>
           <li>It starts with four featured Batch 1 tools, and becomes one per category once each category has released tools.</li>
           <li>No new analytics placement.</li>
@@ -592,7 +645,7 @@ table.compare thead th{background:var(--bg)}
   <!-- =============================================================== -->
   <section class="board-sec" id="hub">
     <h2>4. Tools hub, <code>/tools/</code></h2>
-    <p class="lead">One crawlable index grouped by household job. Category chips are plain anchor links. Categories appear only when they have released tools, and there are no "coming soon" cards.</p>
+    <p class="lead">One crawlable index grouped by household job. Every tool has its own icon; categories carry a subtle accent. Labels describe capabilities (Printable, CSV), not tool types. Only categories with released tools appear: no empty categories, no "coming soon" cards, no empty Guides navigation.</p>
 
     <div class="row">
       <div class="frame-wrap" style="flex:1 1 100%">
@@ -600,7 +653,7 @@ table.compare thead th{background:var(--bg)}
         <div class="frame frame--desktop site">
           <header class="s-nav"><div class="s-container s-nav-inner">
             <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
-            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#" aria-current="page">Free tools</a></li><li><a href="#">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#" aria-current="page">Free tools</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
             <a class="btn btn-primary s-nav-cta" href="#">Get the app</a>
             <button class="s-menu-btn" type="button" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Menu</button>
           </div></header>
@@ -611,24 +664,25 @@ table.compare thead th{background:var(--bg)}
               <h1 class="h1">Free tools for shared households</h1>
               <p class="lede">Practical calculators, checklists and schedules for splitting costs and sharing the work. Use as many as you like.</p>
               <ul class="promise"><li><svg class="ico"><use href="#i-check"/></svg>Free</li><li><svg class="ico"><use href="#i-check"/></svg>No account</li><li><svg class="ico"><use href="#i-lock"/></svg>Entries stay in your browser</li><li><svg class="ico"><use href="#i-print"/></svg>Print or download results</li></ul>
-              <ul class="chips"><li><a href="#"><svg class="ico" style="width:16px;height:16px"><use href="#i-money"/></svg>Money &amp; bills <small>3</small></a></li><li><a href="#"><svg class="ico" style="width:16px;height:16px"><use href="#i-chores"/></svg>Chores &amp; cleaning <small>3</small></a></li></ul>
+              <ul class="chips"><li class="acc-money"><a href="#cat-money"><span class="dot" aria-hidden="true"></span>Money &amp; bills <small>3</small></a></li><li class="acc-chores"><a href="#cat-chores"><span class="dot" aria-hidden="true"></span>Chores &amp; cleaning <small>3</small></a></li></ul>
+              <div class="future" aria-hidden="true"><svg class="ico"><use href="#i-search"/></svg><span><b>Planned, not built now:</b> a "Search tools" box appears here once the hub lists about 12 or more tools. It filters names and questions in the page; the full list stays in the HTML for crawlers and no-JS visitors.</span></div>
             </div>
-            <section class="cat" aria-labelledby="cat-money">
+            <section class="cat acc-money" aria-labelledby="cat-money">
               <div class="cat-head"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h2 id="cat-money">Money &amp; bills</h2></div>
               <p>Split rent and bills, or work out who owes whom.</p>
               <div class="cards">
-                <article class="tcard"><h3><a href="#">Rent split calculator</a></h3><p>How should we split the rent: equally, by income or by room size?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
-                <article class="tcard"><h3><a href="#">Income-based bill splitter</a></h3><p>How would bills change if we split by income?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
-                <article class="tcard"><h3><a href="#">Shared expense splitter</a></h3><p>We've all paid for things. Who owes whom?</p><ul class="tags"><li>Calculator</li><li>Printable</li><li>CSV</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-home"/></svg></div><h3><a href="#">Rent split calculator</a></h3></div><p>How should we split the rent: equally, by income or by room size?</p><ul class="tags"><li>Printable</li><li>CSV</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-receipt"/></svg></div><h3><a href="#">Income-based bill splitter</a></h3></div><p>How would bills change if we split by income?</p><ul class="tags"><li>Printable</li><li>CSV</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-swap"/></svg></div><h3><a href="#">Shared expense splitter</a></h3></div><p>We've all paid for things. Who owes whom?</p><ul class="tags"><li>Printable</li><li>CSV</li></ul></article>
               </div>
             </section>
-            <section class="cat" aria-labelledby="cat-chores">
+            <section class="cat acc-chores" aria-labelledby="cat-chores">
               <div class="cat-head"><div class="tcard-ico"><svg class="ico"><use href="#i-chores"/></svg></div><h2 id="cat-chores">Chores &amp; cleaning</h2></div>
               <p>Decide what needs doing, when it happens and who's responsible.</p>
               <div class="cards">
-                <article class="tcard"><h3><a href="#">Household chores checklist</a></h3><p><b>What</b> needs doing? Build a complete, editable list.</p><ul class="tags"><li>Builder</li><li>Printable</li></ul></article>
-                <article class="tcard"><h3><a href="#">Cleaning schedule generator</a></h3><p><b>When</b> should each room be cleaned this month?</p><ul class="tags"><li>Generator</li><li>Printable</li></ul></article>
-                <article class="tcard"><h3><a href="#">Chore chart generator</a></h3><p><b>Who</b> is responsible, with fixed or rotating owners?</p><ul class="tags"><li>Generator</li><li>Printable</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-list"/></svg></div><h3><a href="#">Household chores checklist</a></h3></div><p><b>What</b> needs doing? Build a complete, editable list.</p><ul class="tags"><li>Printable</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-sparkle"/></svg></div><h3><a href="#">Cleaning schedule generator</a></h3></div><p><b>When</b> should each room be cleaned this month?</p><ul class="tags"><li>Printable</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-rotate"/></svg></div><h3><a href="#">Chore chart generator</a></h3></div><p><b>Who</b> is responsible, with fixed or rotating owners?</p><ul class="tags"><li>Printable</li><li>Fixed or rotating</li></ul></article>
               </div>
             </section>
           </main>
@@ -652,18 +706,18 @@ table.compare thead th{background:var(--bg)}
               <span class="eyebrow">Free tools</span>
               <h1 class="h1">Free tools for shared households</h1>
               <p class="lede">Practical calculators, checklists and schedules for splitting costs and sharing the work.</p>
-              <ul class="chips"><li><a href="#">Money &amp; bills <small>3</small></a></li><li><a href="#">Chores &amp; cleaning <small>3</small></a></li></ul>
+              <ul class="chips"><li class="acc-money"><a href="#"><span class="dot" aria-hidden="true"></span>Money &amp; bills <small>3</small></a></li><li class="acc-chores"><a href="#"><span class="dot" aria-hidden="true"></span>Chores &amp; cleaning <small>3</small></a></li></ul>
             </div>
-            <section class="cat" style="padding-top:12px">
+            <section class="cat acc-money" style="padding-top:12px">
               <div class="cat-head"><div class="tcard-ico"><svg class="ico"><use href="#i-money"/></svg></div><h2>Money &amp; bills</h2></div>
               <div class="cards" style="margin-top:12px">
-                <article class="tcard"><h3><a href="#">Rent split calculator</a></h3><p>Equally, by income or by room size.</p><ul class="tags"><li>Calculator</li><li>Printable</li></ul></article>
-                <article class="tcard"><h3><a href="#">Income-based bill splitter</a></h3><p>Compare equal and income-based shares.</p><ul class="tags"><li>Calculator</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-home"/></svg></div><h3><a href="#">Rent split calculator</a></h3></div><p>Equally, by income or by room size.</p><ul class="tags"><li>Printable</li><li>CSV</li></ul></article>
+                <article class="tcard"><div class="tcard-top"><div class="tcard-ico"><svg class="ico"><use href="#i-receipt"/></svg></div><h3><a href="#">Income-based bill splitter</a></h3></div><p>Compare equal and income-based shares.</p><ul class="tags"><li>Printable</li><li>CSV</li></ul></article>
               </div>
             </section>
           </main>
         </div>
-        <ul class="notes" style="max-width:390px"><li>Chips wrap; there is no page-level horizontal scroll at 320 px.</li><li>Cards stack to one column; each is a single tab stop.</li></ul>
+        <ul class="notes" style="max-width:390px"><li>Icons: rent (home), bills (receipt), settle up (two-way arrows), checklist (ticked list), cleaning (sparkle), chore chart (rotation).</li><li>Shopping &amp; groceries and Household organisation stay hidden until they have a released tool.</li><li>Chips wrap; there is no page-level horizontal scroll at 320 px.</li><li>Cards stack to one column; each is a single tab stop.</li></ul>
       </div>
     </div>
   </section>
@@ -671,7 +725,7 @@ table.compare thead th{background:var(--bg)}
   <!-- =============================================================== -->
   <section class="board-sec" id="tool">
     <h2>5. Tool page template (example: rent split calculator)</h2>
-    <p class="lead">Regions follow the W06-P01 order: header → free statement → inputs and explicit action → result and method → export → education → related → app section. The desktop shows the <b>result</b> state with a contextual app bridge. The mobile view shows the <b>error</b> state and the stacked result cards.</p>
+    <p class="lead">Regions follow the W06-P01 order: header → free statement → inputs and explicit action → result and method → export → education → related → app section. The desktop shows the <b>result</b> state, with large per-person figures, result navigation and the tool's own conversion message. The mobile views show the <b>error</b> state and the result as it appears straight after Calculate.</p>
 
     <div class="row">
       <div class="frame-wrap" style="flex:1 1 100%">
@@ -679,7 +733,7 @@ table.compare thead th{background:var(--bg)}
         <div class="frame frame--desktop site">
           <header class="s-nav"><div class="s-container s-nav-inner">
             <a class="s-logo" href="#"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a>
-            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#" aria-current="page">Free tools</a></li><li><a href="#">Guides</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
+            <ul class="s-links"><li class="hide-md"><a href="#">Features</a></li><li><a href="#" aria-current="page">Free tools</a></li><li><a href="#">Pricing</a></li><li class="hide-md"><a href="#">FAQ</a></li></ul>
             <a class="btn btn-primary s-nav-cta" href="#get-equalize-demo">Get the app</a>
           </div></header>
           <main class="s-container">
@@ -696,8 +750,9 @@ table.compare thead th{background:var(--bg)}
                 <h2 id="ws-h" class="sr-only">Calculator</h2>
                 <div class="notice"><svg class="ico"><use href="#i-info"/></svg><p>Your entries are processed in this browser and are not sent to Equalize. Download or print your result before closing the page.</p></div>
                 <fieldset class="step"><legend><span class="step-n">1</span>Rent</legend>
-                  <div class="fgrid">
+                  <div class="fgrid fgrid--money">
                     <div class="field"><label for="d-rent">Rent amount</label><div class="money"><span aria-hidden="true">£</span><input class="input" id="d-rent" inputmode="decimal" value="1,200.00"></div></div>
+                    <div class="field"><label for="d-cur">Currency</label><select class="select" id="d-cur"><option>GBP £</option><option>EUR €</option><option>USD $</option><option>Other…</option></select></div>
                     <div class="field"><label for="d-period">Period</label><select class="select" id="d-period"><option>Monthly</option><option>Weekly</option></select></div>
                   </div>
                 </fieldset>
@@ -715,19 +770,20 @@ table.compare thead th{background:var(--bg)}
                   </div>
                   <button class="btn btn-link add-row" type="button"><svg class="ico"><use href="#i-plus"/></svg>Add a person</button>
                 </fieldset>
-                <details class="more"><summary>More options <small>Currency · income basis (take-home or gross)</small></summary><div style="padding:0 16px 16px"><p class="hint">Advanced settings are disclosed progressively (founder amendment).</p></div></details>
+                <details class="more"><summary>More options <small>Income basis (take-home or gross) · shared-space percentage</small></summary><div style="padding:0 16px 16px"><p class="hint">Advanced settings stay behind progressive disclosure. Currency is not one of them: it sits beside the amount.</p></div></details>
                 <div class="actions"><button class="btn btn-primary" type="button">Calculate</button><button class="btn btn-link" type="button">Start over</button></div>
               </form>
 
               <section class="result" aria-labelledby="res-h">
                 <h2 id="res-h" tabindex="-1">Your result</h2>
                 <p class="rstatus" role="status">Split by income: 2 contributions totalling £1,200.00 a month.</p>
+                <nav class="rnav" aria-label="Result"><a href="#ws-h">↑ Edit your entries</a><span aria-hidden="true">·</span><a href="#res-table">Breakdown</a><a href="#res-export">Print or download</a></nav>
                 <div class="tiles">
-                  <div class="tile"><span>Total rent</span><b>£1,200.00</b><small>Monthly</small></div>
-                  <div class="tile"><span>Alex pays</span><b>£800.00</b><small>about 66.7% of income total</small></div>
-                  <div class="tile"><span>Sam pays</span><b>£400.00</b><small>about 33.3% of income total</small></div>
+                  <div class="tile tile--person" style="--mc:#2D6A4F"><span>Alex pays</span><b>£800.00</b><small>a month · about 66.7%</small></div>
+                  <div class="tile tile--person" style="--mc:#2C5A8C"><span>Sam pays</span><b>£400.00</b><small>a month · about 33.3%</small></div>
+                  <div class="tile tile--total"><span>Total rent</span><b>£1,200.00</b><small>Monthly · GBP</small></div>
                 </div>
-                <table class="data">
+                <table class="data" id="res-table">
                   <caption>Contributions by person</caption>
                   <thead><tr><th scope="col">Person</th><th scope="col" class="num">Monthly income</th><th scope="col" class="num">Share</th><th scope="col" class="num">Pays</th></tr></thead>
                   <tbody>
@@ -737,13 +793,13 @@ table.compare thead th{background:var(--bg)}
                   <tfoot><tr><td>Total</td><td></td><td></td><td class="num">£1,200.00</td></tr></tfoot>
                 </table>
                 <details class="how"><summary>How this was worked out</summary><p>Each person's share is their income divided by the total income, applied to the rent in whole pence. Any leftover penny goes to the person with the largest remainder. Percentages are rounded for display only.</p></details>
-                <div class="export">
+                <div class="export" id="res-export">
                   <button class="btn btn-secondary btn-sm" type="button"><svg class="ico"><use href="#i-print"/></svg>Print or save as PDF</button>
                   <button class="btn btn-secondary btn-sm" type="button"><svg class="ico"><use href="#i-download"/></svg>Download CSV</button>
                   <button class="btn btn-secondary btn-sm" type="button"><svg class="ico"><use href="#i-copy"/></svg>Copy summary</button>
                   <span class="grow">Raw incomes are left out of exports by default.</span>
                 </div>
-                <div class="bridge"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="40" height="40"><div><p>Splitting more than rent? Equalize keeps a running balance of shared spending, so everyone knows where they stand.</p><small>Your result here isn't saved or sent anywhere. The app is separate.</small></div><a class="btn btn-outline btn-sm" href="#get-equalize-demo">About the app</a></div>
+                <aside class="bridge" aria-labelledby="br-h"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="40" height="40"><div><h3 id="br-h">You've split the rent. What about everything else?</h3><p>Bills, groceries and one-off costs add up. Equalize keeps a running balance of shared spending, so everyone can see where they stand and settle up when it suits you. One subscription covers your whole household.</p><small>This calculator stays free. Your result isn't saved or sent anywhere.</small></div><a class="btn btn-outline btn-sm" href="#get-equalize-demo">See how the app helps</a></aside>
               </section>
 
               <section class="edu prose s-measure">
@@ -769,7 +825,6 @@ table.compare thead th{background:var(--bg)}
           <footer class="s-foot"><div class="s-container s-foot-grid">
             <div><a class="s-logo" href="#" style="color:#fff"><img src="../../src/images/brand/equalize-logo-64.png" alt="" width="34" height="34">Equalize</a><p style="margin-top:8px!important">Your household, in balance.</p></div>
             <div><h4>Free tools</h4><ul><li><a href="#">Money &amp; bills</a></li><li><a href="#">Chores &amp; cleaning</a></li><li><a href="#">All tools</a></li></ul></div>
-            <div><h4>Guides</h4><ul><li><a href="#">All guides</a></li><li><a href="#">How to split rent</a></li></ul></div>
             <div><h4>Product</h4><ul><li><a href="#">Features</a></li><li><a href="#">How it works</a></li><li><a href="#">Pricing</a></li><li><a href="#">FAQ</a></li></ul></div>
             <div><h4>Legal</h4><ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms</a></li><li><a href="#">Trust Principles</a></li></ul></div>
           </div></footer>
@@ -818,12 +873,46 @@ table.compare thead th{background:var(--bg)}
             <div style="height:24px"></div>
           </main>
         </div>
+        <span class="frame-label" style="margin-top:28px">Mobile · 390 · straight after Calculate</span>
+        <div class="frame frame--mobile site">
+          <main class="s-container" style="padding-inline:16px;padding-top:16px">
+            <section class="result" aria-labelledby="mres-h" style="margin-top:0;padding:20px">
+              <h2 id="mres-h" tabindex="-1">Your result</h2>
+              <p class="rstatus" role="status">Split by income: 2 contributions totalling £1,200.00 a month.</p>
+              <nav class="rnav" aria-label="Result (mobile)"><a href="#">↑ Edit your entries</a><a href="#">Breakdown</a><a href="#">Print or download</a></nav>
+              <div class="tiles">
+                <div class="tile tile--person" style="--mc:#2D6A4F"><span>Alex pays</span><b>£800.00</b><small>a month · about 66.7%</small></div>
+                <div class="tile tile--person" style="--mc:#2C5A8C"><span>Sam pays</span><b>£400.00</b><small>a month · about 33.3%</small></div>
+                <div class="tile tile--total"><span>Total rent</span><b>£1,200.00</b><small>Monthly · GBP</small></div>
+              </div>
+              <aside class="bridge" aria-label="About the Equalize app (mobile)" style="flex-wrap:wrap"><div><h3>You've split the rent. What about everything else?</h3><p>Equalize keeps a running balance of shared spending. One subscription covers your whole household.</p></div><a class="btn btn-outline btn-sm" href="#" style="margin-left:0">See how the app helps</a></aside>
+            </section>
+            <div style="height:16px"></div>
+          </main>
+        </div>
         <ul class="notes" style="max-width:390px">
+          <li><b>After Calculate</b>, focus moves to "Your result" and the status line is announced. "Edit your entries" returns focus to the first field, so a mobile user never has to scroll back past the result.</li>
+          <li>Per-person figures are the largest text in the result (36 px). The total is secondary.</li>
           <li>The error summary takes focus and links to the field. Core <code>{code, path}</code> maps to <code>f-&lt;path&gt;</code> and tool copy.</li>
           <li>Rows become cards and tables become labelled stacks. No sticky bars (WCAG 2.4.11).</li>
           <li>A stale result is dimmed but readable, and export is disabled until you recalculate (W06-P01 F5).</li>
           <li>Without JavaScript, the workspace is replaced by an explanation; education stays.</li>
         </ul>
+      </div>
+      <div class="frame-wrap" style="flex:1 1 100%">
+        <span class="frame-label">Contextual conversion messages (one per tool, shown only after a result)</span>
+        <table class="compare" style="max-width:none">
+          <thead><tr><th scope="col">Tool</th><th scope="col">Heading</th><th scope="col">Short explanation (verified app features only)</th></tr></thead>
+          <tbody>
+            <tr><td>Rent split</td><td>You've split the rent. What about everything else?</td><td>Bills, groceries and one-off costs add up. Equalize keeps a running balance of shared spending, so everyone can see where they stand.</td></tr>
+            <tr><td>Bill splitter</td><td>You've compared the bills. Want it to stay fair every month?</td><td>Log shared bills as they arrive and split them equally, by percentage or by custom amounts.</td></tr>
+            <tr><td>Expense splitter</td><td>All settled. Want to skip the spreadsheet next time?</td><td>Add expenses as they happen and see a running balance, then settle up when it suits you.</td></tr>
+            <tr><td>Chore chart</td><td>Your chart is ready. Want everyone to tick chores off on their phone?</td><td>Assign chores in the app and track completion together.</td></tr>
+            <tr><td>Cleaning schedule</td><td>Your plan is ready. Want to share the jobs out?</td><td>Turn routines into assigned chores and see what's done.</td></tr>
+            <tr><td>Chores checklist</td><td>Your list is ready. Who's doing what?</td><td>Assign tasks to people in your household and track completion together.</td></tr>
+          </tbody>
+        </table>
+        <ul class="notes"><li>Shown below the result, never before it and never over it. No gating, no email capture; the tool is complete without the app.</li><li>Every message ends with "One subscription covers your whole household" where space allows. Claims must match the app's current features; the copy bank is checked again at implementation.</li><li>Store links on tool pages open in a new tab (approved). The unsaved-work warning appears only if leaving would lose meaningful entries.</li></ul>
       </div>
     </div>
   </section>
@@ -871,21 +960,17 @@ table.compare thead th{background:var(--bg)}
 
   <!-- =============================================================== -->
   <section class="board-sec" id="print">
-    <h2>7. Print / Save as PDF</h2>
-    <p class="lead">The print layout shows the result only: no navigation, form controls, education or app promotion. Headings repeat, it's readable in greyscale, and it fits A4 and US Letter.</p>
+    <h2>7. Printables</h2>
+    <p class="lead">Printables now have their own shared print design system and a separate review board with real browser-generated PDFs of all six layouts, colour and ink-saving modes, A4 and Letter, and output with background graphics turned off.</p>
     <div class="row">
-      <div class="print-mock" aria-label="Print preview mock-up">
-        <div class="ph"><span>equalizeapp.com/tools/rent-split-calculator/</span><span>Generated 20 December 2026</span></div>
-        <h1>Rent split</h1>
-        <p style="margin:6px 0 0">Method: by income · Period: monthly · Currency: GBP</p>
-        <table><thead><tr><th>Person</th><th>Share</th><th>Pays</th></tr></thead><tbody><tr><td>Alex</td><td>≈ 66.7%</td><td>£800.00</td></tr><tr><td>Sam</td><td>≈ 33.3%</td><td>£400.00</td></tr><tr><td><b>Total</b></td><td></td><td><b>£1,200.00</b></td></tr></tbody></table>
-        <p style="margin-top:14px"><b>How this was worked out.</b> Income shares applied to the rent in whole pence; any leftover penny goes to the largest remainder. Percentages are approximate.</p>
-        <div class="pf">Made with Equalize's free rent split calculator · equalizeapp.com/tools/</div>
-      </div>
+      <a class="frame-wrap" href="../w04-print/index.html" style="flex:0 1 360px;text-decoration:none">
+        <img src="../w04-print/png/rent-a4.png" alt="Rent split printable, first page preview" style="width:100%;border:1px solid #CBD2D9;border-radius:8px;box-shadow:0 8px 30px rgba(15,23,42,.08);aspect-ratio:210/240;object-fit:cover;object-position:top">
+      </a>
       <ul class="notes" style="flex:1 1 300px;align-self:flex-start">
-        <li>Attribution line only. No app CTA, badges or trial copy (W06-P01).</li>
-        <li>Raw incomes are omitted by default; method and assumptions are always included.</li>
-        <li>The checklist prints empty boxes by default, with an option for current ticks.</li>
+        <li><a href="../w04-print/index.html"><b>Open the printable review board</b></a> (13 PDFs).</li>
+        <li>Branded but restrained: small logo, category pill, strong title, summary card, styled tables, light dividers, footer with the clean tool URL and page X of Y.</li>
+        <li>No promotion on paper: no store badges, prices, trial copy or adverts.</li>
+        <li>Raw incomes are never printed by default; method and assumptions are always included.</li>
       </ul>
     </div>
   </section>

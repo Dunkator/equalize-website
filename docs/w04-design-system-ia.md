@@ -1,6 +1,14 @@
 # W04 — Website design system and information architecture (proposal)
 
-Status: **design proposal for founder review.** Branch `w04/design-proposal`,
+> **Founder review outcome (W04 refinements):** the calm-utility direction is
+> approved with refinements. Approved decisions, refinements, the print design
+> system and the handover for the implementation session are recorded in
+> [`docs/w04-founder-decisions.md`](w04-founder-decisions.md). Where that
+> document and this proposal differ, **the founder decisions document wins**.
+> Category names in this document were updated to the approved "Shopping &
+> groceries" and "Household organisation".
+
+Status: **design proposal, reviewed by the founder.** Branch `w04/design-proposal`,
 based on W03 `b3e2f2b`. Contains this document and a non-served visual
 prototype only. Nothing under `src/` changed, the W03 parity gate still passes,
 and nothing has been pushed, merged or deployed.
@@ -31,7 +39,7 @@ The six biggest calls:
    (`/tools/`), Guides (`/guides/`) and Pricing (homepage anchor). Legal pages
    and contact stay in the footer.
 2. **One tools hub page** grouped by household job (Money & bills, Chores &
-   cleaning, Food & shopping, Moving & living together). There are no category
+   cleaning, Shopping & groceries, Household organisation). There are no category
    URLs and no audience or country landing pages at launch.
 3. **One tool layout and one guide layout**, built from about 30 shared
    components (Nunjucks macros plus small ES modules). Each tool is one
@@ -154,8 +162,8 @@ app feature. That mapping is what makes the app invitation feel relevant
 | --- | --- | --- |
 | **Money & bills** | "Split this fairly / who owes whom?" | Expense splitting (equal, percentage, custom); running balance; settle up |
 | **Chores & cleaning** | "What needs doing, when, by whom?" | Assign chores and track completion |
-| **Food & shopping** | "What are we eating and buying?" | One shared shopping list |
-| **Moving & living together** | "We're setting up or changing a shared home" | Create a household and invite your people; monthly insights |
+| **Shopping & groceries** | "What are we eating and buying?" | One shared shopping list |
+| **Household organisation** | "We're setting up or changing a shared home" | Create a household and invite your people; monthly insights |
 
 ### 3.4 Tool inventory (planning view)
 
@@ -182,11 +190,11 @@ volumes are claimed for candidates.
 | | Move-out cleaning checklist | Candidate | end-of-tenancy scope |
 | | Laundry rota | Candidate | merge into chore chart unless clearly distinct |
 | | Household meeting agenda | Candidate | coordination ritual |
-| Food & shopping | Meal planner | Candidate | weekly meals |
+| Shopping & groceries | Meal planner | Candidate | weekly meals |
 | | Shopping list builder | Candidate | printable list from meals/staples |
 | | Pantry staples checklist | Candidate | stock inventory |
 | | Shared food cost splitter | Candidate | merge into expense splitter unless distinct |
-| Moving & living together | Moving-in checklist | Candidate | set-up tasks |
+| Household organisation | Moving-in checklist | Candidate | set-up tasks |
 | | Utilities set-up checklist | Candidate | accounts to open/transfer |
 | | Housemate agreement template | Candidate | written house rules |
 | | Couples' money conversation planner | Candidate | structured discussion |
@@ -277,7 +285,7 @@ Five columns on desktop, two on tablet, one on mobile:
 
 | Equalize (brand, tagline, email) | Free tools | Guides | Product | Legal |
 | --- | --- | --- | --- | --- |
-| | Money & bills · Chores & cleaning · Food & shopping · Moving & living together · All tools | All guides · (up to 4 pillar guides) | Features · How it works · Pricing · FAQ | (unchanged 5 links) |
+| | Money & bills · Chores & cleaning · Shopping & groceries · Household organisation · All tools | All guides · (up to 4 pillar guides) | Features · How it works · Pricing · FAQ | (unchanged 5 links) |
 
 Category links point to hub anchors (`/tools/#money`). The footer is generated
 from `_data/toolCategories.js`, so it never needs editing when a tool is added.
@@ -697,6 +705,10 @@ N = Nunjucks macro or partial; J = ES module behaviour; C = CSS only.
 
 ### 10.10 Print standard
 
+> **Superseded** by the shared print design system in
+> [`w04-founder-decisions.md`](w04-founder-decisions.md) section 3 (branded,
+> restrained printables with colour and ink-saving modes). Kept for history.
+
 - A dedicated `@media print` block per layout: hide the header, footer, nav,
   form controls, app bridge, app section and education.
 - Show the print header (tool name, "Generated on 20 December 2026",
@@ -885,6 +897,10 @@ central list, which is the W06-P01 parallel-development requirement.
    with the core.
 
 ### 14.3 Ownership (W06-P01 §E, unchanged)
+
+> **Updated:** Codex has built both the household and the financial cores. The
+> framework consumes them through adapters and must not re-implement them. See
+> [`w04-founder-decisions.md`](w04-founder-decisions.md) section 8.
 
 - **Framework maintainer** (recommended: Claude) owns layouts, tokens, CSS,
   components, `ui/` modules, navigation, SEO, the export module and the

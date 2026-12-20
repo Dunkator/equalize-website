@@ -1,0 +1,106 @@
+[
+  {
+    "name": "rent-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 1,
+    "kb": 336
+  },
+  {
+    "name": "rent-letter",
+    "paper": "letter",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 2,
+    "kb": 338
+  },
+  {
+    "name": "rent-ink-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 1,
+    "kb": 345
+  },
+  {
+    "name": "rent-a4-no-backgrounds",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "off",
+    "pages": 1,
+    "kb": 335
+  },
+  {
+    "name": "bills-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 1,
+    "kb": 323
+  },
+  {
+    "name": "settlement-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 2,
+    "kb": 336
+  },
+  {
+    "name": "settlement-long-letter",
+    "paper": "letter",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 4,
+    "kb": 443
+  },
+  {
+    "name": "chores-a4-landscape",
+    "paper": "a4",
+    "orientation": "landscape",
+    "backgrounds": "on",
+    "pages": 4,
+    "kb": 939
+  },
+  {
+    "name": "chores-a4-landscape-no-backgrounds",
+    "paper": "a4",
+    "orientation": "landscape",
+    "backgrounds": "off",
+    "pages": 4,
+    "kb": 939
+  },
+  {
+    "name": "cleaning-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 2,
+    "kb": 379
+  },
+  {
+    "name": "cleaning-ink-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 2,
+    "kb": 379
+  },
+  {
+    "name": "checklist-a4",
+    "paper": "a4",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 1,
+    "kb": 225
+  },
+  {
+    "name": "checklist-long-letter",
+    "paper": "letter",
+    "orientation": "portrait",
+    "backgrounds": "on",
+    "pages": 2,
+    "kb": 246
+  }
+]
