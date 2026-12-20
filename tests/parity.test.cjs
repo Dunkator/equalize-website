@@ -74,6 +74,16 @@ test('Eleventy is pinned to an exact version with a lockfile', () => {
   assert.equal(pkg.scripts.build, 'eleventy');
 });
 
+test('lockfile installs cleanly on Vercel (Linux): no extraneous or platform-only required packages', () => {
+  // npm 11 records nunjucks' optional peer chokidar@3 (and macOS-only fsevents) as
+  // extraneous entries without "optional", which makes `npm ci` fail with EBADPLATFORM.
+  // If this fails after `npm install`, run `npm prune` and commit the lockfile.
+  const lock = JSON.parse(fs.readFileSync(path.join(paths.root, 'package-lock.json'), 'utf8'));
+  const entries = Object.entries(lock.packages).filter(([k]) => k);
+  assert.deepEqual(entries.filter(([, v]) => v.extraneous).map(([k]) => k), [], 'extraneous lockfile entries');
+  assert.deepEqual(entries.filter(([, v]) => (v.os || v.cpu) && !v.optional).map(([k]) => k), [], 'platform-restricted packages must be optional');
+});
+
 test('pricing and transitional notice are rendered from data, not hard-coded in the template', () => {
   const tpl = fs.readFileSync(path.join(paths.root, 'src', 'index.njk'), 'utf8');
   assert.doesNotMatch(tpl.replace(/<!--[\s\S]*?-->/g, ''), /£\d/, 'no literal prices in src/index.njk');

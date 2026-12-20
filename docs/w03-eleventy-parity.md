@@ -56,6 +56,17 @@ settings; no dashboard or account setting was changed. `package.json` pins
 Node `24.x` through `engines`. `.vercelignore` no longer excludes `data/`
 (the build reads it) and now excludes `_site/` (always rebuilt).
 
+### Lockfile caveat (npm 11)
+
+`npm install` on this machine (npm 11.9) wrote nunjucks' *optional* peer
+`chokidar@3` and its macOS-only `fsevents` into `package-lock.json` as
+extraneous, non-optional entries, which makes `npm ci` fail with
+`EBADPLATFORM` (on Vercel's Linux builders too). Eleventy uses its own nested
+`chokidar@4`, so the fix was `npm prune`. A parity test now fails if such
+entries return; after any `npm install`, run `npm prune` before committing.
+A clean LF checkout + `npm ci` + `npm run build` was verified to produce all
+36 files raw byte-identical to W02 (no line-ending normalisation).
+
 ## Pricing transition, now automatic
 
 The homepage notice is rendered from `data/pricing.json`. When the Apple price
