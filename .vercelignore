@@ -1,4 +1,6 @@
 tests/
 docs/
+scripts/
+data/
 node_modules/
 .local/

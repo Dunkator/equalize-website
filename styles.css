@@ -7,9 +7,14 @@
   --green-light:  #D8F3DC;
   --green-dark:   #3a9970;
   --green-deeper: #2D6A4F;
+  /* Accessible brand green: >= 4.5:1 with white text, on --bg and on --green-light.
+     --green stays for decoration, borders and icons; use --green-strong for text
+     and for backgrounds behind text. */
+  --green-strong: #307354;
   --text:         #1F2937;
   --text-muted:   #6B7280;
-  --text-light:   #9CA3AF;
+  --text-muted-strong: #4B5563; /* body text on tinted (--green-light) sections */
+  --text-light:   #5F6B7A;     /* was #9CA3AF (2.5:1); now >= 4.5:1 on white and --bg */
   --bg:           #F8FAFC;
   --white:        #ffffff;
   --border:       #E5E7EB;
@@ -58,7 +63,7 @@ body {
   overflow-x: hidden;
 }
 
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 ul { list-style: none; }
 a { text-decoration: none; color: inherit; }
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
@@ -127,13 +132,13 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 
 .btn-primary {
-  background: var(--green);
+  background: var(--green-strong);
   color: var(--white);
-  border-color: var(--green);
+  border-color: var(--green-strong);
 }
 .btn-primary:hover {
-  background: var(--green-dark);
-  border-color: var(--green-dark);
+  background: var(--green-deeper);
+  border-color: var(--green-deeper);
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(82,183,136,0.35);
 }
@@ -141,8 +146,8 @@ p  { color: var(--text-muted); line-height: 1.7; }
 
 .btn-outline {
   background: transparent;
-  color: var(--green);
-  border-color: var(--green);
+  color: var(--green-strong);
+  border-color: var(--green-strong);
 }
 .btn-outline:hover {
   background: var(--green-light);
@@ -318,13 +323,25 @@ p  { color: var(--text-muted); line-height: 1.7; }
   transform: translateY(-8px);
   opacity: 0;
   pointer-events: none;
-  transition: transform var(--transition-slow), opacity var(--transition-slow);
+  /* visibility removes closed-menu links from the tab order and accessibility
+     tree; it switches after the fade so the closing animation still shows. */
+  visibility: hidden;
+  transition: transform var(--transition-slow), opacity var(--transition-slow), visibility 0s linear 350ms;
 }
 
 .mobile-menu.is-open {
   transform: translateY(0);
   opacity: 1;
   pointer-events: all;
+  visibility: visible;
+  transition: transform var(--transition-slow), opacity var(--transition-slow), visibility 0s;
+}
+
+/* The menu button only appears once script.js can operate it. */
+.hamburger[hidden] { display: none !important; }
+
+@media (min-width: 769px) {
+  .mobile-menu { display: none; }
 }
 
 .mobile-menu-inner {
@@ -401,7 +418,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--green);
+  color: var(--green-deeper);
   background: var(--green-light);
   padding: 6px 14px;
   border-radius: 100px;
@@ -595,6 +612,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 
 .problem-text h2 { margin-bottom: 20px; }
+.problem-text p { color: var(--text-muted-strong); }
 
 .pain-cards {
   display: grid;
@@ -614,7 +632,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 .pain-quote-mark {
   font-size: 2.5rem;
   font-weight: 800;
-  color: var(--green);
+  color: var(--green-strong);
   line-height: 1;
   margin-bottom: 8px;
 }
@@ -662,7 +680,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 .step-number {
   width: 52px;
   height: 52px;
-  background: var(--green);
+  background: var(--green-strong);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -721,21 +739,21 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 
 .pricing-card--featured {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--green-strong);
+  border-color: var(--green-strong);
   color: white;
   position: relative;
   box-shadow: 0 12px 40px rgba(82,183,136,0.3);
 }
 
 .pricing-card--featured:hover {
-  border-color: var(--green-dark);
+  border-color: var(--green-deeper);
   box-shadow: 0 16px 48px rgba(82,183,136,0.4);
 }
 
 .pc-badge {
   display: inline-block;
-  background: rgba(255,255,255,0.2);
+  background: var(--green-deeper);
   color: white;
   font-size: 0.75rem;
   font-weight: 600;
@@ -751,7 +769,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
   color: var(--text-muted);
   margin-bottom: 12px;
 }
-.pricing-card--featured .pc-name { color: rgba(255,255,255,0.85); }
+.pricing-card--featured .pc-name { color: rgba(255,255,255,0.92); }
 
 .pc-price-row {
   display: flex;
@@ -773,12 +791,12 @@ p  { color: var(--text-muted); line-height: 1.7; }
   color: var(--text-muted);
   font-weight: 500;
 }
-.pricing-card--featured .pc-period { color: rgba(255,255,255,0.75); }
+.pricing-card--featured .pc-period { color: rgba(255,255,255,0.92); }
 
 .pc-equiv {
   font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.9);
+  color: white;
   margin-bottom: 4px;
 }
 
@@ -787,7 +805,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
   color: var(--text-light);
   margin-bottom: 28px;
 }
-.pricing-card--featured .pc-billing { color: rgba(255,255,255,0.65); }
+.pricing-card--featured .pc-billing { color: rgba(255,255,255,0.92); }
 
 .pc-features {
   display: flex;
@@ -805,7 +823,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
   font-weight: 500;
   color: var(--text);
 }
-.pc-features--light li { color: rgba(255,255,255,0.95); }
+.pc-features--light li { color: white; }
 
 .check-icon {
   width: 20px;
@@ -813,56 +831,14 @@ p  { color: var(--text-muted); line-height: 1.7; }
   flex-shrink: 0;
 }
 
-/* Pricing preview phone */
-.pricing-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 40px;
-}
-
-.pp-frame {
-  background: #18181B;
-  border-radius: 30px;
-  padding: 9px 7px;
-  width: 175px;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.12);
-  position: relative;
-}
-
-.pp-notch {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 8px;
-  height: 8px;
-  background: #2D2D30;
-  border-radius: 50%;
-  z-index: 2;
-}
-
-.pp-img {
-  display: block;
-  width: 100%;
-  border-radius: 22px;
-  aspect-ratio: 9 / 19.5;
-  object-fit: cover;
-}
-
-.pp-home {
-  width: 55px;
-  height: 3px;
-  background: rgba(255,255,255,0.2);
-  border-radius: 2px;
-  margin: 7px auto 2px;
-}
-
-.pp-caption {
-  font-size: 0.8125rem;
-  color: var(--text-light);
-  font-weight: 500;
+/* UK pricing, trial and renewal qualifications */
+.pricing-terms {
+  max-width: 640px;
+  margin: 0 auto 32px;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--text-muted);
 }
 
 .pricing-trust {
@@ -913,7 +889,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--green);
+  color: var(--green-deeper);
   background: var(--green-light);
   padding: 5px 12px;
   border-radius: 100px;
@@ -1024,6 +1000,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 
 .faq-item:first-child { border-top: 1px solid var(--border); }
 
+/* Native <details>/<summary>: answers open without JavaScript and stay in the DOM. */
 .faq-q {
   display: flex;
   align-items: center;
@@ -1035,10 +1012,15 @@ p  { color: var(--text-muted); line-height: 1.7; }
   font-weight: 600;
   color: var(--text);
   gap: 16px;
+  cursor: pointer;
+  list-style: none;
   transition: color var(--transition);
 }
+.faq-q::-webkit-details-marker { display: none; }
+.faq-q::marker { content: ''; }
 
-.faq-q:hover { color: var(--green); }
+.faq-q:hover { color: var(--green-strong); }
+.faq-q:focus-visible { outline: 3px solid var(--green-deeper); outline-offset: 2px; border-radius: 4px; }
 
 .faq-icon {
   width: 24px;
@@ -1049,19 +1031,9 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 .faq-icon svg { width: 100%; height: 100%; display: block; }
 
-.faq-q[aria-expanded="true"] .faq-icon {
+.faq-item[open] .faq-icon {
   transform: rotate(180deg);
-  color: var(--green);
-}
-
-.faq-a {
-  overflow: hidden;
-  max-height: 0;
-  transition: max-height 0.35s ease;
-}
-
-.faq-a.is-open {
-  max-height: 300px;
+  color: var(--green-strong);
 }
 
 .faq-a p {
@@ -1077,7 +1049,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 
 .final-cta {
   padding: 96px 0;
-  background: linear-gradient(135deg, var(--green) 0%, var(--green-deeper) 100%);
+  background: linear-gradient(135deg, var(--green-strong) 0%, var(--green-deeper) 100%);
 }
 
 .final-cta-inner {
@@ -1093,7 +1065,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 
 .final-cta-inner > p:not(.cta-note) {
-  color: rgba(255,255,255,0.8);
+  color: rgba(255,255,255,0.92);
   font-size: 1.1rem;
 }
 
@@ -1145,7 +1117,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 .cta-note {
   margin-top: 16px;
   font-size: 0.875rem;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.92);
 }
 
 .store-badges {
@@ -1198,7 +1170,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 
 .footer-col h4 {
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.7);
   margin-bottom: 16px;
 }
 
@@ -1370,7 +1342,6 @@ p  { color: var(--text-muted); line-height: 1.7; }
   .pricing-card { padding: 28px 24px; }
   .pc-amount { font-size: 2.4rem; }
 
-  .pp-frame { width: 150px; }
   .cta-frame { width: 148px; }
 }
 
@@ -1438,7 +1409,7 @@ p  { color: var(--text-muted); line-height: 1.7; }
 }
 
 .legal-content a {
-  color: var(--green-dark);
+  color: var(--green-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

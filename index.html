@@ -10,11 +10,11 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="canonical" href="https://www.equalizeapp.com/">
+  <link rel="canonical" href="https://equalizeapp.com/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Equalize — Your household, in balance">
   <meta property="og:description" content="Equalize helps shared households split spending fairly, manage chores, track shopping and understand their finances — all in one place. One subscription covers everyone.">
-  <meta property="og:url" content="https://www.equalizeapp.com/">
+  <meta property="og:url" content="https://equalizeapp.com/">
   <meta property="og:site_name" content="Equalize">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
@@ -52,7 +52,7 @@
         <a href="#download" class="btn btn-primary">Start free trial</a>
       </div>
 
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+      <button class="hamburger" id="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" hidden>
         <span></span>
         <span></span>
         <span></span>
@@ -62,7 +62,7 @@
   </nav>
 
   <!-- Mobile menu -->
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu" id="mobile-menu">
     <div class="mobile-menu-inner">
       <a href="#features" class="mobile-link">Features</a>
       <a href="#how-it-works" class="mobile-link">How it works</a>
@@ -98,7 +98,7 @@
             <a href="#download" class="btn btn-primary btn-large">Start your free 7-day trial</a>
             <a href="#how-it-works" class="btn btn-ghost">See how it works</a>
           </div>
-          <p class="hero-note">No payment required until day 8.</p>
+          <p class="hero-note">7-day free trial for eligible new subscribers. Cancel anytime.</p>
           <div class="audience-tags">
             <span class="audience-tag">Couples</span>
             <span class="audience-tag">Families</span>
@@ -115,7 +115,7 @@
               <div class="phone-body">
                 <div class="phone-camera"></div>
                 <div class="phone-screen">
-                  <img src="images/dashboard.jpeg" alt="Equalize dashboard showing household balance and spending overview" class="phone-screenshot">
+                  <img src="images/dashboard.jpeg" alt="Equalize dashboard showing household balance and spending overview" class="phone-screenshot" width="712" height="1600">
                 </div>
                 <div class="phone-home-bar"></div>
               </div>
@@ -126,7 +126,7 @@
               <div class="phone-body">
                 <div class="phone-camera"></div>
                 <div class="phone-screen">
-                  <img src="images/money.jpeg" alt="Equalize expense splitting and tracking screen" class="phone-screenshot">
+                  <img src="images/money.jpeg" alt="Equalize expense splitting and tracking screen" class="phone-screenshot" width="712" height="1600">
                 </div>
                 <div class="phone-home-bar"></div>
               </div>
@@ -188,7 +188,7 @@
           <div class="step animate-on-scroll">
             <div class="step-number">2</div>
             <h3>Invite your people</h3>
-            <p>Share a simple invite link. Everyone joins with one tap. One subscription covers the whole household.</p>
+            <p>Send an invite from the app. Each person downloads Equalize and joins with your household's invite code. One subscription covers the whole household.</p>
           </div>
           <div class="step-connector" aria-hidden="true"></div>
           <div class="step animate-on-scroll">
@@ -208,22 +208,23 @@
       <div class="container">
         <div class="section-header animate-on-scroll">
           <h2>One price. Your whole household.</h2>
-          <p>Every plan includes all features and a 7-day free trial. No charge until day 8.</p>
+          <p>Every plan includes every feature and covers everyone in your household. Eligible new subscribers can try Equalize free for 7 days.</p>
         </div>
 
+        <!-- Prices: keep in sync with data/pricing.json (enforced by tests/baseline.test.cjs). -->
         <div class="pricing-cards">
 
           <div class="pricing-card animate-on-scroll">
             <div class="pc-name">Monthly</div>
             <div class="pc-price-row">
-              <span class="pc-amount">£3.99</span>
+              <span class="pc-amount" data-price="monthly">£2.99</span>
               <span class="pc-period">/ month</span>
             </div>
             <div class="pc-billing">Billed monthly. Cancel anytime.</div>
             <ul class="pc-features" role="list">
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#D8F3DC"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="#52B788" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                Unlimited household members
+                Everyone in your household included
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#D8F3DC"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="#52B788" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -239,21 +240,21 @@
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#D8F3DC"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="#52B788" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                7-day free trial
+                7-day free trial for eligible new subscribers
               </li>
             </ul>
             <a href="#download" class="btn btn-outline btn-full">Start free trial</a>
           </div>
 
           <div class="pricing-card pricing-card--featured animate-on-scroll">
-            <div class="pc-badge">Best value &middot; Save 27%</div>
+            <div class="pc-badge">Best value &middot; Save <span data-price="annual-saving-percent">30</span>%</div>
             <div class="pc-name">Annual</div>
             <div class="pc-price-row">
-              <span class="pc-amount">£34.99</span>
+              <span class="pc-amount" data-price="annual">£24.99</span>
               <span class="pc-period">/ year</span>
             </div>
-            <div class="pc-equiv">~£2.92 per month</div>
-            <div class="pc-billing">Billed annually.</div>
+            <div class="pc-equiv">Works out at about <span data-price="annual-monthly-equivalent">£2.08</span> a month</div>
+            <div class="pc-billing">Billed annually. Cancel anytime.</div>
             <ul class="pc-features pc-features--light" role="list">
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -261,19 +262,15 @@
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                Unlimited household members
+                Everyone in your household included
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                Best value for your household
+                <span>Save <span data-price="annual-saving-amount">£10.89</span> a year compared with paying monthly</span>
               </li>
               <li>
                 <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                Priority support
-              </li>
-              <li>
-                <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="rgba(255,255,255,0.2)"/><path d="M6 10.5l2.5 2.5 5.5-5.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-                7-day free trial
+                7-day free trial for eligible new subscribers
               </li>
             </ul>
             <a href="#download" class="btn btn-white btn-full">Start free trial</a>
@@ -281,24 +278,21 @@
 
         </div>
 
-        <div class="pricing-preview animate-on-scroll">
-          <div class="pp-frame">
-            <div class="pp-notch"></div>
-            <img src="images/pricing.jpeg" alt="In-app subscription plan selection screen" class="pp-img">
-            <div class="pp-home"></div>
-          </div>
-          <p class="pp-caption">Manage your plan directly from the app</p>
-        </div>
+        <p class="pricing-terms animate-on-scroll" id="pricing-terms">
+          Prices shown are for the UK, in pounds sterling. Outside the UK, the App Store or Google Play sets the price in your local currency and shows it before you subscribe.
+          The free trial is for eligible new subscribers, and limits such as one trial per App Store or Google Play account may apply.
+          Unless you cancel at least 24 hours before the trial ends, your subscription starts automatically and renews each month or year until you cancel. You can manage or cancel it in your App Store or Google Play subscription settings.
+        </p>
 
         <div class="pricing-trust animate-on-scroll">
           <div class="trust-item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#52B788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#52B788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Reminder before billing
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#52B788" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#52B788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            No charge during your free trial
           </div>
           <div class="trust-sep" aria-hidden="true">·</div>
           <div class="trust-item">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#52B788" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Cancel anytime
+            Cancel anytime in your store settings
           </div>
           <div class="trust-sep" aria-hidden="true">·</div>
           <div class="trust-item">
@@ -331,7 +325,7 @@
           <div class="feature-ui">
             <div class="fp-frame">
               <div class="fp-notch"></div>
-              <img src="images/money.jpeg" alt="Expense splitting screen showing a household shop split between members" class="fp-img">
+              <img src="images/money.jpeg" alt="Expense splitting screen showing a household shop split between members" class="fp-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="fp-home"></div>
             </div>
           </div>
@@ -347,7 +341,7 @@
           <div class="feature-ui">
             <div class="fp-frame">
               <div class="fp-notch"></div>
-              <img src="images/dashboard.jpeg" alt="Household balance overview showing each member's contributions" class="fp-img">
+              <img src="images/dashboard.jpeg" alt="Household balance overview showing each member's contributions" class="fp-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="fp-home"></div>
             </div>
           </div>
@@ -363,7 +357,7 @@
           <div class="feature-ui">
             <div class="fp-frame">
               <div class="fp-notch"></div>
-              <img src="images/chores.jpeg" alt="Chore tracker showing assigned tasks and completion status" class="fp-img">
+              <img src="images/chores.jpeg" alt="Chore tracker showing assigned tasks and completion status" class="fp-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="fp-home"></div>
             </div>
           </div>
@@ -379,7 +373,7 @@
           <div class="feature-ui">
             <div class="fp-frame">
               <div class="fp-notch"></div>
-              <img src="images/shopping.jpeg" alt="Shared shopping list with items ticked off" class="fp-img">
+              <img src="images/shopping.jpeg" alt="Shared shopping list with items ticked off" class="fp-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="fp-home"></div>
             </div>
           </div>
@@ -395,7 +389,7 @@
           <div class="feature-ui">
             <div class="fp-frame">
               <div class="fp-notch"></div>
-              <img src="images/monthly-report.jpeg" alt="Monthly household spending insights and category breakdown" class="fp-img">
+              <img src="images/monthly-report.jpeg" alt="Monthly household spending insights and category breakdown" class="fp-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="fp-home"></div>
             </div>
           </div>
@@ -420,7 +414,7 @@
           <div class="ss-item animate-on-scroll">
             <div class="ss-phone-frame">
               <div class="ss-notch"></div>
-              <img src="images/money.jpeg" alt="Expense splitting and balance tracking screen" class="ss-img">
+              <img src="images/money.jpeg" alt="Expense splitting and balance tracking screen" class="ss-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="ss-home-bar"></div>
             </div>
             <p class="ss-caption">Expense tracking</p>
@@ -429,7 +423,7 @@
           <div class="ss-item animate-on-scroll">
             <div class="ss-phone-frame">
               <div class="ss-notch"></div>
-              <img src="images/chores.jpeg" alt="Chore tracker showing household tasks and assignments" class="ss-img">
+              <img src="images/chores.jpeg" alt="Chore tracker showing household tasks and assignments" class="ss-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="ss-home-bar"></div>
             </div>
             <p class="ss-caption">Chore tracking</p>
@@ -438,7 +432,7 @@
           <div class="ss-item ss-item--raised animate-on-scroll">
             <div class="ss-phone-frame ss-phone-frame--lg">
               <div class="ss-notch"></div>
-              <img src="images/dashboard.jpeg" alt="Equalize home dashboard with household balance overview" class="ss-img">
+              <img src="images/dashboard.jpeg" alt="Equalize home dashboard with household balance overview" class="ss-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="ss-home-bar"></div>
             </div>
             <p class="ss-caption">Home screen</p>
@@ -447,7 +441,7 @@
           <div class="ss-item animate-on-scroll">
             <div class="ss-phone-frame">
               <div class="ss-notch"></div>
-              <img src="images/shopping.jpeg" alt="Shared shopping list with items ticked off" class="ss-img">
+              <img src="images/shopping.jpeg" alt="Shared shopping list with items ticked off" class="ss-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="ss-home-bar"></div>
             </div>
             <p class="ss-caption">Shopping list</p>
@@ -456,7 +450,7 @@
           <div class="ss-item animate-on-scroll">
             <div class="ss-phone-frame">
               <div class="ss-notch"></div>
-              <img src="images/monthly-report.jpeg" alt="Monthly spending insights and household reports" class="ss-img">
+              <img src="images/monthly-report.jpeg" alt="Monthly spending insights and household reports" class="ss-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="ss-home-bar"></div>
             </div>
             <p class="ss-caption">Monthly reports</p>
@@ -479,101 +473,101 @@
 
         <div class="faq-list" id="faq-list">
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              Does one subscription really cover my whole household?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">Does one subscription really cover my whole household?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
               <p>Yes. One Equalize subscription covers every member of your household — your partner, family members, or housemates. Everyone gets full access. There are no per-person fees.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              What happens during the free trial?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">What happens during the free trial?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
-              <p>You get full access to every feature for 7 days. We won't charge you until day 8, and we'll send you a reminder before your trial ends. You can cancel anytime before then with no charge.</p>
+              <p>Eligible new subscribers get full access to every feature for 7 days with no charge. Limits such as one trial per App Store or Google Play account may apply. Unless you cancel at least 24 hours before the trial ends, your subscription starts automatically at the price shown in the store and renews until you cancel. You can cancel in your App Store or Google Play subscription settings.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              Does everyone in my household need to download the app?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">Does everyone in my household need to download the app?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
-              <p>Yes — each person in your household downloads Equalize and joins using a simple invite link. Everything is then shared across all members in real time.</p>
+              <p>Yes — each person in your household downloads Equalize and joins your household with the invite code you share with them. Everything is then shared across all members in real time.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              Does Equalize connect to our bank account?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">Does Equalize connect to our bank account?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
               <p>No bank connection is required. You log expenses manually, which keeps things simple and private. You can record whether something was paid from a joint account or a personal account.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              Can we switch between monthly and annual plans?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">Can we switch between monthly and annual plans?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
-              <p>Yes. You can switch plans at any time from within the app. If you upgrade to annual mid-month, we'll credit any remaining days.</p>
+              <p>Subscriptions are billed and managed by the App Store or Google Play, so plan changes are made through your store subscription settings. The store decides when a change takes effect and how any time you have already paid for is treated, and shows you this before you confirm.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              What if someone moves out?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">What if someone moves out?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
               <p>You can remove household members at any time. Your data and history stays intact for whoever remains. We've made exits as painless as entrances.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              Is my financial data secure?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">Is my financial data secure?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
               <p>Equalize uses industry-standard encryption for all data in transit and at rest. We never sell your data. Your household's information is yours.</p>
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item animate-on-scroll">
-            <button class="faq-q" aria-expanded="false">
-              What platforms is Equalize available on?
+          <details class="faq-item animate-on-scroll" name="faq">
+            <summary class="faq-q">
+              <span class="faq-q-text">What platforms is Equalize available on?</span>
               <span class="faq-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
-            </button>
+            </summary>
             <div class="faq-a">
-              <p>Equalize is available on iOS and Android. A web version is on the roadmap.</p>
+              <p>Equalize is available on iOS and Android.</p>
             </div>
-          </div>
+          </details>
 
         </div>
       </div>
@@ -591,12 +585,12 @@
           <div class="cta-phone">
             <div class="cta-frame">
               <div class="cta-notch"></div>
-              <img src="images/trial.jpeg" alt="Equalize 7-day free trial welcome screen" class="cta-img">
+              <img src="images/trial.jpeg" alt="Equalize 7-day free trial welcome screen" class="cta-img" width="712" height="1600" loading="lazy" decoding="async">
               <div class="cta-home"></div>
             </div>
           </div>
           <a href="#download" class="btn btn-white btn-large">Start your free 7-day trial</a>
-          <p class="cta-note">No payment until day 8. Cancel anytime.</p>
+          <p class="cta-note">7-day free trial for eligible new subscribers. Cancel anytime.</p>
           <div class="store-badges" role="group" aria-label="Download Equalize">
             <a class="store-badge" data-store="apple" data-placement="final" href="https://apps.apple.com/app/id6822657088" aria-label="Download Equalize on the App Store">
               <img src="/images/badges/app-store.svg" alt="Download on the App Store" width="120" height="40">

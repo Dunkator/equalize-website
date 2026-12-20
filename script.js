@@ -28,12 +28,15 @@
   const hamburger   = document.getElementById('hamburger');
   const mobileMenu  = document.getElementById('mobile-menu');
 
-  if (hamburger && mobileMenu) {
+  // The closed menu is hidden with CSS visibility (removing its links from the
+  // tab order). The button ships with `hidden` so no-JavaScript visitors never
+  // see a control that cannot work; the footer keeps every link reachable.
+  if (hamburger && mobileMenu && hamburger.tagName === 'BUTTON') {
     const mobileLinks = mobileMenu.querySelectorAll('a');
+    hamburger.hidden = false;
 
     function openMenu() {
       mobileMenu.classList.add('is-open');
-      mobileMenu.setAttribute('aria-hidden', 'false');
       hamburger.classList.add('is-active');
       hamburger.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
@@ -41,11 +44,18 @@
 
     function closeMenu() {
       mobileMenu.classList.remove('is-open');
-      mobileMenu.setAttribute('aria-hidden', 'true');
       hamburger.classList.remove('is-active');
       hamburger.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
     }
+
+    // Keyboard users who Tab past the last menu link would otherwise land on
+    // page content hidden behind the open overlay: close it when focus leaves.
+    mobileMenu.addEventListener('focusout', function (e) {
+      if (!mobileMenu.classList.contains('is-open')) return;
+      const next = e.relatedTarget;
+      if (next && !mobileMenu.contains(next) && !hamburger.contains(next)) closeMenu();
+    });
 
     hamburger.addEventListener('click', function () {
       if (mobileMenu.classList.contains('is-open')) {
@@ -81,36 +91,7 @@
   }
 
 
-  /* ----------------------------------------------------------
-     FAQ: accordion
-  ---------------------------------------------------------- */
-  const faqItems = document.querySelectorAll('.faq-item');
-
-  faqItems.forEach(function (item) {
-    const btn    = item.querySelector('.faq-q');
-    const answer = item.querySelector('.faq-a');
-
-    btn.addEventListener('click', function () {
-      const isOpen = btn.getAttribute('aria-expanded') === 'true';
-
-      // Close all other items first
-      faqItems.forEach(function (other) {
-        if (other !== item) {
-          other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
-          other.querySelector('.faq-a').classList.remove('is-open');
-        }
-      });
-
-      // Toggle this one
-      if (isOpen) {
-        btn.setAttribute('aria-expanded', 'false');
-        answer.classList.remove('is-open');
-      } else {
-        btn.setAttribute('aria-expanded', 'true');
-        answer.classList.add('is-open');
-      }
-    });
-  });
+  /* FAQ uses native <details name="faq"> elements: no script required. */
 
 
   /* ----------------------------------------------------------

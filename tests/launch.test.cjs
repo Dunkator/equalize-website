@@ -253,8 +253,11 @@ test('static download links survive JavaScript failure; all local assets and anc
   assert.doesNotMatch(home, /href="#pricing" class="btn/);
   assert.equal((home.match(/data-placement="hero"/g) || []).length, 2);
   assert.equal((home.match(/data-placement="final"/g) || []).length, 2);
-  assert.match(home, /£3\.99/);
-  assert.match(home, /£34\.99/);
+  // W02: prices come from data/pricing.json (full checks in tests/baseline.test.cjs).
+  const prices = require('../data/pricing.cjs').derive();
+  assert.ok(home.includes(`data-price="monthly">${prices.monthly}<`));
+  assert.ok(home.includes(`data-price="annual">${prices.annual}<`));
+  assert.doesNotMatch(home, /£3\.99|£34\.99|£2\.92|£2\.66|£31\.99/);
   for (const match of home.matchAll(/href="#([^"#]+)"/g)) assert.ok(home.includes(`id="${match[1]}"`), match[1]);
 });
 
@@ -279,7 +282,12 @@ test('association files match verified identifiers and preserve the Play certifi
 test('legal content is unchanged except shared CTA destination and the analytics disclosure', () => {
   for (const file of ['privacy.html', 'terms.html', 'account-deletion.html', 'equalize-insights.html', 'trust.html']) {
     const before = execFileSync('git', ['show', '28dac9a:' + file], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
-    let after = read(file).replace(/\r\n/g, '\n').replace(/href="index.html#download" class="btn/g, 'href="index.html#pricing" class="btn');
+    let after = read(file).replace(/\r\n/g, '\n')
+      // W02 (approved scope): apex canonical/og:url and root-relative homepage
+      // links (because /index.html now redirects). Legal text must not change.
+      .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")https:\/\/equalizeapp\.com\//g, '$1https://www.equalizeapp.com/')
+      .replace(/href="\/#/g, 'href="index.html#').replace(/href="\/"/g, 'href="index.html"')
+      .replace(/href="index.html#download" class="btn/g, 'href="index.html#pricing" class="btn');
     // Brand-only normalisation: the header/footer logo and favicon links may change.
     const brand = html => html
       .replace(/<svg class="logo-icon"[^]*?<\/svg>|<img class="logo-icon"[^>]*>/g, '<LOGO>')
