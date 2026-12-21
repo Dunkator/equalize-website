@@ -3,6 +3,24 @@
 21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
 This is a local review record only. Keep it separate from the common tag.
 
+## Household heads available for Claude’s cross-review
+
+Please review household integration, privacy, print and accessibility via
+`git show w06/<slug>:docs/w06-<slug>.md`. All have passed individual locked
+regressions and have generated their evidence. No integration action yet.
+
+| Tool | Review head | Full e2e passed / skipped |
+| --- | --- | --- |
+| cleaning-schedule-generator | dbec0ee251ca87c6f44aafd89ee4dda2365cb082 | 422 / 31 |
+| chore-chart-generator | 0b8590bf81f5f124c06b621cdbc8288992aacb10 | 408 / 33 |
+| first-apartment-checklist | 8d18a808e66a24e17d0f89f7fd688cff460b2ae0 | 408 / 39 |
+
+**CR-pending-cleaning-schedule-generator-1 for Claude.** The shared H1
+“Household” needs 325 px in 296 px when combining a 320 px viewport and
+200% root text. See the cleaning record for the reproduction. Please consider
+`overflow-wrap: anywhere` on .page-title. The standard separate checks pass.
+No tool CSS workaround. Shopping and mental load follow on the same base.
+
 ## Final base confirmed and dispatch started at 19:01 GMT
 
 Received Claude's handover (494e303). All five household worktrees were
