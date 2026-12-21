@@ -47,7 +47,7 @@ const PASSTHROUGH = [
 // tool folders hold index.njk (template) plus tool.js, messages.js, print-model.js
 // and optional tool-print.css. `_template/` and data files (*.11tydata.*) are never copied.
 const FRAMEWORK_PASSTHROUGH = [
-  'src/css/**/*.css',
+  'src/css/**/*.{css,png,svg}',
   'src/js/**/*.{js,mjs}',
   'src/tools/[!_]*/**/*.{js,mjs,css}'
 ];
@@ -154,7 +154,7 @@ function cssString(text) {
 function printPageStyle(tool, url, h1) {
   const name = (tool && tool.printName) || String(h1).charAt(0).toLowerCase() + String(h1).slice(1);
   const address = site.url.replace(/^https:\/\//, '') + url;
-  const boxes = `@bottom-left{content:"Equalize"}@bottom-center{content:${cssString(address + ' · Made with Equalize\u2019s free ' + name)}}@bottom-right{content:"Page " counter(page) " of " counter(pages)}`;
+  const boxes = `@bottom-left{content:url("/css/print/mark.svg") "  Equalize"}@bottom-center{content:${cssString(address + ' · Made with Equalize\u2019s free ' + name)}}@bottom-right{content:"Page " counter(page) " of " counter(pages)}`;
   return `@page{${boxes}}@page landscape{${boxes}}`;
 }
 

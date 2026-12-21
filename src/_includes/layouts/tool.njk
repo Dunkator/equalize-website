@@ -170,5 +170,10 @@
 {%- set appNewTab = true %}
 {%- set appPlacement = "tool-end" %}
 {% include "partials/app-section.njk" %}
-<div class="print-root" data-print-root></div>
+{%- if "print" in caps %}
+{%- set category = categories | categoryById(tool.category) %}
+{%- set printAddress = (site.url | replace("https://", "")) + page.url %}
+{% include "partials/print-primitives.njk" %}
+{%- endif %}
+<div class="print-root" data-print-root data-cat="{{ tool.category }}"></div>
 {% endblock %}

@@ -64,6 +64,9 @@ test('print choices: independent formats need ids, labels and a default (cleanin
   assert.deepEqual(bad([{ id: 'Over view', label: 'x', default: true }, { id: 'b', label: 'y' }]), ['print']);
   assert.deepEqual(bad([{ id: 'a', label: 'x', default: true }, { id: 'a', label: 'y' }]), ['print']);
   assert.deepEqual(codes(validateContent([entry(tool({ tool: { print: { options: [{ id: 'percentages', label: 'Include income percentages' }] } } }))], opts())), []);
+  assert.deepEqual(codes(validateContent([entry(tool({ tool: { print: { descriptor: 'Cleaning schedule' } } }))], opts())), []);
+  assert.deepEqual(codes(validateContent([entry(tool({ tool: { print: { descriptor: '' } } }))], opts())), ['print']);
+  assert.deepEqual(codes(validateContent([entry(tool({ tool: { print: { descriptor: 'x'.repeat(41) } } }))], opts())), ['print']);
 });
 
 test('unknown type, invalid status and comparison pages are rejected', () => {

@@ -1,0 +1,30 @@
+{#- Print primitives (plan §10.2; W04-P03 §2.3). Shells only: js/ui/print.js
+    clones them and fills the data-slot elements with text. Nothing here is
+    rendered on screen, and a template's images load only once cloned.
+    Needs: tool, category, printAddress. -#}
+<template id="print-primitives">
+  <section class="p-doc" data-primitive="doc"></section>
+  <header class="p-mast" data-primitive="mast">
+    <div class="p-mast-bar">
+      <div class="p-brand"><img class="p-logo p-logo--colour" src="/images/brand/equalize-logo-128.png" alt="" width="128" height="128"><img class="p-logo p-logo--ink" src="/css/print/logo-ink-128.png" alt="" width="128" height="128">Equalize<span data-slot="descriptor">{{ (tool.print and tool.print.descriptor) or "Free household tools" }}</span></div>
+      <span class="p-cat">{% icon category.icon %}{{ category.name }}</span>
+    </div>
+    <div class="p-mast-main">
+      <div><p class="p-eyebrow" data-slot="eyebrow"></p><h1 class="p-title" data-slot="title"></h1><p class="p-sub" data-slot="summary"></p></div>
+      <dl class="p-meta" data-slot="meta"></dl>
+    </div>
+  </header>
+  <section class="p-section" data-primitive="section"><h2 class="p-sec"><span class="p-sec-ico" data-slot="icon"></span><span data-slot="heading"></span><small data-slot="aside"></small></h2><div data-slot="body"></div></section>
+  <div class="p-summary" data-primitive="summary"><div><p class="p-label" data-slot="label"></p><p class="p-fig" data-slot="figure"></p></div><div><ul class="p-facts" data-slot="facts"></ul></div></div>
+  <article class="p-pcard" data-primitive="person"><p class="p-pname"><span class="p-badge" data-slot="initials"></span><span data-slot="name"></span></p><p class="p-pamount" data-slot="amount"></p><p class="p-pnote" data-slot="note"></p></article>
+  <table class="p-t" data-primitive="table"><thead><tr></tr></thead><tbody></tbody><tfoot></tfoot></table>
+  <p class="p-note" data-primitive="note"><span data-slot="icon"></span><span><b data-slot="lead"></b> <span data-slot="text"></span></span></p>
+  <footer class="p-endnote" data-primitive="endnote"><span data-slot="text"></span><span>{{ printAddress }}<br>Entries were processed in your browser.</span></footer>
+  <table class="p-cal" data-primitive="month"><thead><tr></tr></thead><tbody></tbody></table>
+  <div class="p-stale" data-primitive="stale"><b>This result is out of date.</b>Recalculate on the page before printing.</div>
+  <div class="p-stale" data-primitive="empty"><b>There is nothing to print yet.</b>Work out a result on the page first, then print it.</div>
+  <div class="p-stale" data-primitive="no-format"><b>Nothing is selected to print.</b>Choose what to print on the page, then print again.</div>
+  {%- for name in ["money", "chores", "shopping", "organisation", "calendar", "people", "receipt", "home", "cart", "list", "info", "lock", "check", "sparkle", "rotate", "swap"] %}
+  <span data-print-icon="{{ name }}">{% icon name %}</span>
+  {%- endfor %}
+</template>

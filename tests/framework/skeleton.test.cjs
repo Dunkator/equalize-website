@@ -54,7 +54,7 @@ test('four categories, in order, with accessible accent text (W04 §2.3)', () =>
 });
 
 test('framework passthrough is extension-limited and never copies templates, data files or _template', () => {
-  assert.deepEqual(config.FRAMEWORK_PASSTHROUGH, ['src/css/**/*.css', 'src/js/**/*.{js,mjs}', 'src/tools/[!_]*/**/*.{js,mjs,css}']);
+  assert.deepEqual(config.FRAMEWORK_PASSTHROUGH, ['src/css/**/*.{css,png,svg}', 'src/js/**/*.{js,mjs}', 'src/tools/[!_]*/**/*.{js,mjs,css}']);
   const out = paths.walk();
   assert.deepEqual(out.filter(f => /\.(njk|md|cjs|json)$/.test(f) && /^(css|js|tools|guides)\//.test(f)), []);
   assert.deepEqual(out.filter(f => /(^|\/)(_template|_includes|_data)\//.test(f) || /\.11tydata\./.test(f)), []);

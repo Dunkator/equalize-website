@@ -14,6 +14,11 @@ tool:
   icon: rotate
   question: "Who is responsible this week, with fixed or rotating owners?"
   capabilities: [print, rotation]
+  print:
+    descriptor: "Cleaning schedule"
+    formats:
+      - { id: overview, label: "Monthly overview", default: true }
+      - { id: detailed, label: "Detailed schedule" }
   kind: generator
   owner: claude
   core: household

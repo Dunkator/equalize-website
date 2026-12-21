@@ -162,3 +162,56 @@ then (contract C-3).
 - **CSV fallback** shows the text without the byte-order mark.
 
 Evidence: `npm test` 289/289.
+
+## Step 7 — print layer
+
+Built from the approved W04-P03 system (Direction B, with the four
+refinements), as plan §10 describes.
+
+| File | Content |
+| --- | --- |
+| `src/css/print.css` | Shared primitives only, ported from `prototypes/w04-print-v2/print.css`: page rules (portrait 13/13/16 mm, `@page landscape` 10/12/14 mm, paper never forced), footer margin-box typography, "only the print root prints", palette roles from the 8-hue tokens, category accents, ink-saving, masthead, sections with icon tiles, summary card, person cards and badges, `table.p-t` (headings repeat, total once, rows unbroken), note, endnote, write-in lines, tick boxes, the **month grid** and the stale notice. Every class is `p-` prefixed, so print styles cannot touch screen classes. 4.5 KB gzip (budget 14 KB with `tool-print.css`). |
+| `src/_includes/partials/print-primitives.njk` | `<template id="print-primitives">` shells with `data-slot` holes, plus the print icon set. On tool pages with the print capability only. The masthead descriptor (`tool.print.descriptor`, default "Free household tools") and the endnote address are static. |
+| `src/js/ui/print.js` | The renderer. Builders `p.doc`, `mast`, `section`, `summary`, `people`, `person`, `who`, `table`, `note`, `endnote`, `lines`, `checkbox`, `month` fill shells with `textContent` only. `createPrint({ build, getState, blankTemplate })` rebuilds the root on Print and on `beforeprint`; a stale result, no result, or no format selected prints only a notice; ink mode sets `<html data-mode="ink">` in memory; formats and options come from the export bar. The running title and ink footer logo are a generated `@page` style; every character except letters, digits and spaces is CSS-escaped. |
+| `scripts/make-print-assets.cjs`, `src/css/print/` | A **real greyscale** masthead logo (`logo-ink-128.png`, luminance + alpha) and footer marks (`mark.svg`, `mark-ink.svg`) that embed the official 64 px PNG at a fixed 15 px size, because a page-margin box cannot size an image. Generated with Node only (PNG decode and encode, no packages) and deterministic: a test regenerates the files and compares them byte for byte. Served under `/css/`, a prefix the parity rule allows. Closes P03 §7 limits 6 and 7. |
+| `eleventy.config.cjs` | Footer `@bottom-left` now shows the mark and "Equalize"; passthrough copies `src/css/**/*.{css,png,svg}`. |
+| `lib/content/validate.cjs` | Optional `tool.print.descriptor` (short text). |
+| `src/dev/tools/fixture-rota` | Two independent print formats, "Monthly overview" (default) and "Detailed schedule", to exercise the cleaning pattern. |
+| `tests/framework/print.test.cjs` | Assets match the generator; print.css budget, prefix, print-root rule, page rules, ink mode, borders-only meaning; every primitive and slot that print.js uses exists in the partial; no prices or store links in print; the CSS-string escaping cannot be broken out of; notice rules (stale, empty, no format, blank template); the build-time footer; the built dev page. |
+
+**Cleaning formats** are independent checkboxes with the monthly overview
+checked by default. `build(model, choices)` receives `choices.formats` in
+front-matter order. If none is checked, Print asks the person to choose, and
+Ctrl+P prints a notice.
+
+**Browser check (Chromium, A4 PDF, rasterised for review).** Sample printout
+on the fixture page: masthead with accent segment, summary card, person cards
+in palette hues, a 40-row table that repeats its headings and prints the total
+once on page 2, note, write-in lines, endnote, then a landscape month grid with
+weekend tint and round, square and ticked boxes. The footer (logo, address,
+"Page X of Y") and running title ("Shared cost · continued") appear on the
+right pages. Ink mode: no fills, grey logo in the header and footer. HTML in
+user text prints literally. No console errors.
+
+Decisions and limits for founder review:
+
+- **Running title across several documents.** Chromium cannot select "the
+  first page of a named page", so in a printout with two documents (for
+  example the cleaning overview plus the detailed schedule) the running title
+  also shows at the top of the second document's first page. Tools use a
+  collection-level running title ("Cleaning schedule · March 2027") that
+  reads correctly there.
+- **Tool layouts stay with their tools.** The chore-chart week (refinements
+  1 and 2), checklist area cards and spare-space writing lines (refinement 4),
+  cleaning trackers and settlement registers go in each tool's
+  `tool-print.css` in its wave, built from these primitives. Refinement 3
+  (simpler explanatory and privacy wording) is per-tool copy, reviewed with
+  each tool.
+- **Ink patterns for bars** (hatched, dotted, lined) belong to the tool
+  layouts that draw bars (share bar, workload). The shared month grid
+  carries meaning through shapes and text.
+- **The in-flow endnote always carries the tool address** as well as the
+  privacy line, in case margin boxes do not print (Firefox and Safari are
+  checked in step 10).
+
+Evidence: `npm test` 298/298.

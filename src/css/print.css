@@ -1,6 +1,228 @@
-/* Print layer placeholder (Phase 1 step 4). Step 7 replaces this with the
-   approved print system (W04-P03, Direction B). Until then printing a tool page
-   shows only the print root, which is empty. */
-@media print {
-  body > *:not([data-print-root]) { display: none !important; }
+/* =====================================================================
+   Equalize print layer v1 (plan §10; W04-P03 §2, approved with Direction B)
+   ---------------------------------------------------------------------
+   Linked with media="print" on tool pages. Only the print root prints; it is
+   built by js/ui/print.js from the <template id="print-primitives"> shells and
+   filled with text only.
+
+   This file holds the SHARED primitives (masthead, sections, summary card,
+   person cards, tables, notes, endnote, tick boxes, write-in lines, month
+   grid, stale notice) and the palette roles. Tool layouts (chore chart week,
+   checklist cards, cleaning trackers, settlement registers) live in each
+   tool's tool-print.css. Every class is prefixed p- so nothing here can touch
+   the screen stylesheets.
+
+   Rules (P03 §2):
+   - Colour has one job per page (people, areas or frequency) and is never the
+     only cue: a name, icon, label or shape always says the same thing.
+   - Anything meaningful is a border, an SVG shape or text, so pages still work
+     with "Background graphics" off. Fills are decoration.
+   - Paper size is never forced. Type is never scaled down to fit.
+   - Ink-saving (<html data-mode="ink">): no fills, neutral hues, grey logo.
+   ===================================================================== */
+
+/* ---------- Page and footer ---------- */
+/* Footer strings (tool address, "Made with Equalize's free <tool>") are set
+   per page at build time; the logo and running title by js/ui/print.js. */
+@page {
+  margin: 13mm 13mm 16mm;
+  @bottom-left   { font: 700 8.5pt/1 'Inter', Arial, sans-serif; color: #1F2937; vertical-align: top; padding-top: 4.2mm; white-space: nowrap; }
+  @bottom-center { font: 500 7.5pt/1 'Inter', Arial, sans-serif; color: #5F6B7A; vertical-align: top; padding-top: 5mm; white-space: nowrap; }
+  @bottom-right  { font: 500 7.5pt/1 'Inter', Arial, sans-serif; color: #5F6B7A; vertical-align: top; padding-top: 5mm; white-space: nowrap; }
+  @top-left      { font: 600 7.5pt/1 'Inter', Arial, sans-serif; color: #5F6B7A; vertical-align: bottom; padding-bottom: 3.2mm; white-space: nowrap; }
+  @top-right     { font: 700 7.5pt/1 'Inter', Arial, sans-serif; color: #5F6B7A; vertical-align: bottom; padding-bottom: 3.2mm; white-space: nowrap; }
 }
+@page landscape {
+  size: landscape;
+  margin: 10mm 12mm 14mm;
+  @bottom-left   { padding-top: 3.2mm; }
+  @bottom-center { padding-top: 4mm; }
+  @bottom-right  { padding-top: 4mm; }
+}
+
+/* ---------- Only the print root prints ---------- */
+body > :not(.print-root) { display: none !important; }
+html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print-root { display: block !important; }
+
+/* ---------- Palette roles ---------- */
+.print-root {
+  --wash: #F5F7F9; --weekend: #FAF7EC; --rule-2: #C3CAD4; --paper: #fff;
+  --p1s: var(--hue-1-strong); --p1m: var(--hue-1-mid); --p1l: var(--hue-1-line); --p1t: var(--hue-1-tint);
+  --p2s: var(--hue-2-strong); --p2m: var(--hue-2-mid); --p2l: var(--hue-2-line); --p2t: var(--hue-2-tint);
+  --p3s: var(--hue-3-strong); --p3m: var(--hue-3-mid); --p3l: var(--hue-3-line); --p3t: var(--hue-3-tint);
+  --p4s: var(--hue-4-strong); --p4m: var(--hue-4-mid); --p4l: var(--hue-4-line); --p4t: var(--hue-4-tint);
+  --p5s: var(--hue-5-strong); --p5m: var(--hue-5-mid); --p5l: var(--hue-5-line); --p5t: var(--hue-5-tint);
+  --p6s: var(--hue-6-strong); --p6m: var(--hue-6-mid); --p6l: var(--hue-6-line); --p6t: var(--hue-6-tint);
+  --p7s: var(--hue-7-strong); --p7m: var(--hue-7-mid); --p7l: var(--hue-7-line); --p7t: var(--hue-7-tint);
+  --p8s: var(--hue-8-strong); --p8m: var(--hue-8-mid); --p8l: var(--hue-8-line); --p8t: var(--hue-8-tint);
+  /* Category accent (page furniture only). Money: sage with the brand green bar; chores: powder blue. */
+  --as: var(--p1s); --am: #52B788; --al: var(--p1l); --at: var(--p1t);
+  --hs: var(--as); --hm: var(--am); --hl: var(--al); --ht: var(--at);
+}
+.print-root[data-cat="chores"]       { --as: var(--p2s); --am: var(--p2m); --al: var(--p2l); --at: var(--p2t); }
+.print-root[data-cat="shopping"]     { --as: var(--cat-shopping-strong); --am: var(--cat-shopping-mid); --al: var(--cat-shopping-line); --at: var(--cat-shopping-tint); }
+.print-root[data-cat="organisation"] { --as: var(--cat-organisation-strong); --am: var(--cat-organisation-mid); --al: var(--cat-organisation-line); --at: var(--cat-organisation-tint); }
+
+/* Ink-saving: no fills, every hue becomes neutral ink, outlines stay crisp. */
+html[data-mode="ink"] .print-root {
+  --p1s: var(--ink); --p2s: var(--ink); --p3s: var(--ink); --p4s: var(--ink); --p5s: var(--ink); --p6s: var(--ink); --p7s: var(--ink); --p8s: var(--ink);
+  --p1m: #6B7280; --p2m: #6B7280; --p3m: #6B7280; --p4m: #6B7280; --p5m: #6B7280; --p6m: #6B7280; --p7m: #6B7280; --p8m: #6B7280;
+  --p1l: #8A94A3; --p2l: #8A94A3; --p3l: #8A94A3; --p4l: #8A94A3; --p5l: #8A94A3; --p6l: #8A94A3; --p7l: #8A94A3; --p8l: #8A94A3;
+  --p1t: transparent; --p2t: transparent; --p3t: transparent; --p4t: transparent; --p5t: transparent; --p6t: transparent; --p7t: transparent; --p8t: transparent;
+  --as: var(--ink); --am: var(--ink-3); --al: #8A94A3; --at: transparent;
+  --wash: transparent; --weekend: transparent;
+}
+/* The grey logo is a real greyscale file (scripts/make-print-assets.cjs). */
+.p-logo--ink, html[data-mode="ink"] .p-logo--colour { display: none !important; }
+html[data-mode="ink"] .p-logo--ink { display: block !important; }
+
+/* Hue scopes: people, household areas or frequencies, one job per page. */
+.p-h1 { --hs: var(--p1s); --hm: var(--p1m); --hl: var(--p1l); --ht: var(--p1t); }
+.p-h2 { --hs: var(--p2s); --hm: var(--p2m); --hl: var(--p2l); --ht: var(--p2t); }
+.p-h3 { --hs: var(--p3s); --hm: var(--p3m); --hl: var(--p3l); --ht: var(--p3t); }
+.p-h4 { --hs: var(--p4s); --hm: var(--p4m); --hl: var(--p4l); --ht: var(--p4t); }
+.p-h5 { --hs: var(--p5s); --hm: var(--p5m); --hl: var(--p5l); --ht: var(--p5t); }
+.p-h6 { --hs: var(--p6s); --hm: var(--p6m); --hl: var(--p6l); --ht: var(--p6t); }
+.p-h7 { --hs: var(--p7s); --hm: var(--p7m); --hl: var(--p7l); --ht: var(--p7t); }
+.p-h8 { --hs: var(--p8s); --hm: var(--p8m); --hl: var(--p8l); --ht: var(--p8t); }
+
+/* ---------- Base ---------- */
+.print-root, .print-root *, .print-root *::before, .print-root *::after { box-sizing: border-box; }
+.print-root { font-family: var(--font); color: var(--ink); background: var(--paper);
+  font-size: 10pt; line-height: 1.42; font-variant-numeric: tabular-nums; }
+.print-root :is(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; }
+.print-root :is(ul, ol) { padding: 0; list-style: none; }
+.print-root img { display: block; }
+.print-root svg.ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: -0.18em; }
+.p-doc + .p-doc, .p-break { break-before: page; }
+.p-doc--landscape { page: landscape; }
+.p-keep { break-inside: avoid; }
+.p-label { font-size: 8pt; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ---------- Masthead ---------- */
+.p-mast { margin-bottom: 4.2mm; }
+.p-mast-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6mm;
+  padding-bottom: 2.6mm; border-bottom: 0.75pt solid var(--rule-2); }
+/* short accent segment over the hairline: a border, so it prints without backgrounds */
+.p-mast-bar::after { content: ""; position: absolute; left: 0; bottom: -1.4pt; width: 22mm; border-top: 2pt solid var(--am); }
+.p-brand { display: flex; align-items: center; gap: 2.2mm; font-weight: 800; font-size: 11pt; letter-spacing: -0.015em; }
+.p-brand img { width: 6.5mm; height: 6.5mm; }
+.p-brand span { font-weight: 500; font-size: 9pt; color: var(--ink-4); letter-spacing: 0; margin-left: 0.6mm; padding-left: 2.6mm; border-left: 0.75pt solid var(--rule-2); }
+.p-cat { display: inline-flex; align-items: center; gap: 1.6mm; font-size: 8pt; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--as); white-space: nowrap; }
+.p-mast-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; margin-top: 4mm; }
+.p-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--as); margin-bottom: 0.8mm; }
+.p-eyebrow:empty, .p-sub:empty, .p-sec small:empty { display: none; }
+.p-title { font-size: 24pt; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; overflow-wrap: anywhere; }
+.p-sub { margin-top: 1.4mm; font-size: 10.5pt; color: var(--ink-3); }
+.p-meta { text-align: right; white-space: nowrap; flex-shrink: 0; }
+.p-meta dt { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+.p-meta dd { font-size: 10pt; font-weight: 600; color: var(--ink); }
+.p-meta div + div { margin-top: 1.2mm; }
+/* a field the household fills in by hand when it gave no name or date */
+.p-write { display: inline-block; min-width: 34mm; border-bottom: 0.75pt solid var(--rule-strong); height: 1.15em; vertical-align: baseline; }
+
+/* ---------- Sections ---------- */
+.p-section { margin-top: 4.4mm; }
+.p-sec { display: flex; align-items: center; gap: 2.2mm; margin-bottom: 2.3mm; break-after: avoid;
+  font-size: 8.5pt; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink); }
+.p-sec::after { content: ""; flex: 1; order: 2; border-top: 0.75pt solid var(--rule); }
+.p-sec small { order: 3; font-size: 8.5pt; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-4); }
+.p-sec-ico { display: inline-flex; align-items: center; justify-content: center; width: 5.8mm; height: 5.8mm; flex-shrink: 0;
+  border-radius: 1.6mm; background: var(--at); border: 0.75pt solid var(--al); color: var(--as); }
+.p-sec-ico svg.ico { width: 3.6mm; height: 3.6mm; }
+
+/* ---------- Summary card ---------- */
+.p-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); border: 0.75pt solid var(--al); border-radius: 3mm;
+  background: var(--at); break-inside: avoid; }
+.p-summary > div { padding: 3.6mm 5mm 3.8mm; }
+.p-summary > div + div { border-left: 0.75pt solid var(--al); }
+.p-fig { font-size: 25pt; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-top: 1.2mm; }
+.p-fig small { font-size: 10.5pt; font-weight: 600; color: var(--ink-3); letter-spacing: 0; margin-left: 1.5mm; white-space: nowrap; }
+.p-facts { margin-top: 1.4mm; display: grid; gap: 1.2mm; font-size: 9.5pt; color: var(--ink-2); }
+.p-facts li { display: flex; gap: 2mm; align-items: flex-start; }
+.p-facts svg.ico { color: var(--as); margin-top: 0.3mm; }
+.p-facts b { color: var(--ink); font-weight: 600; }
+
+/* ---------- People ---------- */
+.p-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 6.4mm; height: 6.4mm; border-radius: 50%; border: 1.1pt solid var(--hs, var(--ink));
+  color: var(--hs, var(--ink)); font-size: 7.5pt; font-weight: 800; letter-spacing: 0; background: var(--paper); }
+.p-people { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 3mm; }
+.p-pcard { border: 0.75pt solid var(--hl); border-top: 2.4pt solid var(--hs); border-radius: 3mm;
+  padding: 3mm 3.8mm 3.2mm; break-inside: avoid; background: var(--paper); }
+.p-pname { display: flex; align-items: center; gap: 2mm; font-weight: 700; font-size: 10.5pt; line-height: 1.2; overflow-wrap: anywhere; }
+.p-pamount { font-size: 20pt; font-weight: 800; letter-spacing: -0.025em; margin-top: 1.6mm; line-height: 1.1; }
+.p-pnote { font-size: 8.5pt; color: var(--ink-3); margin-top: 0.8mm; line-height: 1.35; }
+.p-pnote:empty { display: none; }
+
+/* ---------- Tables ---------- */
+table.p-t { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+table.p-t caption { text-align: left; }
+table.p-t thead { display: table-header-group; } /* repeats on every page */
+table.p-t tfoot { display: table-row-group; }    /* the total prints once, at the end */
+table.p-t :is(th, td) { padding: 1.7mm 2.4mm; text-align: left; vertical-align: top; border-bottom: 0.75pt solid var(--rule); overflow-wrap: anywhere; }
+table.p-t thead th { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+  background: var(--wash); border-bottom: 1.2pt solid var(--am); vertical-align: bottom; }
+table.p-t tbody th { font-weight: 600; }
+table.p-t .p-num { text-align: right; white-space: nowrap; overflow-wrap: normal; }
+table.p-t tr { break-inside: avoid; }
+/* keep a heading with its first rows, and the total with the last rows */
+table.p-t tbody tr:nth-child(-n+3) { break-after: avoid; }
+table.p-t tbody tr:nth-last-child(-n+3) { break-before: avoid; }
+table.p-t tfoot tr { break-before: avoid; }
+table.p-t tfoot td { font-weight: 800; border-bottom: 0; border-top: 1.2pt solid var(--ink); }
+table.p-t td.p-muted { color: var(--ink-4); }
+table.p-t--compact :is(th, td) { padding-top: 0.95mm; padding-bottom: 0.95mm; line-height: 1.32; }
+.p-who { display: inline-flex; align-items: center; gap: 1.6mm; }
+
+/* ---------- Notes, endnote, write-in space ---------- */
+/* one-paragraph band: method, privacy */
+.p-note { display: flex; align-items: flex-start; gap: 2.6mm; margin-top: 3mm; border: 0.75pt solid var(--rule-2); border-radius: 3mm;
+  padding: 2.5mm 4.2mm 2.7mm 3.2mm; font-size: 9pt; line-height: 1.42; color: var(--ink-2); break-inside: avoid; }
+.p-note b { color: var(--ink); }
+.p-note > svg.ico { width: 4.4mm; height: 4.4mm; margin-top: 0.3mm; color: var(--as); }
+.p-endnote { margin-top: 4mm; padding-top: 2.2mm; border-top: 0.75pt solid var(--rule); break-inside: avoid;
+  display: flex; justify-content: space-between; gap: 6mm; font-size: 8pt; color: var(--ink-4); }
+.p-endnote span:last-child { white-space: nowrap; text-align: right; }
+.p-lines { display: grid; gap: 7.2mm; padding-top: 6.4mm; }
+.p-lines i { display: block; border-bottom: 0.75pt solid var(--rule-strong); height: 0; }
+
+/* ---------- Tick boxes (borders only: always print) ---------- */
+.p-cb { display: inline-block; flex-shrink: 0; width: 5.4mm; height: 5.4mm; border: 1.3pt solid var(--ink-2); border-radius: 1.2mm; background: var(--paper); }
+.p-cb--lg { width: 6.2mm; height: 6.2mm; border-radius: 1.4mm; }
+.p-cb--sm { width: 4.4mm; height: 4.4mm; border-width: 1.1pt; border-radius: 1mm; }
+.p-cb--round { border-radius: 50%; }
+/* a printed tick for items already done (status words also print) */
+.p-cb--done { position: relative; }
+.p-cb--done::after { content: ""; position: absolute; left: 30%; top: 8%; width: 30%; height: 60%;
+  border: solid var(--ink); border-width: 0 1.4pt 1.4pt 0; transform: rotate(45deg); }
+
+/* ---------- Month grid (bill tracker, cleaning overview) ---------- */
+table.p-cal { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+table.p-cal thead { display: table-header-group; }
+table.p-cal tr { break-inside: avoid; }
+.p-cal th { padding: 1.5mm 2.2mm; text-align: left; font-size: 8pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);
+  border-top: 0.75pt solid var(--rule-2); border-right: 0.75pt solid var(--rule-2); border-bottom: 1.2pt solid var(--ink); }
+.p-cal th.p-we { color: var(--p6s); }
+/* the grid is drawn by the cells, so a month that continues on a second page still looks whole */
+.p-cal td { height: var(--cell, 23mm); padding: 1.5mm 2mm 1.6mm 2.2mm; vertical-align: top; border-bottom: 0.75pt solid var(--rule-2); border-right: 0.75pt solid var(--rule-2); }
+.p-cal :is(td, th):first-child { border-left: 0.75pt solid var(--rule-2); }
+.p-cal .p-we { background: var(--weekend); }
+.p-cal th:first-child { border-top-left-radius: 2.8mm; }
+.p-cal th:last-child { border-top-right-radius: 2.8mm; }
+.p-cal tbody tr:last-child td:last-child { border-bottom-right-radius: 2.8mm; }
+.p-cal tbody tr:last-child td:first-child { border-bottom-left-radius: 2.8mm; }
+.p-cal td.p-out { background: transparent; }
+.p-cal td.p-out .p-d-num { color: var(--rule-strong); font-weight: 500; font-size: 9pt; }
+.p-d-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.p-d-num { font-size: 15pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.p-d-items { margin-top: 1.1mm; display: grid; gap: 1mm; }
+.p-d-items li { display: flex; align-items: flex-start; gap: 1.5mm; font-size: 8.5pt; line-height: 1.22; color: var(--ink); overflow-wrap: anywhere; }
+.p-d-items .p-cb { margin-top: 0.1mm; }
+
+/* ---------- Stale or empty result ---------- */
+.p-stale { margin-top: 30mm; padding: 6mm 8mm; border: 1pt solid var(--ink-3); border-radius: 3mm; font-size: 12pt; text-align: center; }
+.p-stale b { display: block; font-size: 14pt; margin-bottom: 2mm; }
