@@ -7,11 +7,14 @@
   },
   "scripts": {
     "build": "eleventy",
-    "test": "eleventy --quiet && node --test tests/parity.test.cjs tests/launch.test.cjs tests/campaign-auto.test.cjs tests/baseline.test.cjs",
+    "test": "node scripts/clean-site.cjs && eleventy --quiet && node --test \"tests/**/*.test.{cjs,mjs}\"",
     "preview": "eleventy --quiet && node scripts/local-preview.cjs",
-    "check:pricing": "node scripts/check-pricing-release.cjs _site/index.html"
+    "check:pricing": "node scripts/check-pricing-release.cjs _site/index.html",
+    "test:e2e": "node scripts/clean-site.cjs && eleventy --quiet && playwright test"
   },
   "devDependencies": {
-    "@11ty/eleventy": "3.1.8"
+    "@11ty/eleventy": "3.1.8",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
   }
 }

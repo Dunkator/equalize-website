@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
 const SITE = path.join(root, '_site');
-const REPO_FILE = /^(?:docs|tests|data|scripts|src|node_modules)\/|^(?:vercel\.json|\.vercelignore|\.gitignore|package(?:-lock)?\.json|eleventy\.config\.cjs)$/;
+const REPO_FILE = /^(?:docs|tests|data|scripts|src|lib|node_modules)\/|^(?:vercel\.json|\.vercelignore|\.gitignore|package(?:-lock)?\.json|eleventy\.config\.cjs|playwright\.config\.cjs)$/;
 
 if (!fs.existsSync(path.join(SITE, 'index.html'))) {
   throw new Error('_site/ has not been built. Run `npm test` (or `npm run build` first).');

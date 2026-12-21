@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const ref = require('./helpers/reference.cjs');
+const legal = require('./helpers/legal-normalise.cjs');
 const paths = require('./helpers/paths.cjs'); // served files: _site/; repo files: root
 const { root, read } = paths;
 const stores = require('../src/store-links.js');
@@ -281,23 +283,19 @@ test('association files match verified identifiers and preserve the Play certifi
   assert.ok(android[0].target.sha256_cert_fingerprints.includes('54:F6:2E:63:CC:85:F9:B6:5C:4A:C9:E0:7D:69:2E:55:E9:3D:53:8D:36:82:F9:09:96:C0:CD:4A:54:C5:ED:04'));
 });
 
-test('legal content is unchanged except shared CTA destination and the analytics disclosure', () => {
-  for (const file of ['privacy.html', 'terms.html', 'account-deletion.html', 'equalize-insights.html', 'trust.html']) {
-    const before = execFileSync('git', ['show', '28dac9a:' + file], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
-    let after = read(file).replace(/\r\n/g, '\n')
-      // W02 (approved scope): apex canonical/og:url and root-relative homepage
-      // links (because /index.html now redirects). Legal text must not change.
-      .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")https:\/\/equalizeapp\.com\//g, '$1https://www.equalizeapp.com/')
-      .replace(/href="\/#/g, 'href="index.html#').replace(/href="\/"/g, 'href="index.html"')
-      .replace(/href="index.html#download" class="btn/g, 'href="index.html#pricing" class="btn');
-    // Brand-only normalisation: the header/footer logo and favicon links may change.
-    const brand = html => html
-      .replace(/<svg class="logo-icon"[^]*?<\/svg>|<img class="logo-icon"[^>]*>/g, '<LOGO>')
-      .replace(/^[ \t]*<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\n/gm, '');
-    const stripDisclosure = html => file === 'privacy.html' ? html
-      .replace(/<p>Some links we share on social media[^]*?<\/p>/, '')
-      .replace(/<p>(?:When you follow a campaign link|Google Play links from marketing campaigns)[^]*?<\/p>/, '') : html;
-    assert.equal(brand(stripDisclosure(after)), brand(stripDisclosure(before)), file);
+test('legal content is unchanged except shared CTA destination and the analytics disclosure', t => {
+  // Reference: 28dac9a from Git history where available (strict string comparison),
+  // otherwise the reviewed manifest hash (founder decision B2; helpers/reference.cjs).
+  const useGit = ref.source(legal.LEGAL_REFERENCE) === 'git';
+  t.diagnostic('legal reference source: ' + (useGit ? 'git' : 'manifest'));
+  for (const file of legal.LEGAL_FILES) {
+    const after = legal.normaliseCurrent(file, read(file));
+    if (useGit) {
+      const before = legal.normaliseReference(file, execFileSync('git', ['show', legal.LEGAL_REFERENCE + ':' + file], { cwd: root, encoding: 'utf8' }));
+      assert.equal(after, before, file);
+    } else {
+      assert.equal(ref.sha256(after), ref.manifest.legal.normalisedSha256[file], file);
+    }
   }
 });
 
