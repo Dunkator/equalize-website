@@ -1,0 +1,158 @@
+---
+permalink: /tools/mental-load-checklist/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Mental Load Checklist for Household Responsibilities | Equalize"
+  description: "Map who notices, plans and completes household responsibilities with an editable checklist for starting a conversation."
+  h1: "Mental Load Checklist"
+  primaryIntent: "mental load checklist"
+lede: "Who remembers the washing powder is running low? Who plans the shop and who buys it? Map those steps together and pick one to talk about."
+tool:
+  id: mental-load
+  category: organisation
+  icon: list
+  question: "Who notices, plans and completes each household job?"
+  capabilities: [print, csv]
+  kind: checklist
+  owner: codex
+  core: household
+  related: [chores-checklist]
+  guides: [how-to-share-the-mental-load]
+  bridge: chores-checklist
+  workspaceLabel: "Map household responsibilities"
+  csvFilename: mental-load-checklist.csv
+  printCss: true
+  printName: "mental load checklist"
+  exportNote: "Print in portrait on A4 or US Letter. Both formats include the whole map, even when filtered. People appear as Person 1, Person 2 and so on, in the order added. Names typed into titles or categories always appear."
+  print:
+    optionsLegend: "Print and CSV"
+    options:
+      - { id: names, label: "Use entered names in both formats" }
+hub: { order: 10 }
+---
+{% from "components/form.njk" import step, repeatableRows, field, selectField, dataTable, tiles, actionBar, workedExample, faqs, faq, callout %}
+{% extends "layouts/tool.njk" %}
+
+{% block head %}
+{{ super() | safe }}
+<style>
+  [data-tool="mental-load"] { overflow-wrap: anywhere; }
+  .stage-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); }
+</style>
+{% endblock %}
+
+{% block workspace %}
+{% call step(1, "Who’s taking part?") %}
+  <div class="field">
+    <p class="hint">Keep the labels or use names up to 40 characters. You can include 1 to 20 people.</p>
+  </div>
+  {% call repeatableRows("members", "Add a person") %}
+    <div class="field">
+      <label class="field__label" for="f-members-{i}-name" data-text="Name {n}"></label>
+      <input class="input" type="text" id="f-members-{i}-name" autocomplete="off" spellcheck="false" data-affects-result>
+    </div>
+  {% endcall %}
+{% endcall %}
+{% call step(2, "Choose what to discuss") %}
+  <div class="field">
+    <p class="hint">We’ve started with six suggestions. Edit them below, skip sensitive topics and remove any overlap. Include up to 100 responsibilities.</p>
+  </div>
+  <details class="more" id="catalogue">
+    <summary>Browse 53 suggestions</summary>
+    <div class="more__body field">
+      {{ field("f-search", "Search by responsibility or category", type="search", affects=false) }}
+      <p class="hint" id="matches" role="status"></p>
+      <div id="suggestions" class="faqs"></div>
+      <button class="btn btn-link" id="all" type="button">Add all 53 suggestions</button>
+    </div>
+  </details>
+  <div class="field">
+    <div>
+      <button type="button" class="btn btn-secondary" id="add-task">{% icon "plus" %}Add your own</button>
+      <button type="button" class="btn btn-link" id="jump">Skip to build ↓</button>
+    </div>
+  </div>
+{% endcall %}
+{% call step(3, "Who handles each stage?") %}
+  <div class="field">
+    <p class="hint">Choose who spots the need, works out what to do and sees it through. For Shared, tick everyone involved. Use “No owner agreed” for an open question and “N/A” if a stage doesn’t apply.</p>
+    <p class="hint" id="selection"></p>
+    <ul id="tasks" class="rows" role="list"></ul>
+  </div>
+{% endcall %}
+{{ actionBar("Build responsibility map") }}
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <h2 class="dialog__title" id="editor-title">Add a responsibility</h2>
+  <div class="field">
+    {{ field("f-title", "Responsibility", hint="Up to 100 characters", affects=false) }}
+    <div class="field">
+      <label class="field__label" for="f-category">Category</label>
+      <p class="hint" id="category-hint">Choose a suggestion or type your own, up to 60 characters.</p>
+      <input class="input" id="f-category" list="categories" autocomplete="off" spellcheck="false" aria-describedby="category-hint">
+      <datalist id="categories"></datalist>
+    </div>
+    <p class="hint">Names in either field will appear in print and CSV.</p>
+  </div>
+  <div class="dialog__actions">
+    <button class="btn btn-primary" id="save-task" type="button">Save responsibility</button>
+    <button class="btn btn-secondary" id="cancel" type="button">Cancel</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% set stages = [{ key: "notice", label: "Notice" }, { key: "plan", label: "Plan" }, { key: "complete", label: "Complete" }] %}
+{% block result %}
+  {{ tiles() }}
+  {% call callout("tip", "A question to discuss") %}<p>Think of the last time you did one of these jobs. What had to happen before anyone could start?</p>{% endcall %}
+{% endblock %}
+{% block breakdown %}
+  <div class="result__method field">
+    {{ selectField("f-filter", "Show responsibilities with", [], hint="The counts and exports always cover your whole map.", affects=false) }}
+    <p class="hint" id="shown" role="status"></p>
+    {{ dataTable("map", "Responsibility map", [{ key: "title", label: "Responsibility" }].concat(stages)) }}
+  </div>
+  <div class="result__method">
+    {{ dataTable("totals", "Stages by status", [{ key: "status", label: "Status" }].concat(stages)) }}
+  </div>
+  <div class="result__method">
+    {{ dataTable("people", "Reported stages by person", [{ key: "person", label: "Person" }].concat(stages)) }}
+  </div>
+{% endblock %}
+{% block resultMethod %}
+  <p class="result__method">A shared stage counts once overall and once for each person involved. These counts describe who took part. The time, frequency and effort can vary with every job.</p>
+  <p class="result__method">Print or download your map before refreshing or closing the page. You could lose your entries.</p>
+{% endblock %}
+
+{% block method %}
+<p class="notice" id="load-notice">If the checklist doesn’t appear, enable JavaScript and reload the page in a current browser.</p>
+<h2>What is the mental load at home?</h2>
+<p>It’s the work of keeping track of what needs doing. The person who puts the bins out may be different from the person who remembers that collection day has changed.</p>
+<p>Pick a recent week and write down a few jobs. For each one, ask who noticed a need, who made a plan and who completed the job. You can choose a different person at every stage, or mark a stage as shared.</p>
+{% set guideLink = (tool | relatedGuides(guidesReleased)) | first %}
+{% if guideLink %}
+<p>Read <a href="{{ guideLink.url }}">how to share the mental load</a> for a way to trace a repair from the first drip to the final check.</p>
+{% endif %}
+<p>Start with one stage. Leave the rest unreviewed until you’re ready to talk about them. Your map shows how often each person appears in each role. It can’t tell you how much work went into a job.</p>
+{% endblock %}
+{% block example %}
+<h2>Keeping household supplies stocked</h2>
+{% call workedExample("The last scoop of washing powder") %}
+<ol>
+  <li><strong>Notice.</strong> Maya spots that there’s only enough powder for one more wash.</li>
+  <li><strong>Plan.</strong> Maya and Robin check when they’ll next do laundry and decide to buy powder on the way home.</li>
+  <li><strong>Complete.</strong> Robin buys the powder and puts it by the machine.</li>
+</ol>
+<p>The map shows one shared planning stage. Maya and Robin each have one shared plan in their own counts.</p>
+{% endcall %}
+{% endblock %}
+{% block faqs %}
+<h2>Questions about your map</h2>
+{% call faqs() %}
+  {% call faq("What if we haven’t agreed who does something?") %}<p>Choose “No owner agreed” if you’ve discussed it and left it open. “Unreviewed” means you haven’t looked at that stage yet. “N/A” means the stage doesn’t apply.</p>{% endcall %}
+  {% call faq("Can I start on my own?") %}<p>Yes. Remove the second person or keep both labels and fill in only what you know. You can add other people later. Shared stages need at least two people.</p>{% endcall %}
+  {% call faq("How do I keep names out of a copy?") %}<p>Leave “Use entered names in both formats” unticked. Check the titles and categories too. For example, change “Book Jay’s appointment” to “Book an appointment” before building the map.</p>{% endcall %}
+  {% call faq("Why does my CSV have extra rows?") %}<p>You get one row per stage, except when a stage is shared. Then each participant gets a separate row for that stage. A blank assignee means nobody was selected. The status tells you why.</p>{% endcall %}
+{% endcall %}
+{% endblock %}
