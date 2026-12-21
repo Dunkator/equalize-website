@@ -313,7 +313,7 @@ for (const width of [320, 1280]) {
 
 test('F10 · narrow, 400% equivalent and enlarged text, open table stays in scroll region', async ({ page }) => {
   await generate(page, { people: ['Namita', 'B'.repeat(40)], tasks: [{ title: 'W'.repeat(100), room: 'K'.repeat(40) }] });
-  for (const [width, size] of [[320, 100], [375, 100], [768, 200], [1280, 200]]) {
+  for (const [width, size] of [[320, 100], [375, 100], [320, 200], [768, 200], [1280, 200]]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, size);
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -348,6 +348,7 @@ for (const [fixture, pages, boxes] of [['mixed', 4, 60], ['long', 4, 72], ['maxi
     await page.setViewportSize({ width: 965, height: 740 });
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.cc-key')).toHaveCount(pages);
+    await expect(page.locator('.cc-roomy')).toHaveCount(fixture === 'mixed' ? pages : 0);
     await expect(page.locator('.cc-symbols')).toHaveCount(pages);
     await expect(page.locator('.cc-table .p-cb')).toHaveCount(boxes);
     await expect(page.locator('.p-endnote').first()).toContainText('equalizeapp.com' + URL);
