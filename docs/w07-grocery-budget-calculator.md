@@ -6,7 +6,7 @@ Status: **local checkpoint, preview only** (`release: { status: preview }`). Not
 |---|---|
 | Branch | `w07/grocery-budget-calculator` |
 | Base | `w05-parallel-base-3` = `2b5255687a411594bb80378e9cb32aa16754c450` |
-| Head | the commit that adds this record (tip of the branch); last code commit `383f28b` |
+| Head | the commit that adds this record (tip of the branch); last code commit `1cfda77` |
 | Spec | `docs/w06-p04-batch2-approved.md` §C1, acceptance G01–G14, X01 |
 | Core | `calculateGroceryBudget` via `batch2()` (`src/js/adapters/batch2.js`) through `runCore`, `CORE_VERSIONS.batch2` |
 | Tool id | `grocery-budget` (`/tools/grocery-budget-calculator/`) |
@@ -80,7 +80,7 @@ All in the worktree, Windows 11, Node per `package.json`. `npm test` and the own
 | full `npm run test:e2e` under the heavy-run lock, at `68e447b` | 4 | **630 tests: 584 passed, 46 skipped, 0 failed** (2.4 min) |
 | `git diff --check w05-parallel-base-3 HEAD` | – | clean (exit 0) |
 | `node scripts/check-ownership.cjs w05-parallel-base-3 HEAD --owner claude --tool grocery-budget-calculator` | – | OK: all changed files are claude's grocery-budget-calculator paths |
-| `EQUALIZE_EVIDENCE_PORT=4442 node scripts/review-evidence.cjs grocery-budget-calculator` under the lock | – | EVIDENCE_RESULT |
+| `EQUALIZE_EVIDENCE_PORT=4442 node scripts/review-evidence.cjs grocery-budget-calculator` under the lock, at `1cfda77` | – | exit 0, 44 files; every print within its ceiling |
 
 ## Budgets (rehearsal build, gzip, minified)
 
@@ -97,7 +97,19 @@ All in the worktree, Windows 11, Node per `package.json`. `npm test` and the own
 
 Location: `.local/review/grocery-budget-calculator/` in the worktree (git-ignored).
 
-EVIDENCE_DETAIL
+44 files (`index.md` describes each):
+
+- Screens at 1280 and 375 px: empty, tools hub, guide, results (budget only, weekly, family month by percentage with spending, over budget, payday to payday), errors (categories: R3; dates: G11 reversed).
+- Print PDFs, A4 and Letter, colour and ink, with PNGs:
+
+| Print | A4 colour | A4 ink | Letter colour | Letter ink |
+|---|---|---|---|---|
+| weekly (`g01`) | 1 | 1 | 1 | 1 |
+| family month + planning note | 1 | 1 | 1 | 1 |
+| over budget (`g04over`) | 1 | 1 | 1 | 1 |
+| long: 12 categories + note + spending log | 2 | 2 | 2 | 2 |
+
+Finding from the first evidence run (at `68e447b`): the family + note print was **2 Letter pages**. The evidence script loads Inter (Google Fonts) as a visitor would, while the e2e helpers block fonts, so the spec's ceiling test passed on fallback fonts with only 0.8 mm to spare. Fixed in `383f28b`: past four categories the allocation table drops the initials badges (compact rows), and the daily sentence prints only when it adds something the per-day row doesn't (period ended or not started, nothing left). Measured print-root height for that case on Letter (250.4 mm usable): **237.3 mm with Inter, 233.3 mm with fallback fonts** (was 253.6 / 249.6).
 
 Print ceilings (proposed; no approved W04 grocery PNG exists): **1 page** for typical use, including a family month with the planning note; **2 pages maximum** for 12 categories with the note and the spending log. Tested A4 and Letter, colour and ink:
 
@@ -160,5 +172,6 @@ None needed. The approved tool description is 110 characters, inside the 110–1
 - Interim bridge copy (CR-1) must be replaced before release.
 - Native `<meter>` default styling (CR-2).
 - Print ceilings are proposed, as there is no approved W04 grocery print target.
+- The e2e print ceilings run on fallback fonts (Google Fonts are blocked for hermetic runs); Inter text is slightly taller. The family case keeps about 13 mm of Letter headroom with Inter. A framework-level option to run print ceilings with the real font would close this gap for every tool (suggestion for the integrator, not a CR from this team).
 - WebKit cannot hold a partly typed date, so that error case is skipped there (other engines cover it).
 - Daily averages depend on the visitor's own "Spent up to" date; it defaults to today in their time zone and can be changed.
