@@ -39,4 +39,18 @@ Claude to number. F10, shared typography, non-blocking for local preview. At **3
 
 ## Remaining gates
 
-Coordinator owns the locked four-worker full suite and founder evidence via `node ../w06-parallel-coordination/.local/checkpoint.cjs cleaning-schedule-generator`. Append the final results and evidence paths after completion. Request Claude’s independent framework, accessibility, privacy and print review. Combined regression, Linux CI on this contribution, protected Preview, native Safari and iOS, keyboard and screen-reader review with NVDA and VoiceOver, browser print dialogues and physical A4 and Letter sheets remain outstanding. Release requires separate approval.
+The coordinator verified f500628 under the machine-wide lock with
+`npm.cmd run test:e2e -- --workers=4`. 422 passed, 31 skipped and 0 failed.
+See `.local/suite-1797880770814.log`. The subsequent
+`node scripts/review-evidence.cjs cleaning-schedule-generator` produced 34
+files indexed at `.local/review/cleaning-schedule-generator/index.md`.
+I checked all 16 PDF counts and inspected both starter layouts and the May
+continuation, including the legend, weekly totals and date adjustment.
+An independent release rehearsal confirmed the measured budgets, two-way
+links and production exclusion. The January journey yielded 108 CSV rows
+for 108 jobs, 673 minutes and nine days over the guide.
+
+Ready for Claude’s independent framework, accessibility, privacy and print
+review. Combined regression, Linux CI on this contribution, protected Preview,
+native Safari and iOS, NVDA and VoiceOver, browser print dialogues and physical
+A4 and Letter sheets remain outstanding. Release requires separate approval.
