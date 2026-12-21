@@ -85,6 +85,13 @@ supports one pending store at a time (a test enforces this).
   then follow docs/w02-production-baseline.md section 8 on the W03 Preview URL.
   A pass proves on Vercel itself that the build is byte-identical to W02.
 
+## Preview verification
+
+Closed on 21 December 2026: see
+[`w03-preview-verification.md`](w03-preview-verification.md). The 36 files
+are byte-identical to `4f24a43`, apart from Vercel's Preview-only feedback
+script on six HTML pages.
+
 ## Retiring the parity gate
 
 `tests/parity.test.cjs` pins `BASELINE = 4f24a43`. The first intentional
