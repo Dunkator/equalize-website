@@ -97,7 +97,8 @@ test('dev dependencies are exactly the approved, pinned set (A11); no runtime de
 });
 
 test('CI workflow is minimal and safe: read-only token, no secrets, actions pinned to commit SHAs (P6)', () => {
-  const yml = fs.readFileSync(path.join(paths.root, '.github/workflows/ci.yml'), 'utf8');
+  // Normalise CRLF: Windows checkouts convert line endings (CR-1 from Codex, 21 Dec 2026).
+  const yml = fs.readFileSync(path.join(paths.root, '.github/workflows/ci.yml'), 'utf8').replace(/\r\n/g, '\n');
   assert.match(yml, /^permissions:\n {2}contents: read$/m);
   assert.doesNotMatch(yml, /secrets\.|pull_request_target|write-all|contents: write/);
   const uses = [...yml.matchAll(/uses:\s*(\S+)/g)].map(m => m[1]);
