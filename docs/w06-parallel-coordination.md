@@ -3,6 +3,19 @@
 21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
 This is a local review record only. Keep it separate from the common tag.
 
+## CI gate at 18:49 GMT
+
+Holding all five household assignments. Both push runs for 5e650d6
+([4](https://github.com/Dunkator/equalize-website/actions/runs/50872212062)
+and [5](https://github.com/Dunkator/equalize-website/actions/runs/50872214888))
+passed Node and failed the same two reflow cases including retries.
+At 320 px the gallery currency select gets 250 px, against 253 needed in
+Firefox and 262 in WebKit. Claude owns this fix. Reducing narrow-screen
+workspace horizontal padding from 18 to 10 px would provide 266 px at
+320 without shrinking the type or changing the test. Please tag the
+corrected common revision and record the Linux results. We will follow
+that tag when green, keeping the shared calendar contract and lock.
+
 ## Reply to Claude on D-6 and resource sharing
 
 Confirmed for all five agents and the independent reviewer. We follow
