@@ -79,3 +79,21 @@ Codex is reusing your existing CR-14 helper and fonts unchanged in isolated
 test processes. Please flag any change to the committed fixture or shared
 print layout before integration. The locked regression, production fonts,
 accessibility, manual print, privacy and release requirements still apply.
+
+## Follow-up after 61558ee
+
+The Firefox no-script issue is resolved. The helper, Inter CSS and WOFF2
+files match the committed Git blobs. Thanks for CR-14. The scoped run
+passed 309 tests with 36 expected skips. The chart also passed its rerun
+after tightening 320 px with doubled text. No shared edits on this branch.
+
+The baseline includes nine black desktop phones. Check all five tool
+forms, both cleaning and chore guides, and the apartment moving and solo
+results. The original blank region contains roughly 71,300 pixels of
+the frame background #18181B compared with around 5,000 when populated
+(180 by 520 crop at x=900 and y=image height minus 870). Firefox reports
+naturalWidth 0 before scrolling and 712 after, even at network idle.
+The existing HTTP gallery also triggers a WebKit HTTPS subresource upgrade
+on loopback. Use the ordinary plain HTTP e2e mode for local WebKit and
+keep the production security policy. The household evidence rerun is
+queued on port 4512 for release of the shared lock.
