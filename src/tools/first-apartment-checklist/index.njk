@@ -1,0 +1,147 @@
+---
+permalink: /tools/first-apartment-checklist/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "First Apartment Checklist: First Home Essentials | Equalize"
+  description: "Build a printable first apartment, flat or home checklist with editable essentials, setup tasks and moving priorities."
+  h1: "First Apartment Checklist"
+  primaryIntent: "first apartment checklist"
+lede: "Plan your first night in a new flat or apartment. Check what you already have, what to buy and what to arrange before you move in."
+tool:
+  id: first-apartment
+  category: organisation
+  icon: home
+  question: "What do I need for my first home?"
+  capabilities: [print, csv]
+  kind: checklist
+  owner: codex
+  core: household
+  related: []
+  guides: [what-to-buy-first-for-a-new-flat]
+  bridge: chores-checklist
+  workspaceLabel: "Build your move-in checklist"
+  csvFilename: first-apartment-checklist.csv
+  printCss: true
+  printName: "first apartment checklist"
+  exportNote: "Both formats include notes. CSV always includes current statuses. Print in portrait on A4 or US Letter."
+  print:
+    options:
+      - { id: unmarked, label: "Print an unmarked checklist without statuses" }
+      - { id: lines, label: "Extra writing lines", default: true }
+hub: { order: 80 }
+---
+{% from "components/form.njk" import step, field, selectField, radioCards, actionBar, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Review your starter list") %}
+  <p class="field">Build with 15 starters or open a group to edit the list first.</p>
+  {{ radioCards("groupBy", "Group entries by", [
+    { value: "priority", title: "Priority", desc: "Work through the move in order.", checked: true },
+    { value: "category", title: "Category", desc: "See related items and tasks together." }
+  ], affects=false) }}
+  <div class="field">
+    <h3 id="f-count"></h3>
+    <div id="selection" class="faqs"></div>
+    <div class="dialog__actions">
+      <button class="btn btn-secondary" id="add" type="button">{% icon "plus" %}Add your own entry</button>
+      <button class="btn btn-link" type="button" id="clear">Clear list</button>
+    </div>
+  </div>
+{% endcall %}
+<details id="extras" class="more">
+  <summary><span>Add Essentials or browse suggestions</span>{% icon "plus" %}</summary>
+  <div class="more__body">
+    <p>Filter the suggestions for your home. Your selection, edits and statuses stay as they are.</p>
+    <div class="fgrid">
+      {{ selectField("f-furnishing", "Furnishing", [], affects=false) }}
+      {{ selectField("f-household", "Household", [], affects=false) }}
+    </div>
+    <div class="field">
+      <p class="hint" id="available"></p>
+      <div class="dialog__actions">
+        <button class="btn btn-primary" id="essentials" type="button">{% icon "list" %}Add Essentials</button>
+        <button class="btn btn-secondary" id="comprehensive" type="button">Add Comprehensive</button>
+      </div>
+      <p class="hint">Each set adds only the entries you’re missing. Use the checkboxes below to pick individual suggestions.</p>
+      {{ field("f-search", "Search suggestions", type="search", affects=false) }}
+      {{ selectField("f-browse", "Browse by category", [], affects=false) }}
+      <p class="hint" id="matches" role="status"></p>
+      <ul id="suggestions" class="checks" role="list" aria-label="Suggested entries"></ul>
+      <button class="btn btn-link" type="button" id="review">Review selection</button>
+    </div>
+  </div>
+</details>
+{{ actionBar("Build checklist") }}
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <h2 class="dialog__title" id="editor-title">Add an entry</h2>
+  <div class="field">
+    {{ field("f-title", "Item or task", hint="Use a distinct title of up to 100 characters.", affects=false) }}
+    {{ selectField("f-kind", "Type", [], affects=false) }}
+    {{ selectField("f-priority", "Priority", [], affects=false) }}
+    <div class="field">
+      <label class="field__label" for="f-category">Category</label>
+      <p class="hint" id="category-hint">Choose a suggestion or type up to 60 characters.</p>
+      <input id="f-category" class="input" list="categories" autocomplete="off" spellcheck="false" aria-describedby="category-hint">
+      <datalist id="categories"></datalist>
+    </div>
+    <div class="field">
+      <label class="field__label" for="f-note">Note <span class="field__optional">(optional)</span></label>
+      <p class="hint" id="note-hint">Up to 240 characters. Notes appear on printouts and in CSV files. Leave out addresses, account and tenancy details.</p>
+      <textarea id="f-note" class="input" rows="2" autocomplete="off" spellcheck="false" aria-describedby="note-hint"></textarea>
+    </div>
+  </div>
+  <div class="dialog__actions">
+    <button class="btn btn-primary" id="save" type="button">Save entry</button>
+    <button class="btn btn-secondary" id="cancel" type="button">Cancel</button>
+    <button class="btn btn-link" id="remove" type="button">Remove entry</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block result %}
+<ul class="tiles" id="totals" role="list"></ul>
+{% endblock %}
+{% block breakdown %}
+  <p>Mark an item as arranged when you’ve organised a purchase, loan or delivery. For a setup task, choose arranged when you’ve dealt with it.</p>
+  <button class="btn btn-link" id="reset-statuses" type="button">Reset statuses</button>
+  <div id="checklist" class="field"></div>
+{% endblock %}
+{% block resultMethod %}
+  <p class="result__method">Refreshing or closing this page can clear your entries and statuses. Print or download your checklist first.</p>
+{% endblock %}
+
+{% block method %}
+<p class="notice" id="load-notice">If the builder doesn’t appear, check that JavaScript is enabled and reload this page in a current browser.</p>
+<h2>What do you need for a first apartment?</h2>
+<p>Check the inventory and ask what will still be there when you collect the keys. A furnished flat might have a bed but no sheets. Compare what’s provided with what you can bring, borrow or share.</p>
+<p>Picture arriving late with the shops shut. Put bedding, towels, toilet paper, toiletries and something to eat and drink from in a box you can reach. Group your list by priority to separate those first-night needs from jobs for the first week.</p>
+{% set movingGuide = (tool | relatedGuides(guidesReleased)) | first %}
+{% if movingGuide %}
+<p>Follow two flatmates as they decide <a href="{{ movingGuide.url }}">what to buy first for a new flat</a> using their first breakfast as a shopping list.</p>
+{% endif %}
+<p>Build with 1 to 200 entries. Essentials expands the starter with practical checks such as recording damage at handover. Comprehensive adds less urgent suggestions too. Both use the filters you choose. Remove anything that doesn’t apply.</p>
+{% endblock %}
+{% block example %}
+<h2>Three decisions before moving day</h2>
+{% call workedExample("A late arrival") %}
+<p>You’ll arrive at 9 pm. You’ve agreed where to collect the keys, packed towels and realised the new mattress is wider than your sheets.</p>
+<ol>
+  <li>Mark key collection as <strong>Arranged</strong>.</li>
+  <li>Mark towels as <strong>Already owned</strong>.</li>
+  <li>Rename bedding to “Double fitted sheet” and mark it as <strong>Need to buy</strong>.</li>
+</ol>
+<p>On the starter list that leaves 12 entries to review. You can switch to category view to check kitchen supplies together without losing those three decisions.</p>
+{% endcall %}
+{% endblock %}
+{% block faqs %}
+<h2>Questions about your move</h2>
+{% call faqs() %}
+  {% call faq("Can I use this for a shared flat?") %}<p>Yes. Choose Shared under Household to see suggestions such as agreeing who brings what. Use a note for a reminder like “One pan between us”. Check notes before sharing your file.</p>{% endcall %}
+  {% call faq("How do I plan for an unfurnished apartment?") %}<p>Choose Unfurnished and check where you’ll sleep on the first night. If a delivery will arrive later, add a temporary sleeping arrangement and set its priority to First night.</p>{% endcall %}
+  {% call faq("Can I start with a blank list?") %}<p>Choose Clear list, then add your own entries or pick individual suggestions. Start over restores the 15 starters. Reset statuses keeps your list and marks every entry as Not reviewed.</p>{% endcall %}
+  {% call faq("What does the printout include?") %}<p>Your printout includes the selected entries, notes and current statuses. Choose an unmarked checklist for empty boxes without statuses. Use Print or save as PDF to keep a copy before you close the page.</p>{% endcall %}
+{% endcall %}
+{% endblock %}
