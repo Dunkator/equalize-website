@@ -99,6 +99,24 @@ Tested locally against an LF build of the committed tree served with the
 In every variant the only other failures were the two rows that cannot pass
 locally (the https redirect and the `/_vercel` analytics endpoint).
 
-## 5. Founder result
+## 5. Founder result and decisions (21 December 2026)
 
-Not yet run. Paste the final console table and line here when available.
+- **Preview:** the founder reports that ChatGPT reviewed the protected Preview
+  successfully through the founder's signed-in Chrome. (No console table from
+  `preview-check.js` has been recorded here.)
+- **Design decisions:** all 15 framework decisions listed in the hand-over
+  message are **approved, subject to the planned accessibility checks** (NVDA
+  and VoiceOver; the error-summary announcement is item 13). They are:
+  disabled-button colours; stale results outlined, not faded; button labels
+  wrapping on narrow screens; currency labels and units; hyphen for negatives;
+  CSV header guard and fallback without the byte-order mark; "Last reviewed"
+  placement and wording; guide byline, related heading and contents entries;
+  collection-level running titles; per-tool print layouts with refinement 3
+  reviewed per tool; the print endnote; the header's current-section state; no
+  `role="alert"` on the error summary; analytics off on new pages; tool copy
+  confirmed in Wave 1.
+- **Analytics:** stays **disabled during development**. Privacy-preserving
+  analytics will be reviewed and approved before the first public release.
+- **Next:** the local gallery and sample tool are served for an independent
+  review in the founder's browser. Wave 1, merging and deployment are not
+  authorised.
