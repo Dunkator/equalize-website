@@ -1,0 +1,45 @@
+/* Bills: equal or by income? (W04-P03 §4.2). Only what the shared print layer
+   cannot do: the per-person comparison card with its two bars, and the bill
+   table's muted equal figures, group heading and stacked pairs. Shared tokens
+   only; the shared ink-saving overrides (hues to ink, tints to none) apply. */
+
+/* Comparison cards: one per person, coloured by the person's hue. */
+[data-tool="bill-split"] .p-cmp { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 3.4mm; }
+[data-tool="bill-split"] .p-cmp-card {
+  border: 0.75pt solid var(--hl); border-top: 2.4pt solid var(--hs); border-radius: 3mm;
+  padding: 3mm 3.8mm 3.2mm; break-inside: avoid; background: var(--paper); min-width: 0;
+}
+[data-tool="bill-split"] .p-cmp-extra { margin-top: 0.8mm; padding-left: 8.4mm; font-size: 8.5pt; color: var(--ink-3); overflow-wrap: anywhere; }
+[data-tool="bill-split"] .p-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.4mm; margin-top: 2.2mm; }
+[data-tool="bill-split"] .p-cmp-row > div { min-width: 0; border: 0.75pt solid var(--rule-2); border-radius: 2mm; padding: 2mm 2.8mm 2.2mm; }
+[data-tool="bill-split"] .p-cmp-row > .p-cmp-hl { border-color: var(--hl); background: var(--ht); }
+[data-tool="bill-split"] .p-cmp-row .p-label { display: block; }
+[data-tool="bill-split"] .p-cmp-v {
+  display: block; margin-top: 0.3mm; font-size: 16pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere;
+}
+[data-tool="bill-split"] .p-cmp--3 .p-cmp-v { font-size: 13pt; }
+
+/* The two bars: outlined = equal split, filled = by income (the section aside says so). */
+[data-tool="bill-split"] .p-bars { display: block; width: 100%; height: auto; margin-top: 2.4mm; overflow: visible; color: var(--ink); }
+[data-tool="bill-split"] .p-bar-eq { fill: var(--paper); stroke: var(--rule-strong); stroke-width: 2; }
+[data-tool="bill-split"] .p-bar-pr { fill: var(--hm); stroke: var(--hs); stroke-width: 1.6; }
+html[data-mode="ink"] [data-tool="bill-split"] .p-bar-pr { fill: var(--ink-fill, var(--paper)); stroke: var(--ink); }
+
+/* The difference, in words, with a direction arrow. */
+[data-tool="bill-split"] .p-delta { display: flex; align-items: center; gap: 1.6mm; margin-top: 2mm; font-size: 9.5pt; font-weight: 600; line-height: 1.3; }
+[data-tool="bill-split"] .p-delta-ico { width: 3.6mm; height: 3.6mm; flex-shrink: 0; fill: none; stroke: var(--hs); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Bill table: equal figures muted, by-income figures in ink. */
+[data-tool="bill-split"] table.p-t .p-eq { color: var(--ink-4); }
+[data-tool="bill-split"] table.p-t thead tr.p-group :is(th, td) { padding-bottom: 0.8mm; border-bottom: 0.75pt solid var(--rule-2); }
+[data-tool="bill-split"] table.p-t thead tr.p-group td { background: var(--wash); border-bottom-color: transparent; }
+[data-tool="bill-split"] table.p-t tfoot .p-eq { color: var(--ink-4); }
+[data-tool="bill-split"] .p-pair span, [data-tool="bill-split"] .p-pair b { display: block; white-space: nowrap; }
+/* Stacked table: the bill name keeps a readable width instead of wrapping letter by letter. */
+[data-tool="bill-split"] table.p-stack :is(th, td):first-child { min-width: 26mm; }
+[data-tool="bill-split"] table.p-stack :is(th, td):nth-child(2) { white-space: nowrap; }
+[data-tool="bill-split"] .p-pair span { color: var(--ink-4); font-weight: 400; }
+[data-tool="bill-split"] .p-pair b { font-weight: 700; color: var(--ink); }
+[data-tool="bill-split"] table.p-t thead th.p-pair-h span {
+  display: block; font-size: 7.5pt; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-4);
+}
