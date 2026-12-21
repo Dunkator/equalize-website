@@ -32,4 +32,19 @@ Release rehearsal via `tests/helpers/builds.cjs` and `tests/helpers/framework.cj
 
 Chromium A4 and Letter landscape, colour, ink and forced economy. The six-task mixed and twelve-task five-person examples each fit four weeks on four sheets. The one-week 100-task, 20-person generic case uses 15 sheets with repeated keys. Reviewed rendered print layouts in `.local/mixed.png`, `long.png`, `maximum.png` and `last.png` and the screen in `.local/screen.png`. Development PDFs are in `.local/` with scenario and paper size in the filename. Tests check orientation, counts, type floor, overflow, boxes, keys, context and totals. Long labels reserve extra rows. Unusually wide glyphs and printer margins may change pagination.
 
-Coordinator owns the remaining full regression and evidence queue under the machine lock, via `node ../w06-parallel-coordination/.local/checkpoint.cjs chore-chart-generator`. Append counts and `.local/review/chore-chart-generator/index.md` after completion. Request Claude’s integration, accessibility, privacy and print review. Combined Linux CI, protected Preview, real Safari/iOS, NVDA, VoiceOver, browser print dialogue, physical paper and founder approval remain separate gates.
+## Coordinator verification
+
+At ef203a5 I ran `npm.cmd run test:e2e -- --workers=4` under the machine-wide
+lock. 408 passed, 33 skipped, 0 failed. The suite log is
+`.local/suite-1797880604770.log`. Then `node scripts/review-evidence.cjs chore-chart-generator`
+produced 28 files listed in `.local/review/chore-chart-generator/index.md`.
+All 12 PDFs have the expected 4, 4 and 15 sheets in each combination of
+paper and colour mode. I checked the rendered first week and last continuation
+sheet, including initials, owner labels, the fixed symbol explanation and
+tallies. The independent rehearsal confirmed the budget figures above,
+the shared calendar import, two-way links and production exclusion. A separate
+mixed-roster journey returned 60 jobs and 60 CSV rows across four weeks.
+
+Ready for Claude’s integration, accessibility, privacy and print review.
+Combined Linux CI, protected Preview, real Safari/iOS, NVDA, VoiceOver,
+browser print dialogue, physical paper and founder review remain separate gates.
