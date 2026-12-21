@@ -274,3 +274,40 @@ Decisions for founder review:
 - **The contents list** includes Questions and Sources when present.
 
 Evidence: `npm test` 302/302.
+
+## Step 9 — template, gallery, fixture tool
+
+| File | Content |
+| --- | --- |
+| `src/dev/tools/fixture-split/` | The reference tool, wired end to end through the money core: currency select beside the total (default from the page and browser language, never IP), equal or weighted method, repeatable people rows (2 to 20, creation-order ids from `identity.js`), client checks then `parseMoney` and `allocateEqual` or `allocateWeighted` through `runCore`, core paths mapped to fields, tiles, a stacking breakdown table with a total row, the method sentence, CSV (typed columns), copy, and print through `print-model.js`. `messages.js` holds only the copy the shared bank lacks. |
+| `src/tools/_template/` | Copy-me folder: `index.njk` (commented front matter that passes the build validator as a draft, the same blocks as the fixture), `tool.js`, `messages.js`, `print-model.js` and `README.md` (the steps from W04 §14.2 and the rules the tests enforce). A trimmed copy of the fixture (equal split only). Never built or copied. |
+| `src/dev/index.njk` | Dev gallery at `/dev/` (noindex, no structured data, not in the sitemap): links to every fixture, then static renderings of every shared component and state from the real macros: notices, steps, fields, money and currency, radio cards, checkboxes, More options, the error summary and a field in error, a row card, the action bar, result status, the stale banner, tiles (four hues), the data table (with a name that looks like HTML), transfers, agenda, the three callouts, the export bar with a disabled button, the app bridge, key points, a worked example, the inline tool card, FAQs, buttons and cards. |
+| `src/_includes/layouts/tool.njk` | The CSV button carries `data-filename` from `tool.csvFilename`. |
+| `src/css/content.css` | Fieldset reset for `fieldset.field`; `.row-card__fields`; `.result__method`; stacked groups inside a step keep the grid gap; empty cells are hidden in a stacked table, so a total row shows once. |
+| `tests/helpers/framework.cjs` | The privacy scan now also covers `src/dev/`. |
+| `tests/framework/reference.test.cjs` | Template: validates as a draft with every required field, has the fixture's blocks, imports only files that exist, calls the core through `runCore`, never appears in production or dev output. Gallery: dev only, noindex, no JSON-LD, not in the sitemap, CSP-clean, links resolve, ids unique, every component on show. Fixture: the built page carries the form, exports and print root; its module graph resolves, includes messages and print model, never loads Batch 2, and fits the §13 budgets. |
+
+Checked in Chromium (scripted, dev build): empty submit → three errors with
+focus on the summary; a result with focus on its heading and exports enabled;
+an edit marks it stale and disables exports; Add a person focuses the new name;
+client errors for weight and duplicate names together; the core's
+`ZERO_WEIGHTS` lands on the people list; CSV
+`\ufeffPerson,Method,Weight,Share,Currency\r\n…` as `shared-cost.csv`; copy;
+`beforeprint` builds the print root; the stale print notice; a currency change
+with amounts asks first, clears them and updates the unit (JP¥); Start over
+asks first and resets to two empty rows. The fixture prints on one A4 page.
+Gallery and fixture checked at 1280 and 375 px.
+
+Notes for founder review:
+
+- **Every tool graph includes the household core's index** because
+  `js/ui/identity.js` takes `allocateIdentity` from Codex's public API (one
+  source of truth for creation order). This is inside the C-3 measurement and
+  the budgets. If wave 3 pages get tight, Codex could expose a narrower entry;
+  the framework will not import core internals.
+- **Per-tool `print-model.js`** holds the print layout (plan §3 folder shape);
+  the fixture was split the same way.
+- **The template's sample tool** is an equal split, so a copy builds and
+  calculates before it is changed.
+
+Evidence: `npm test` 307/307.

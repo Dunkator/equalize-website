@@ -25,8 +25,39 @@ tool:
   workspaceLabel: "Calculator"
 hub: { order: 10 }
 ---
+{% from "components/form.njk" import step, field, moneyField, currencySelect, radioCards, repeatableRows, actionBar, tiles, dataTable, workedExample, faqs, faq %}
 {% extends "layouts/tool.njk" %}
-{% block workspace %}<p class="hint">Workspace arrives in step 9.</p>{% endblock %}
-{% block method %}<h2>How the split works</h2><p>Equal splits divide the cost by the number of people. Weighted splits divide it in proportion to each person's agreed weight.</p>{% endblock %}
-{% block example %}<h2>Worked example</h2><div class="example"><p class="example__label">Example</p><ol><li>A £100.00 cost, weights 2 and 1 (total 3).</li><li>Alex: 2 ÷ 3 × £100.00 = £66.67</li><li>Sam: 1 ÷ 3 × £100.00 = £33.33</li></ol></div>{% endblock %}
-{% block faqs %}<h2>Questions</h2><div class="faqs"><details><summary>Where does the leftover penny go?</summary><div><p>To the person with the largest remainder, so the shares always add up to the cost exactly.</p></div></details></div>{% endblock %}
+{#- The reference tool (plan step 9): every framework part wired through the
+    money core. src/tools/_template/ is a trimmed copy of this page. -#}
+{% block workspace %}
+{% call step(1, "The cost") %}
+<div class="fgrid">
+{{ moneyField("f-total", "Total cost", hint="For example 1250.50") }}
+{{ currencySelect("f-currency", currencies) }}
+</div>
+{% endcall %}
+{% call step(2, "How to split it") %}
+{{ radioCards("method", "Split method", [
+  { value: "equal", title: "Equally", desc: "Everyone pays the same.", checked: true },
+  { value: "weighted", title: "By agreed weights", desc: "Shares in proportion to each person's weight." }
+]) }}
+{% endcall %}
+{% call step(3, "Who is sharing") %}
+{% call repeatableRows("members", "Add a person", min=2, max=20) %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="Person {n}"></legend>
+{{ field("f-members-{i}-name", "Name", maxlength=40) }}
+        <div data-weight-field hidden>
+{{ field("f-members-{i}-weight", "Weight", inputmode="numeric", hint="A whole number from 0 to 100", value="1") }}
+        </div>
+      </fieldset>
+{% endcall %}
+{% endcall %}
+{{ actionBar("Split the cost") }}
+{% endblock %}
+{% block result %}{{ tiles() }}{% endblock %}
+{% block breakdown %}{{ dataTable("result-table", "Who pays what", [{ key: "name", label: "Person" }, { key: "weight", label: "Weight", num: true }, { key: "share", label: "Pays", num: true }]) }}{% endblock %}
+{% block resultMethod %}<p class="result__method" id="result-method"></p>{% endblock %}
+{% block method %}<h2>How the split works</h2><p>Equal splits divide the cost by the number of people. Weighted splits divide it in proportion to each person's agreed weight. Amounts are worked out in the smallest unit of the currency, and any leftover pennies go to the largest remainders, so the shares always add up to the cost exactly.</p>{% endblock %}
+{% block example %}<h2>Worked example</h2>{% call workedExample("Example") %}<ol><li>A £100.00 cost, weights 2 and 1 (total 3).</li><li>Alex: 2 ÷ 3 × £100.00 = £66.67</li><li>Sam: 1 ÷ 3 × £100.00 = £33.33</li></ol>{% endcall %}{% endblock %}
+{% block faqs %}<h2>Questions</h2>{% call faqs() %}{% call faq("Where does the leftover penny go?") %}<p>To the person with the largest remainder, so the shares always add up to the cost exactly.</p>{% endcall %}{% call faq("Is anything I type sent anywhere?") %}<p>No. The calculation runs in your browser and nothing is stored or sent.</p>{% endcall %}{% endcall %}{% endblock %}

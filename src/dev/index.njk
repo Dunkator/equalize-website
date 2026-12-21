@@ -1,0 +1,151 @@
+---
+permalink: /dev/
+seo:
+  title: "Dev gallery: framework components | Equalize"
+  description: "Development-only gallery of every framework component and state, for review before Wave 1. Built only with EQUALIZE_DEV=1, never on Vercel or in production."
+  h1: "Framework gallery"
+release: { status: preview }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, currencySelect, radioCards, checkboxList, moreOptions, actionBar, callout, workedExample, faqs, faq %}
+{% from "components/cards.njk" import toolCard, guideCard, inlineToolCard %}
+{% extends "layouts/base.njk" %}
+{#- Dev gallery (plan step 9). Static renderings of every component and state,
+    for founder review, the keyboard and screen-reader pass, and axe in the
+    Playwright suites. Behaviour lives on the fixture tool. Never built on
+    Vercel (src/dev is ignored unless EQUALIZE_DEV=1 outside Vercel). -#}
+{% block main %}
+<main id="main" class="container" data-layout="gallery">
+  <div class="page-head">
+    <p class="eyebrow">Development only</p>
+    <h1 class="page-title">{{ seo.h1 }}</h1>
+    <p class="lede">Every shared component and state, rendered from the real macros and stylesheets. Behaviour (errors, results, stale, exports, print) is on the fixture tool.</p>
+  </div>
+
+  <section class="edu prose measure" aria-labelledby="g-pages">
+    <h2 id="g-pages">Fixture pages</h2>
+    <ul>
+      <li><a href="/dev/tools/fixture-split/">Shared cost splitter fixture</a>: the working reference tool (money core, CSV, copy, print)</li>
+      <li><a href="/dev/tools/fixture-rota/">Chore rota fixture</a>: chores category, independent print formats</li>
+      <li><a href="/dev/tools/">Tools hub fixture</a> and <a href="/dev/guides/">guides hub fixture</a></li>
+      <li><a href="/dev/guides/fixture-split-guide/">Guide fixture</a>: contents, key points, inline tool card, sources</li>
+      <li>Preview-only pages (built with <code>EQUALIZE_PREVIEW=1</code>): <a href="/dev/tools/fixture-preview/">preview tool fixture</a>, <a href="/dev/guides/fixture-rota-guide/">preview guide fixture</a></li>
+    </ul>
+  </section>
+
+  <section class="workspace" aria-labelledby="g-form">
+    <h2 id="g-form">Form components</h2>
+    <div class="notice">{% icon "lock" %}<p>{{ nav.privacyNotice }}</p></div>
+    {% call step(1, "Fields") %}
+    <div class="fgrid">
+{{ moneyField("g-amount", "Amount", hint="For example 1250.50") }}
+{{ currencySelect("g-currency", currencies) }}
+    </div>
+    <div class="fgrid">
+{{ field("g-text", "Text field", hint="A hint linked with aria-describedby") }}
+{{ field("g-date", "Date field", type="date", optional=true) }}
+    </div>
+{{ selectField("g-select", "Select field", [{ value: "a", label: "First option", selected: true }, { value: "b", label: "Second option" }]) }}
+    {% endcall %}
+    {% call step(2, "Choices") %}
+{{ radioCards("g-method", "Radio cards", [{ value: "a", title: "Equally", desc: "Everyone pays the same.", checked: true }, { value: "b", title: "By income", desc: "In proportion to income." }]) }}
+{{ checkboxList("g-checks", "Checkbox list", [{ value: "a", label: "Kitchen", checked: true }, { value: "b", label: "Bathroom" }, { value: "c", label: "Living room" }]) }}
+    {% call moreOptions("Rounding and labels") %}
+{{ field("g-more", "A less common setting", optional=true) }}
+    {% endcall %}
+    {% endcall %}
+    {% call step(3, "Error states") %}
+    <div class="esum" tabindex="-1" aria-labelledby="g-esum-title">
+      <h3 class="esum__title" id="g-esum-title">{% icon "error" %}There is a problem</h3>
+      <ul><li><a href="#g-error">Enter the total cost.</a></li></ul>
+    </div>
+    <div class="field field--error">
+      <label class="field__label" for="g-error">Total cost</label>
+      <p class="ferr" id="g-error-msg">{% icon "error" %}<span>Enter the total cost.</span></p>
+      <div class="money"><span class="money__unit" aria-hidden="true">£</span><input class="input" id="g-error" type="text" inputmode="decimal" aria-invalid="true" aria-describedby="g-error-msg" autocomplete="off"></div>
+    </div>
+    <ul class="rows" role="list">
+      <li class="row-card">
+        <fieldset class="row-card__fields"><legend class="sr-only">Person 1</legend>
+{{ field("g-row-name", "Name", value="Alex") }}
+{{ field("g-row-weight", "Weight", value="2", inputmode="numeric") }}
+        </fieldset>
+        <button class="btn btn-secondary btn-sm row-card__remove" type="button" aria-label="Remove Alex">{% icon "close" %}Remove</button>
+      </li>
+    </ul>
+    <button class="btn btn-link rows-add" type="button">{% icon "plus" %}Add a person</button>
+    {% endcall %}
+{{ actionBar("Calculate") }}
+  </section>
+
+  <section class="result is-stale" aria-labelledby="g-result">
+    <h2 class="result__title" id="g-result">Result components</h2>
+    <p class="rstatus">£1,250.50 split by agreed weights between 2 people.</p>
+    <p class="stale">{% icon "refresh" %}<span>Your entries have changed. Recalculate to update this result.</span></p>
+    <div class="result__body">
+      <ul class="tiles" role="list">
+        <li class="tile tile--total"><span class="tile__label">Total cost</span><span class="tile__value">£1,250.50</span><span class="tile__note">British pound</span></li>
+{%- for person in [["Alex", "£833.67", 1], ["Sam", "£416.83", 2], ["Zoë Ünal", "£0.00", 3], ["Priya", "£0.00", 4]] %}
+        <li class="tile tile--person mc-{{ person[2] }}"><span class="tile__label">{{ person[0] }}</span><span class="tile__value">{{ person[1] }}</span><span class="tile__note">Hue {{ person[2] }}</span></li>
+{%- endfor %}
+      </ul>
+      <div class="table-wrap" role="region" aria-labelledby="g-table-caption" tabindex="0">
+        <table class="data stack">
+          <caption id="g-table-caption">Data table (stacks below 640 px)</caption>
+          <thead><tr><th scope="col">Person</th><th scope="col" class="num">Weight</th><th scope="col" class="num">Pays</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-label="Person">Alex</th><td class="num" data-label="Weight">2</td><td class="num" data-label="Pays">£833.67</td></tr>
+            <tr><th scope="row" data-label="Person">&lt;b&gt;Sam&lt;/b&gt;</th><td class="num" data-label="Weight">1</td><td class="num" data-label="Pays">£416.83</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td class="num"></td><td class="num" data-label="Pays">£1,250.50</td></tr></tfoot>
+        </table>
+      </div>
+      <ol class="transfers" aria-label="Payments"><li>Sam pays Alex <strong>£12.50</strong></li><li>Priya pays Alex <strong>£7.25</strong></li></ol>
+      <ol class="agenda" aria-label="Schedule"><li><span class="agenda__date">Monday 4 January</span>Kitchen wipe-down</li><li><span class="agenda__date">Tuesday 5 January</span>Bins out</li></ol>
+{% call callout("tip", "Tip") %}<p>Callouts carry an icon and a label word, never colour alone.</p>{% endcall %}
+{% call callout("note", "Note") %}<p>A note callout.</p>{% endcall %}
+{% call callout("warning", "Things to check") %}<ul><li>A warning callout with a list.</li></ul>{% endcall %}
+    </div>
+    <div class="export">
+      <button class="btn btn-secondary btn-sm" type="button">{% icon "print" %}Print or save as PDF</button>
+      <button class="btn btn-secondary btn-sm" type="button" disabled>{% icon "download" %}Download CSV (disabled)</button>
+      <button class="btn btn-secondary btn-sm" type="button">{% icon "copy" %}Copy summary</button>
+      <p class="export__note">Download or print your result before closing this page.</p>
+    </div>
+{%- set bridgeCopy = bridge["bill-split"] %}
+    <aside class="bridge" aria-labelledby="g-bridge-title">
+      <img src="/images/brand/equalize-logo-64.png" alt="" width="40" height="40">
+      <div>
+        <h3 class="bridge__title" id="g-bridge-title">{{ bridgeCopy.heading }}</h3>
+        <p>{{ bridgeCopy.explanation }} {{ bridgeCopy.closing }}</p>
+        <span class="bridge__fine">{{ bridgeCopy.reassurance }}</span>
+      </div>
+      <a class="btn btn-outline btn-sm" href="#get-equalize">{{ bridgeCopy.action }}</a>
+    </aside>
+  </section>
+
+  <section class="edu prose measure" aria-labelledby="g-edu">
+    <h2 id="g-edu">Education and guide components</h2>
+    <section class="keypoints" aria-labelledby="g-key"><h3 class="keypoints__title" id="g-key">Key points</h3><ul><li>Three to five short points.</li><li>Plain English.</li><li>No statistics without a source.</li></ul></section>
+{% call workedExample("Worked example") %}<ol><li>A £100.00 cost, weights 2 and 1.</li><li>Alex: £66.67; Sam: £33.33.</li></ol>{% endcall %}
+{{ inlineToolCard(toolsReleased | toolById("fixture-split")) }}
+{% call faqs() %}{% call faq("A question?") %}<p>An answer, in a native details element.</p>{% endcall %}{% endcall %}
+    <p><button class="btn btn-primary" type="button">Primary</button> <button class="btn btn-secondary" type="button">Secondary</button> <button class="btn btn-primary" type="button" disabled>Disabled</button> <a class="btn btn-link" href="#main">Link button</a></p>
+  </section>
+
+  <section class="related" aria-labelledby="g-cards">
+    <h2 id="g-cards">Cards</h2>
+    <ul class="cards" role="list">
+{%- for t in toolsReleased | head(2) %}
+      <li>{{ toolCard(t, contentSchema.capabilityLabels) }}</li>
+{%- endfor %}
+{%- for g in guidesReleased | head(1) %}
+      <li>{{ guideCard(g) }}</li>
+{%- endfor %}
+    </ul>
+  </section>
+</main>
+{%- set appVariant = "general" %}
+{%- set appNewTab = false %}
+{%- set appPlacement = "gallery" %}
+{% include "partials/app-section.njk" %}
+{% endblock %}

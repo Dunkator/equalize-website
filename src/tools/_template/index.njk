@@ -1,0 +1,69 @@
+---
+# Copy this folder to src/tools/<slug>/ and fill in every field (see README.md).
+# The schema lives in src/_data/contentSchema.js; the build refuses a page that
+# breaks it, and names the field. Keep the release status draft until the page
+# is ready for review.
+permalink: /tools/your-tool-slug/           # final URL; never change it after release
+type: tool
+release: { status: draft }                  # draft → preview → released (founder approves release)
+editorial: { published: 2026-12-21, reviewed: 2026-12-21 }   # real dates, never future; reviewed shows as "Last reviewed"
+seo:
+  title: "Your Tool Name: What It Answers | Equalize"           # 30–65 characters
+  description: "One or two plain sentences that say what the tool works out, for whom, and what you get at the end, such as a breakdown to print or download."  # 120–160 characters
+  h1: "Your Tool Name"
+  primaryIntent: "your tool search phrase"  # unique across all pages
+lede: "One sentence under the H1: what the tool does and what you get."
+tool:
+  id: your-tool                             # unique; used by related and guides lists
+  category: money                           # money | chores (src/_data/categories.js)
+  icon: receipt                             # a name from src/_data/icons.js
+  question: "The question this tool answers?"
+  capabilities: [print, csv, copy]          # only what it offers: print, csv, copy, blank-template, rotation
+  kind: calculator                          # calculator | generator | checklist | tracker | list
+  owner: claude                             # claude | codex: who maintains tool.js and messages.js
+  core: money                               # money | household | batch2
+  related: []                               # tool ids, released ones are shown
+  guides: []                                # guide ids that explain this tool
+  bridge: bill-split                        # a key from src/_data/bridge.js
+  csvFilename: your-tool.csv                # lowercase words and hyphens, .csv
+  workspaceLabel: "Calculator"
+  # print: { descriptor: "Short title", formats: [...] }  # only for tools with print layouts that differ
+hub: { order: 100 }                         # position on the /tools/ hub
+---
+{#- Copy-me tool page (plan §3, §4). This folder is never built. Every region
+    outside these blocks (breadcrumb, notices, error summary, result heading,
+    stale banner, export bar, app bridge, related tools, JSON-LD) comes from
+    layouts/tool.njk and the front matter; do not add them here.
+    Working reference: src/dev/tools/fixture-split/ (EQUALIZE_DEV=1 npm run dev). -#}
+{% from "components/form.njk" import step, field, moneyField, currencySelect, repeatableRows, actionBar, tiles, dataTable, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{#- Form: numbered steps of component macros. Field ids are "f-" + the core's
+    input path, so core errors land on the right field. -#}
+{% block workspace %}
+{% call step(1, "The cost") %}
+<div class="fgrid">
+{{ moneyField("f-total", "Total cost", hint="For example 1250.50") }}
+{{ currencySelect("f-currency", currencies) }}
+</div>
+{% endcall %}
+{% call step(2, "Who is sharing") %}
+{% call repeatableRows("members", "Add a person", min=2, max=20) %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="Person {n}"></legend>
+{{ field("f-members-{i}-name", "Name", maxlength=40) }}
+      </fieldset>
+{% endcall %}
+{% endcall %}
+{{ actionBar("Calculate") }}
+{% endblock %}
+
+{#- Result: empty containers that tool.js fills with text only. -#}
+{% block result %}{{ tiles() }}{% endblock %}
+{% block breakdown %}{{ dataTable("result-table", "Who pays what", [{ key: "name", label: "Person" }, { key: "share", label: "Pays", num: true }]) }}{% endblock %}
+{% block resultMethod %}<p class="result__method" id="result-method"></p>{% endblock %}
+
+{#- Education: method, a worked example and FAQs are required before release. -#}
+{% block method %}<h2>How it works</h2><p>Explain the method in plain English: what is divided, by what, and how rounding works.</p>{% endblock %}
+{% block example %}<h2>Worked example</h2>{% call workedExample("Example") %}<ol><li>The inputs.</li><li>Each step of the working.</li><li>The result.</li></ol>{% endcall %}{% endblock %}
+{% block faqs %}<h2>Questions</h2>{% call faqs() %}{% call faq("A question people really ask?") %}<p>A short, direct answer.</p>{% endcall %}{% endcall %}{% endblock %}

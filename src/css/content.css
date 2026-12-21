@@ -155,7 +155,10 @@ img { height: auto; }
 .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
 .fgrid--money { grid-template-columns: minmax(0, 1.6fr) minmax(7.5rem, 0.8fr) minmax(0, 1fr); }
 .fgrid--one { grid-template-columns: 1fr; }
+/* Stacked groups inside a step (grids, single fields, row lists, More options) keep the grid gap. */
+.wstep > :is(.fgrid, .field, .rows-group, .more) + :is(.fgrid, .field, .rows-group, .more) { margin-top: var(--space-4); }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+fieldset.field { margin: 0; padding: 0; border: 0; }
 .field__label, .group-label { font-size: 0.9375rem; font-weight: 600; color: var(--text); line-height: 1.4; }
 .field__optional { font-weight: 400; color: var(--text-light); }
 .hint { font-size: 0.875rem; line-height: 1.45; color: var(--text-light); }
@@ -197,6 +200,8 @@ img { height: auto; }
   padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
 }
 .row-card__remove { justify-self: start; }
+/* A row's fields in a fieldset (legend "Person 2" for screen readers), spanning the card. */
+.row-card__fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .rows-add { margin-top: 10px; }
 
 .more { margin: 0 0 var(--space-5); border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
@@ -228,6 +233,7 @@ img { height: auto; }
 .result__title { font-size: 1.5rem; letter-spacing: -0.02em; }
 .result__title:focus { outline: none; }
 .result__title:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.result__method { margin-top: var(--space-4); font-size: 0.9375rem; color: var(--text-body); }
 .rstatus { margin-top: var(--space-1); font-size: 0.9375rem; color: var(--text-muted-strong); }
 .stale {
   display: flex; gap: 10px; align-items: center; margin: var(--space-4) 0 0; padding: 10px 14px;
@@ -427,6 +433,7 @@ table.compare thead th { background: var(--bg); }
   table.data.stack tr { margin-bottom: 10px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
   table.data.stack td, table.data.stack th { display: flex; justify-content: space-between; gap: var(--space-3); padding: 8px 0; border-bottom: 1px solid var(--border-light); text-align: right; }
   table.data.stack td:last-child { border-bottom: 0; }
+  table.data.stack td:empty { display: none; }
   table.data.stack [data-label]::before { content: attr(data-label); font-weight: 600; color: var(--text-muted-strong); text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {

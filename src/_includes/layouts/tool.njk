@@ -81,7 +81,7 @@
       <button class="btn btn-secondary btn-sm" type="button" data-action="print" disabled>{% icon "print" %}Print or save as PDF</button>
 {%- endif %}
 {%- if "csv" in caps %}
-      <button class="btn btn-secondary btn-sm" type="button" data-action="csv" disabled>{% icon "download" %}Download CSV</button>
+      <button class="btn btn-secondary btn-sm" type="button" data-action="csv" data-filename="{{ tool.csvFilename }}" disabled>{% icon "download" %}Download CSV</button>
 {%- endif %}
 {%- if "copy" in caps %}
       <button class="btn btn-secondary btn-sm" type="button" data-action="copy" disabled>{% icon "copy" %}Copy summary</button>

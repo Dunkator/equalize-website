@@ -78,7 +78,8 @@ function privacyIssues(relPath, source) {
   if (/\bclipboard\s*\.\s*writeText\b/.test(source) && relPath !== 'js/ui/copy.js') issues.push('clipboard.writeText outside js/ui/copy.js');
   return issues;
 }
-const SCANNED_DIRS = ['js/ui', 'js/adapters', 'js/core', 'tools'];
+// src/dev/ holds the reference fixture tool, which follows the same rules as real tools.
+const SCANNED_DIRS = ['js/ui', 'js/adapters', 'js/core', 'tools', 'dev'];
 
 /* ---------- Budgets (plan §13), gzip via zlib ---------- */
 const gzipSize = buf => zlib.gzipSync(buf, { level: 9 }).length;
