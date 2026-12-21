@@ -2,15 +2,28 @@
 
 21 December 2026. Written from Wave 1: Claude's rent split calculator (the
 reference money tool) and Codex's household chores checklist (the reference
-household tool). Both are founder-approved. **Finalised at the Wave 2
-readiness checkpoint** (`docs/w05-wave2-readiness.md`), after the combined
-integration, D-2 minification, CR-5, CR-6 and the currency-select fix. Read
-this before building any of the remaining ten tools. It does not authorise
-building them.
+household tool). Both are founder-approved. **Final for all ten teams at the
+common base `w05-parallel-base`** (`docs/w05-parallel-base.md`). That base
+includes:
 
-Team assignments, ports and the dispatch steps are in
-`docs/w07-financial-team-briefs.md` (five money teams, Claude side) and
-`docs/w06-household-agent-briefs.md` (five household teams, Codex side).
+- the combined integration;
+- D-2 minification;
+- Codex's CR-5 (approved);
+- CR-6;
+- the currency-select fix;
+- Codex's household briefs (§11–§12).
+
+Read this before building any of the remaining ten tools. It does not
+authorise building them.
+
+The ten teams, their ports and the dispatch rules are in §11. Each team also
+gets its own brief:
+
+- `docs/w07-financial-team-briefs.md` (five money teams, Claude side);
+- `docs/w06-household-agent-briefs.md` (five household teams, Codex side).
+
+Where a brief and this playbook differ, this playbook wins. It is the later
+document and reconciles the two.
 
 It sits on top of, and does not replace:
 
@@ -210,7 +223,7 @@ assume minified files.
   - develop against your own spec only
     (`npx playwright test tests/e2e/tools/<slug>.spec.cjs` after
     `node scripts/build-e2e.cjs`);
-  - run the full suite once, at your checkpoint, with `--workers=2`.
+  - run the full suite once, at your checkpoint (worker count per §11).
 
   The integrator runs combined suites at `--workers=4`. Keep any single test
   well inside 60 s.
@@ -221,8 +234,13 @@ assume minified files.
 
 ## 9. Before asking for review
 
-1. `npm test` and `npm run test:e2e` green.
-2. `node scripts/check-ownership.cjs <base-tag> HEAD --owner <claude|codex> --tool <slug>` clean.
+1. `npm test` green, and `npm run test:e2e` green (worker count per §11).
+2. Ownership and whitespace clean, with your work committed locally:
+   ```
+   git diff --check w05-parallel-base HEAD
+   node scripts/check-ownership.cjs w05-parallel-base HEAD --owner <claude|codex> --tool <slug>
+   git status --short       # nothing of yours left uncommitted
+   ```
 3. **Release rehearsal** (automatic in `npm test`: `tests/framework/rehearsal.test.cjs`).
    Every preview tool and guide must build as released, appear on its hub and in the
    sitemap, and fit the budgets. To look at it yourself:
@@ -260,3 +278,146 @@ assume minified files.
   pages entirely.
 - Measure UI in every engine at every width: the currency select was cut
   short at all ten widths checked, and a single screenshot width had hidden it.
+
+## 11. The ten teams
+
+
+**Common base for every team: tag `w05-parallel-base`.** The integrator
+supplies the tag and its full SHA together. Never base work on any of these:
+
+- a moving branch (`w05/framework`);
+- an earlier tag (`w05-wave1-integrated`, or `w05-wave2-base`, which is the
+  readiness checkpoint and is superseded as a base);
+- a Wave 1 or CR-5 branch.
+
+| Slug | Owner | Category | Spec and acceptance | Branch and worktree | E2E pair | Evidence | Record |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `split-bills-by-income` | Claude | money | P01 C2, I1–I7 | `w07/<slug>`, `.local/<slug>` | 4410–4411 | 4412 | `docs/w07-<slug>.md` |
+| `shared-expense-splitter` | Claude | money | P01 C3, S1–S8 | same pattern | 4420–4421 | 4422 | same |
+| `household-bills-calculator` | Claude | money | P04 C3, F01–F04, H01, X01 | | 4430–4431 | 4432 | |
+| `grocery-budget-calculator` | Claude | money | P04 C1, G01–G14, X01 | | 4440–4441 | 4442 | |
+| `monthly-bill-tracker` | Claude | money | P04 C2, B01–B07, X01 | | 4450–4451 | 4452 | |
+| `cleaning-schedule-generator` | Codex | chores | P01 C5, L1–L8 | `w06/<slug>`, `.local/<slug>` | 4510–4511 | 4512 | `docs/w06-<slug>.md` |
+| `chore-chart-generator` | Codex | chores | P01 C4, H1–H8 | same pattern | 4520–4521 | 4522 | same |
+| `mental-load-checklist` | Codex | organisation | P04 C4, M01–M03 | | 4530–4531 | 4532 | |
+| `printable-shopping-list` | Codex | shopping | P04 C5, S01–S03 | | 4540–4541 | 4542 | |
+| `first-apartment-checklist` | Codex | organisation | P04 C6, A01–A03 | | 4550–4551 | 4552 | |
+
+Two sets of fixture IDs look alike. Settlement's S1–S8 (P01) and
+shopping's S01–S03 (P04) are different fixtures. Name the spec when quoting
+one.
+
+**Rules for every team**, money or household:
+
+- **Paths.** Write only these:
+  - `src/tools/<slug>/**` (and a commissioned `guide.njk`);
+  - `tests/e2e/tools/<slug>.*` (spec and scenarios);
+  - your record.
+
+  The scoped ownership check (§9) proves it. Codex's brief predates
+  `--tool`; use it anyway.
+- **Ports.** Set `EQUALIZE_E2E_PORT` and `EQUALIZE_EVIDENCE_PORT` in every
+  session. Check they are free first. Never stop a process you did not start.
+- **Test load.** Up to ten suites share one machine.
+  - While developing, run only your own spec, after
+    `node scripts/build-e2e.cjs`.
+  - At your checkpoint, run the full suite once. Use `--workers=4` when you
+    have a turn (no other team's full suite running), otherwise
+    `--workers=2`. Record which.
+  - Run the evidence script after the suite, not alongside it.
+  - Never skip or loosen a failing test for throughput.
+- **Change requests.** Shared needs go to the owner:
+  - Claude owns the framework, adapters, build, discovery and dependencies;
+  - Codex owns the cores and `tests/core/**`.
+
+  Write each one up in your record with a reproducer, the expected result,
+  the fixtures affected, the interface you propose and how urgent it is. The
+  coordinator numbers it (**CR-7 is next**). Carry on with independent work
+  meanwhile.
+- **Stop at the local checkpoint.** Stay `preview`. No push, merge,
+  publication dates, deployment or analytics change.
+- **Cross-review before integration.**
+  - Codex reviews money reconciliation in each money tool.
+  - Claude reviews each household tool's integration: framework use,
+    accessibility, privacy and print. Dates and recurrence stay Codex's
+    domain.
+- **Integration.** Claude merges one team at a time, with a merge commit,
+  verified as at the readiness checkpoint.
+  - The Batch 2 order follows P04 E: household bills and first apartment
+    first, then grocery and shopping list, then the bill tracker and mental
+    load.
+  - Batch 1 tools integrate as they pass review.
+
+**Calendar views.** These specs ask for a desktop calendar beside the agenda:
+
+- cleaning schedule (P01 C5);
+- bill tracker (P04 C2);
+- chore chart (weekly grid).
+
+The W04 founder decisions (§5) deferred calendar grid views, and the agenda
+list is the approved primary view. The framework provides:
+
+- the agenda list (`agendaList`, `.agenda`);
+- the responsive data table in a labelled, focusable scroll region
+  (`dataTable`);
+- the print month grid (`p.month`) and landscape pages (`p.doc({ landscape: true })`).
+
+A shared **screen** month calendar waits for a founder decision (D-6 in
+`docs/w05-parallel-base.md`). Until then, build the agenda first, and put any
+weekly grid in a `dataTable` region. Do not write tool CSS for a calendar.
+
+## 12. Household tools (from Codex's briefs)
+
+Codex's household briefs (`docs/w06-household-agent-briefs.md`) hold each
+household assignment. These are the rules that apply to every household
+tool, carried into this playbook. The household reference is the chores
+checklist, with its Direction B printout as the print benchmark
+(`docs/w06-wave1-household-approval.md`).
+
+- **Core.** Use `../../js/core/household/index.mjs` through `runCore` with
+  `CORE_VERSIONS.household`, surfacing field paths and warnings with your
+  own messages. Never re-implement validation, identity, grouping,
+  recurrence or assignment in the page. Build display, CSV and print from
+  one validated snapshot.
+- **Batch 2 catalogues (CR-5).** Import only your own entry:
+  - mental load: `../../js/core/batch2/mental-load.mjs`;
+  - shopping: `shopping.mjs`;
+  - first apartment: `apartment.mjs`.
+
+  Check its `VERSION` against `CORE_VERSIONS.batch2`. Never import the
+  aggregate `index.mjs` or the money adapter.
+- **Catalogue records.** Keep frozen suggestions separate from editable
+  records, with stable source IDs and instance IDs. Preserve creation order
+  and references through edits, filters and sorting. Never key by label or
+  position.
+- **Protect the draft.**
+  - Give the recommended starter prominence; generating the result stays a
+    separate action.
+  - Confirm destructive resets, and repair dependent references explicitly.
+  - Relevant edits make the result stale and disable exports, including the
+    fallback copy and browser print shortcuts.
+  - Presentation filters update in place.
+- **Controls.**
+  - Use contextual names for repeated items.
+  - After add, remove and dialog close, put focus somewhere predictable.
+  - When a dialog is open, its errors are reachable inside it.
+  - Every colour and every dense visual layout has a text equivalent.
+- **Promotion and cards.** The household app copy is automatic (CR-6). Tie
+  guide cards to the example with `inlineToolCard` wording, link back from
+  the method section, and use registered ids only.
+- **Print (Direction B).**
+  - Use the shared primitives and a semantic print model, with one colour
+    meaning per page backed by text or symbols.
+  - Keep handwriting space and continuation headings.
+  - Test normal, long and maximum fixtures on A4 and Letter, in colour,
+    ink-saving and backgrounds-off output.
+  - Batch 2 print layouts without approved page targets need documented
+    proposals and example pages for design review.
+  - The checklist's page counts apply to that checklist only.
+- **Evidence and record.** Include:
+  - base and head SHAs and changed paths;
+  - fixture coverage;
+  - commands and pass, skip and fail counts;
+  - measured budgets;
+  - screenshots, page images and PDFs;
+  - manual gaps, deferred links and CRs.

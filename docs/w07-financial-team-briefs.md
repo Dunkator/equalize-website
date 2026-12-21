@@ -15,7 +15,7 @@ The coordinator dispatches both sets the same way.
 ## Before dispatch
 
 **Base.** Every team (money and household) starts from the same immutable
-tag, **`w05-wave2-base`**. The integrator gives each team the tag and its
+tag, **`w05-parallel-base`**. The integrator gives each team the tag and its
 full SHA. That commit already contains:
 
 - both approved Wave 1 references;
@@ -23,12 +23,14 @@ full SHA. That commit already contains:
 - CR-5 and its adapter switch;
 - CR-6;
 - the currency-select fix;
-- the ownership changes.
+- the ownership changes;
+- the final playbook, with Codex's household briefs incorporated.
 
 Never base work on any of these:
 
 - a moving branch, including `w05/framework`;
 - `w05-wave1-integrated`;
+- `w05-wave2-base` (the readiness checkpoint, superseded as a base);
 - a Wave 1 branch;
 - the CR-5 branch.
 
@@ -50,7 +52,7 @@ All five are in the `money` category. All are `owner: claude` and
 **Worktree** (the coordinator, after authorisation; PowerShell):
 
 ```powershell
-$tag  = 'w05-wave2-base'
+$tag  = 'w05-parallel-base'
 $base = '<full SHA from the integrator>'
 $slug = '<assigned slug>'
 if ((git rev-parse --verify "$tag^{commit}") -ne $base) { throw 'Check the common revision' }
@@ -77,7 +79,7 @@ $env:EQUALIZE_EVIDENCE_PORT = '<evidence port>'
   - `docs/w07-<slug>.md`.
 - Before every checkpoint, this must pass:
   ```
-  node scripts/check-ownership.cjs w05-wave2-base HEAD --owner claude --tool <slug>
+  node scripts/check-ownership.cjs w05-parallel-base HEAD --owner claude --tool <slug>
   ```
 - Never edit any of these:
   - a shared file (framework, adapters, CSS, data, layouts, scripts, build,
@@ -179,7 +181,7 @@ Copy patterns, not files: never copy rent's adapter wholesale.
    ```
    npx playwright test tests/e2e/tools/<slug>.spec.cjs
    ```
-   Run the full suite once, at the checkpoint, with `--workers=2`.
+   Run the full suite once, at the checkpoint: `--workers=4` on your turn, `--workers=2` otherwise (playbook §11).
 
 ## Individual assignments
 

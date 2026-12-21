@@ -1,12 +1,14 @@
-# W05 — Session handover (21 December 2026, Wave 2 readiness checkpoint)
+# W05 — Session handover (21 December 2026, final common base for the tool teams)
 
 For a fresh Claude session on equalizeapp.com.
 
-**Wave 1 is integrated, the pre-Wave-2 framework work is done, and the trunk
-is at the integrated parallel-development readiness checkpoint.** The base
-is tag **`w05-wave2-base`** (the commit that adds this file).
+**Wave 1 is integrated, the pre-Wave-2 framework work is done, Codex's CR-5
+is approved and integrated, and the playbook covers all ten teams.** The
+common base for every tool team is tag **`w05-parallel-base`** (the commit
+that adds this version of this file).
 
-Read this, then [`w05-wave2-readiness.md`](w05-wave2-readiness.md). The
+Read this, then [`w05-parallel-base.md`](w05-parallel-base.md), then
+[`w05-wave2-readiness.md`](w05-wave2-readiness.md) for the detail. The
 previous handover (the Wave 1 review checkpoint) is in this file's Git
 history at `1fb62c9`.
 
@@ -50,7 +52,8 @@ history at `1fb62c9`.
 | Ref | Commit | State |
 | --- | --- | --- |
 | Production / `origin/main` | `2d1c504` | Live site. W02/W03 not merged. |
-| **`w05/framework`** (trunk) | tag **`w05-wave2-base`**; **`origin` has `f6ba85d`** | Integrated and ready. Local. |
+| **`w05/framework`** (trunk) | tag **`w05-parallel-base`**; **`origin` has `f6ba85d`** | Final common base. Local. |
+| tag `w05-wave2-base` | `aaf2ab5` | Readiness checkpoint; superseded as a base |
 | tag `w05-wave1-integrated` | `dbbba69` | Wave 1 combined integration (rent + household) |
 | `w05/wave1-rent-split` | `1fb62c9` | Merged into the trunk (fast-forward) |
 | `w06/wave1-household` | `637ad9e` | Merged (`1425056`) |
@@ -71,7 +74,8 @@ history at `1fb62c9`.
 | `d4ba2e2` | Ownership for parallel teams |
 | `009b06c` | Merge: Codex's CR-5 |
 | `7865792` | CR-5 adapter switch |
-| this commit | Readiness record, playbook, financial briefs, this handover; tag `w05-wave2-base` |
+| `aaf2ab5` | Readiness record, playbook, financial briefs; tag `w05-wave2-base` |
+| this commit | CR-5 approval record, playbook with Codex's household briefs, final base record; tag `w05-parallel-base` |
 
 ## 3. Decisions in force
 
@@ -80,6 +84,7 @@ history at `1fb62c9`.
   - [`w05-phase1-approval.md`](w05-phase1-approval.md);
   - the fifteen framework decisions;
   - analytics disabled in development.
+- **CR-5 (21 Dec):** Codex's implementation approved by the founder; integrated at `20d250a`.
 - **D-1 (21 Dec):** rent calculator, guide, printables, tools hub and guides
   hub approved after independent founder browser review.
 - **D-2 (21 Dec):** build-time minification approved and done (esbuild
@@ -111,24 +116,25 @@ Details in [`w05-wave2-readiness.md`](w05-wave2-readiness.md) §2:
 
 | # | Item | Recommendation | State |
 | --- | --- | --- | --- |
-| **D-4** | Authorise ten parallel tool teams from `w05-wave2-base` | Authorise. Five money teams ([`w07-financial-team-briefs.md`](w07-financial-team-briefs.md)) and five household teams ([`w06-household-agent-briefs.md`](w06-household-agent-briefs.md)). | Founder |
-| **D-5** | Push `w05/framework` and `w05-wave2-base` for Linux CI and a protected Preview | Recommended before or with D-4: it proves esbuild and the combined trunk on Linux | Founder |
-| CR-5 | Batch 2 entry points | | **Done** |
+| **D-4** | Authorise ten parallel tool teams from `w05-parallel-base` | Authorise. Five money teams ([`w07-financial-team-briefs.md`](w07-financial-team-briefs.md)) and five household teams ([`w06-household-agent-briefs.md`](w06-household-agent-briefs.md)). | Founder |
+| **D-5** | Push `w05/framework` and `w05-parallel-base` for Linux CI and a protected Preview | Recommended before or with D-4: it proves esbuild and the combined trunk on Linux | Founder |
+| **D-6** | Shared screen month calendar (cleaning, bill tracker, chore chart weekly grid); deferred in W04 §5 | Approve one shared component, built while teams start (`w05-parallel-base.md` §4) | Founder |
+| CR-5 | Batch 2 entry points | | **Done; approved by the founder** |
 | CR-6 | App variant and card wording | Codex to migrate its two page-local copies (readiness §3) | **Done** |
 | Ownership widening | `tests/e2e/tools/<slug>.*` for Codex | | Done; for Codex's cross-review |
 | Next CR number | **CR-7** | The coordinator allocates for both team sets | |
 
 ## 6. When D-4 is authorised
 
-1. Give every team the tag `w05-wave2-base` and its full SHA
-   (`git rev-parse w05-wave2-base^{commit}`).
+1. Give every team the tag `w05-parallel-base` and its full SHA
+   (`git rev-parse w05-parallel-base^{commit}`). The rules are in playbook §11.
 2. Create worktrees and assign ports as in the two briefs:
    - money: `w07/<slug>` in `.local/<slug>`, ports 4410–4452;
    - household: `w06/<slug>`, ports 4510–4552.
 3. Each team works only in its own paths and stops at its local checkpoint.
    It must pass:
    ```
-   node scripts/check-ownership.cjs w05-wave2-base HEAD --owner <owner> --tool <slug>
+   node scripts/check-ownership.cjs w05-parallel-base HEAD --owner <owner> --tool <slug>
    ```
 4. The integrator merges one team at a time with a merge commit. Each merge
    is verified with:
@@ -159,7 +165,7 @@ Details in [`w05-wave2-readiness.md`](w05-wave2-readiness.md) §2:
 ```
 git status                     # expect only debug.log and w04.zip untracked
 git branch --show-current      # w05/framework
-git describe --tags            # w05-wave2-base (until new commits)
+git describe --tags            # w05-parallel-base (until new commits)
 git log --oneline -3 --all --author-date-order   # look for new Codex branches
 npm ci && npm test             # expect 326 pass, 0 fail, 0 todo
 npm run test:e2e -- --workers=4                  # expect 333 passed

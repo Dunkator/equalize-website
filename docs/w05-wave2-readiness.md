@@ -1,5 +1,7 @@
 # W05 — integrated parallel-development readiness checkpoint (Claude)
 
+> **Superseded as the team base** by tag `w05-parallel-base` ([`w05-parallel-base.md`](w05-parallel-base.md)). That tag adds the founder's approval of CR-5 and the playbook with Codex's household briefs incorporated. This record's verification still stands.
+
 21 December 2026. Trunk `w05/framework`, tag **`w05-wave2-base`** (this
 record's commit). **Local only.** Nothing pushed, merged to `main` or
 deployed. No further tool implementation has started.
