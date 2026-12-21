@@ -1,6 +1,6 @@
 # W05 — Phase 1 framework implementation plan
 
-Status: **plan for review. Not started.** This plan turns the approved W04
+Status: **approved 21 December 2026; in implementation on `w05/framework`.** Founder amendments are in [`w05-phase1-decision-review.md`](w05-phase1-decision-review.md) §0 and win over this plan: the B2 parity manifest, CI before the first release, "Food & shopping", guides before the first release, and the printable refinements. This plan turns the approved W04
 design ([`w04-founder-decisions.md`](w04-founder-decisions.md), which
 overrides [`w04-design-system-ia.md`](w04-design-system-ia.md)) and the tool
 specifications into a build plan:
@@ -68,8 +68,9 @@ Printable approval is needed before step 7 (§16), not before Phase 1 starts.
 **Not in Phase 1:**
 
 - any real tool page (wave 1 is Phase 2);
-- guide, comparison or product layouts (Phase 4 or later; the schema
-  reserves them, see §7);
+- guide, comparison or product layouts (the schema reserves them, see §7).
+  **Amended:** the guide layout and the first guides now come before the
+  first public release (P3), not in Phase 4;
 - hub search;
 - category pages;
 - OG image generation;

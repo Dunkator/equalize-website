@@ -1,11 +1,14 @@
 # W04-P03: premium printable design refinement
 
-> **Approved by the founder on 21 December 2026:** Direction B, cleaning
-> schedule as two landscape printouts, the ledger rule (10 expenses) with
-> "summary only", rose and slate, and the bills privacy wording in §4.2. This
-> document now supersedes section 3 of `w04-founder-decisions.md` where they
-> differ. The §7 limits still apply in production. Recorded in
-> `w05-phase1-decision-review.md`.
+> **Approved by the founder on 21 December 2026: Direction B,** with four
+> refinements from the independent visual review: simplify the repeated week
+> heading on the chore chart; keep the symbol legend on continuation pages;
+> simplify explanatory wording while keeping accurate privacy disclosures
+> (including when percentages are explicitly included); use spare space on
+> longer checklist pages for extra writing space. The two cleaning formats
+> are offered independently, with the monthly overview selected by default.
+> Where this document differs from section 3 of `w04-founder-decisions.md`,
+> it now supersedes it, as amended by `w05-phase1-decision-review.md` §0.
 
 Status: **design review checkpoint**. Prototype only. Nothing in `src/`, the
 calculation cores, analytics or deployment was changed. Not pushed, merged or

@@ -6,12 +6,30 @@ pushed, merged or deployed. This document follows
 newer work, read only through `git show` (`w06/batch2-foundations` up to
 `efca7f6`).
 
+## 0. Founder decisions, 21 December 2026 (Phase 1 authorised)
+
+**Approved:** A, B1–B5, P1–P6 and D1–D3, with these clarifications. Where
+they differ from the recommendations below, these win.
+
+| Item | Decision |
+| --- | --- |
+| **Phase 1** | Authorised. Reach the first shared framework checkpoint (F1) promptly, so Codex can start core integration in parallel. No production merge or deployment. |
+| **B2** | Keep strict parity verification against Git history wherever it is available. Clean and shallow checkouts must also be able to validate against a reviewed, checked-in hash manifest, without needing historical objects they don't have. |
+| **P6** | Introduce basic GitHub Actions CI **before the first public tool release**. Don't delay Phase 1 for elaborate CI. |
+| **D3** | Use **"Food & shopping"** for the household checklist group label (a core data change, owned by Codex). |
+| **SEO** | Keep the SEO amendments approved earlier, **including supporting guides alongside the first four tools.** The guide layout and its first guides therefore come before the first public release (P3), not in Phase 4. `/guides/` joins the parity gate's allowed prefixes (W04 §6: "and `/guides/` when approved"). |
+| **Printables** | **Direction B**, with the four refinements from the independent visual review: (1) simplify the repeated week heading on the chore chart; (2) keep the symbol legend on continuation pages; (3) simplify the explanatory wording while keeping accurate privacy disclosures, including when income percentages are explicitly included; (4) use spare space on longer checklist pages for useful extra writing space. **Cleaning schedule:** offer the two formats independently, with the monthly overview selected by default. |
+| **W03 evidence** | `CONFIRMED`, with the removed 163-byte element recorded (`w03/eleventy-parity` `107a6ed`). |
+
+The recommendations in §2–§4 below record what was proposed. They remain
+the reference for everything §0 does not change.
+
 ## 1. Recorded since the W05 checkpoint
 
 | Item | Outcome |
 | --- | --- |
 | W03 Preview verification | **Closed, founder accepted 21 Dec.** The only difference is Vercel's Preview-only feedback script, 163 bytes, on six HTML pages. Record: `docs/w03-preview-verification.md` on `w03/eleventy-parity` at `b63217a` (local). |
-| Premium printables (W04-P03) | **Approved:** Direction B with the agreed refinements. (1) Cleaning schedule as two landscape printouts, a monthly overview and a detailed schedule. (2) Settlement ledger on page 1 up to 10 expenses, an appendix beyond that, and "summary only" as an explicit choice that states what it leaves out. (3) Dusty rose and slate added, for eight hues. (4) The bills privacy wording in §4.2, both variants, with income percentages off by default. |
+| Premium printables (W04-P03) | **Approved: Direction B.** The refinements recorded here earlier were wrong; the correct ones are in §0. |
 | Codex's integration recommendation | **Received:** `docs/w06-integration-contract.md` (`efca7f6`). Reconciliation is in §2 B below. |
 | W06-P05 Batch 2 decisions | Four of five are recorded by Codex (`87133da`): 52-week grocery convention and wording, Nappies and Pet food added (207 suggestions), descriptive mental-load counts, and the 15-item Essentials starter. Category placement stays open (§3 D2). |
 
