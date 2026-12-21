@@ -27,8 +27,7 @@ export function buildPrint(model, choices = { options: [] }) {
     label: ESTIMATE, figure: money(model.annualised), unit: 'a year', note: count, noteIcon: 'receipt', factsLabel: 'On average',
     facts: [
       { icon: 'calendar', lead: `${money(model.monthly)} a month`, text: '(the estimate \u00f7 12)' },
-      { icon: 'calendar', lead: `${money(model.weekly)} a week`, text: '(the estimate \u00f7 52)' },
-      { icon: 'info', text: 'A planning estimate, not a calendar-year total' }
+      { icon: 'calendar', lead: `${money(model.weekly)} a week`, text: '(the estimate \u00f7 52)' }
     ]
   });
 
@@ -51,7 +50,7 @@ export function buildPrint(model, choices = { options: [] }) {
       summary,
       p.section({ icon: 'receipt', heading: 'Your bills', aside: `${count} \u00b7 amounts in ${model.currency}` }, table),
       pb.duo(method, pb.box({ icon: 'calendar', heading: 'Why it\u2019s an estimate' }, pb.para(CAVEAT))),
-      notes ? p.section({ icon: 'pencil', heading: 'Notes' }, p.lines(3)) : null,
+      notes ? p.section({ icon: 'pencil', heading: 'Notes' }, p.lines(2)) : null,
       p.endnote('Annualised with fixed factors (52, 26, 12, 4 and 1). Not a calendar-year total.'))]
   };
 }

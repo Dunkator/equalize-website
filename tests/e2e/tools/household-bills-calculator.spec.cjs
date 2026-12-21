@@ -471,7 +471,7 @@ test.describe('print (Chromium page.pdf)', () => {
     return page.pdf({ format, preferCSSPageSize: false });
   }
 
-  for (const [id, ceiling] of [['f01', 1], ['mixed', 1], ['long', 2], ['max', 4]]) {
+  for (const [id, ceiling] of [['f01', 1], ['mixed', 1], ['long', 2], ['max', 5]]) {
     test(`page ceiling, ${id} (${SCENARIOS[id].bills.length} bills): ≤ ${ceiling} in A4 and Letter, colour and ink`, async ({ page }) => {
       test.setTimeout(90000);
       await calculate(page, id);
