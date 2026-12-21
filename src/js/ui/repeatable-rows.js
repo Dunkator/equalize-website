@@ -57,21 +57,44 @@ export function createRows({ group, allocate, initial, labelOf, references, onCh
   };
   const label = (row, index) => (labelOf ? labelOf(row, index) : defaultLabel(row, index));
 
-  function renumber() {
-    rows().forEach((row, index) => {
-      for (const el of [row, ...$$('*', row)]) {
-        for (const attr of ['id', 'for', 'aria-describedby', 'aria-labelledby', 'name', 'data-path']) {
-          const key = 'pattern' + attr.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
-          if (el.dataset[key] === undefined && el.hasAttribute(attr) && PATTERN.test(el.getAttribute(attr))) el.dataset[key] = el.getAttribute(attr);
-          if (el.dataset[key] !== undefined) el.setAttribute(attr, fill(el.dataset[key], index));
-        }
-        if (el.dataset.text !== undefined) el.textContent = fill(el.dataset.text, index).replaceAll('{label}', label(row, index));
-      }
-      const remove = $('[data-row-remove]', row);
-      remove.setAttribute('aria-label', remove.dataset.removeLabel.replace('{label}', label(row, index)));
-      remove.hidden = rows().length <= min;
+  /* Numbering (CR-11). Ids, names and references only change for rows whose
+     position changed, so renumber(from) rewrites attributes from that index
+     on: the new row after an add, the rows after a removed one, none while
+     typing. Text labels and remove-button names are refreshed for every row
+     each time (cheap, and a tool's labelOf may depend on other rows). Before
+     this, every add rewrote every attribute of every row and re-queried the
+     row list per row: 200 rows took up to 34 s in WebKit. */
+  const ATTRS = ['id', 'for', 'aria-describedby', 'aria-labelledby', 'name', 'data-path'];
+  const KEYS = ATTRS.map(attr => 'pattern' + attr.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase()));
+
+  function numberAttributes(row, index) {
+    for (const el of [row, ...$$('*', row)]) {
+      ATTRS.forEach((attr, i) => {
+        const key = KEYS[i];
+        if (el.dataset[key] === undefined && el.hasAttribute(attr) && PATTERN.test(el.getAttribute(attr))) el.dataset[key] = el.getAttribute(attr);
+        if (el.dataset[key] !== undefined) el.setAttribute(attr, fill(el.dataset[key], index));
+      });
+    }
+  }
+
+  function numberText(row, index, removable) {
+    const name = label(row, index);
+    for (const el of [row, ...$$('[data-text]', row)]) {
+      if (el.dataset.text !== undefined) el.textContent = fill(el.dataset.text, index).replaceAll('{label}', name);
+    }
+    const remove = $('[data-row-remove]', row);
+    remove.setAttribute('aria-label', remove.dataset.removeLabel.replace('{label}', name));
+    remove.hidden = !removable;
+  }
+
+  function renumber(from = 0) {
+    const all = rows();
+    const removable = all.length > min;
+    all.forEach((row, index) => {
+      if (index >= from) numberAttributes(row, index);
+      numberText(row, index, removable);
     });
-    const full = rows().length >= max;
+    const full = all.length >= max;
     addButton.disabled = full;
     if (limitHint) limitHint.hidden = !full;
   }
@@ -91,7 +114,7 @@ export function createRows({ group, allocate, initial, labelOf, references, onCh
       }
     }
     list.append(row);
-    renumber();
+    renumber(rows().length - 1);
     if (focus) $('input, select, textarea', row)?.focus();
     return row;
   }
@@ -108,7 +131,7 @@ export function createRows({ group, allocate, initial, labelOf, references, onCh
     }
     const next = all[index + 1] || all[index - 1];
     row.remove();
-    renumber();
+    renumber(index);
     (next && $('input, select, textarea', next) || addButton).focus();
     announce(`${name} removed.`);
     if (onChange) onChange();
@@ -124,7 +147,7 @@ export function createRows({ group, allocate, initial, labelOf, references, onCh
     if (button) remove(button.closest('[data-row]'));
   });
   // Keep remove labels in step with typed names.
-  list.addEventListener('input', event => { if (event.target.matches('input[type=text]')) renumber(); });
+  list.addEventListener('input', event => { if (event.target.matches('input[type=text]')) renumber(Infinity); });
   // An untouched default is selected on focus, so typing replaces it. Safari
   // drops that selection when the click ends, so that one mouseup is cancelled.
   list.addEventListener('focusin', ({ target }) => {

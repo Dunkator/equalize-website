@@ -5,7 +5,7 @@
    case. Wide tables scroll inside their own labelled region, not the page. */
 'use strict';
 const { test, expect } = require('@playwright/test');
-const { open, splitState } = require('../helpers/site.cjs');
+const { open, splitState, wideFonts } = require('../helpers/site.cjs');
 
 const WIDTHS = [320, 375, 768, 1024, 1280];
 const SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
@@ -44,6 +44,7 @@ const truncatedSelects = page => page.evaluate(() => [...document.querySelectorA
 
 test('selects are never truncated, money grid included, at 320 to 1280 px', async ({ page }) => {
   await open(page, '/dev/');
+  await wideFonts(page); // stress: wider than Inter (CR-14)
   const found = {};
   for (const width of [...WIDTHS, 414, 640, 900, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -54,8 +55,9 @@ test('selects are never truncated, money grid included, at 320 to 1280 px', asyn
 });
 
 async function load(page, what) {
-  if (what === 'fixture result') return splitState(page, 'result', { names: ['Alexandria-Rose', 'Bartholomew'], weights: [2, 1], total: '1,234,567.89' });
-  return open(page, what);
+  if (what === 'fixture result') await splitState(page, 'result', { names: ['Alexandria-Rose', 'Bartholomew'], weights: [2, 1], total: '1,234,567.89' });
+  else await open(page, what);
+  await wideFonts(page); // stress: wider than Inter (CR-14)
 }
 
 for (const what of ['/dev/', 'fixture result', '/dev/tools/fixture-rota/', '/dev/guides/fixture-split-guide/']) {

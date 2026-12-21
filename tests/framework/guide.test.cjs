@@ -123,3 +123,24 @@ test('built guide fixtures: layout, contents, dates, structured data and gating'
     dev.cleanup();
   }
 });
+
+/* WCAG 1.4.10: a table in a tool or guide page always sits in a labelled, focusable scroll
+   region, so a wide table scrolls inside it instead of widening the page at 320 px and 200% text. */
+test('tables in tool and guide pages are wrapped in a labelled scroll region', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = path.join(__dirname, '..', '..', 'src', 'tools');
+  const bare = [];
+  for (const slug of fs.readdirSync(dir)) {
+    for (const file of ['index.njk', 'guide.njk']) {
+      const p = path.join(dir, slug, file);
+      if (!fs.existsSync(p)) continue;
+      const src = fs.readFileSync(p, 'utf8');
+      for (const m of src.matchAll(/<table\b/g)) {
+        const before = src.slice(Math.max(0, m.index - 200), m.index);
+        if (!/<div class="table-wrap" role="region" aria-labelledby="[^"]+" tabindex="0">\s*$/.test(before)) bare.push(`${slug}/${file}`);
+      }
+    }
+  }
+  assert.deepEqual(bare, []);
+});

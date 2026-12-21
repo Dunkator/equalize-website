@@ -22,6 +22,7 @@ export function buildPrint(model) {
         p.people(model.people.map(person => p.person({ hue: person.hue, name: person.name, amount: money(person.amount), note: person.weight === null ? 'Equal share' : `Weight ${person.weight}` })))),
       p.section({ icon: 'receipt', heading: 'Breakdown' },
         p.table({
+          compact: many > 8,
           columns: [{ label: 'Person' }, { label: 'Weight', num: true }, { label: 'Pays', num: true }],
           rows: model.people.map(person => [p.who(person), person.weight === null ? 'Equal' : String(person.weight), money(person.amount)]),
           total: ['Total', '', money(model.total)]

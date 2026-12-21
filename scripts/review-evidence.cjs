@@ -14,7 +14,7 @@
      print-*.pdf    A4 and US Letter, colour and ink-saving (Chromium PDF)
      print-*.png    the print view, as Chromium lays it out for A4
      index.md       what each file is, with PDF page counts
-   Google Fonts load if the network allows, as for a visitor.
+   Fonts: the production Inter, served locally exactly as in the e2e suites (CR-14), so page counts here and in the specs agree.
 
    Port: 4191 unless EQUALIZE_EVIDENCE_PORT is set. Parallel teams use their
    own (docs/w05-tool-playbook.md §9). A port already in use stops the run
@@ -25,6 +25,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { spawn, spawnSync } = require('node:child_process');
 const { chromium } = require('@playwright/test');
+const { fontResponse } = require('../tests/e2e/helpers/site.cjs');
 
 const REPO = path.resolve(__dirname, '..');
 const slug = process.argv[2];
@@ -66,8 +67,10 @@ async function open(browser, url, width) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.errors = errors;
+  await page.route(/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//, route => { const r = fontResponse(route.request().url()); return r ? route.fulfill(r) : route.abort(); });
   const res = await page.goto(BASE + url, { waitUntil: 'networkidle' });
   if (res.status() !== 200) throw new Error(`${url}: HTTP ${res.status()}`);
+  await page.evaluate(() => document.fonts.ready);
   return page;
 }
 

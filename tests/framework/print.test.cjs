@@ -157,3 +157,24 @@ test('built pages: primitives, icons, print root and assets on a dev build', () 
     dev.cleanup();
   }
 });
+
+/* CR-14: the e2e font fixture must stay in step with the production font link. */
+test('the e2e font fixture serves the exact Inter stylesheet production links to', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..', '..');
+  const base = fs.readFileSync(path.join(root, 'src/_includes/layouts/base.njk'), 'utf8');
+  const href = /href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/.exec(base)[1];
+  assert.equal(href, 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  const { fontResponse } = require('../e2e/helpers/site.cjs');
+  const css = fontResponse(href);
+  assert.equal(css.status, 200);
+  const urls = [...css.body.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
+  assert.ok(urls.length >= 2);
+  for (const url of new Set(urls)) {
+    const file = fontResponse(url);
+    assert.ok(file && file.body.subarray(0, 4).toString() === 'wOF2', url);
+  }
+  assert.ok(fs.existsSync(path.join(root, 'tests/fixtures/fonts/inter/OFL.txt')));
+  assert.equal(fontResponse('https://fonts.gstatic.com/s/other/v1/x.woff2'), null);
+});
