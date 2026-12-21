@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const { readFileSync } = require('node:fs');
 const { DEV, open, submit } = require('../helpers/site.cjs');
 const { axeViolations } = require('../helpers/axe.cjs');
-const { URL: tool, GUIDE, SCENARIOS: cases, fill, choose } = require('./mental-load-checklist.scenarios.cjs');
+const { URL: tool, GUIDE, SCENARIOS: cases, fill, choose, reveal } = require('./mental-load-checklist.scenarios.cjs');
 
 const print = page => page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
 const names = '[name=print-option][value=names]';
@@ -181,7 +181,57 @@ test('F15: named errors, no truncation and duplicate prevention in the modal', a
   await add(page, '  meal    PLANNING');
   await expect(page.locator('#editor #error-summary')).toContainText('already');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#tasks h3')).toHaveCount(7);
+  await expect(page.locator('#tasks [data-task-title]')).toHaveCount(7);
+});
+
+test('Mobile responsibility summaries keep progress, focus, choices and a current result', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await open(page, tool);
+  await expect(page.locator('h1')).toHaveText('Mental load checklist');
+  await expect(page).toHaveTitle('Mental Load Checklist for Household Responsibilities | Equalize');
+  await expect(page.locator('#tasks details[open]')).toHaveCount(1);
+  await expect(page.locator('#tasks select:visible')).toHaveCount(3);
+  const progress = page.locator('#selection');
+  const card = page.locator('#tasks > li').nth(1);
+  const summary = card.locator('summary');
+  await expect(progress).toContainText('0 of 18 stages reviewed');
+  await summary.press('Enter');
+  await expect(summary).toBeFocused();
+  await choose(page, 1, 'plan', [0]);
+  await expect(summary).toContainText('Choose people for Plan');
+  await expect(progress).toContainText('0 of 18 stages reviewed');
+  await summary.press('Enter');
+  await expect(card.locator('select').first()).toBeHidden();
+  await submit(page);
+  await expect(page.locator('#error-summary')).toBeFocused();
+  await page.locator('#error-summary a').press('Enter');
+  const plan = card.locator('[data-stage=plan]');
+  await expect(plan.locator('select')).toBeFocused();
+  await plan.locator('input').last().check();
+  await expect(summary).toContainText('1 of 3 stages reviewed · Plan');
+  await choose(page, 1, 'notice', 'no_owner_agreed');
+  await choose(page, 1, 'complete', 'not_applicable');
+  await expect(progress).toContainText('3 of 18 stages reviewed');
+  await summary.press('Enter');
+  await expect(summary).toContainText('3 of 3 stages reviewed');
+  await submit(page);
+  await expect(page.locator('#result-status')).toContainText('3 stages reviewed');
+  const figures = page.locator('#result-tiles li');
+  await expect(page.locator('#result-tiles .tile__value')).toHaveText(['15', '0', '1', '1', '1']);
+  // Five labelled counts share rows on a narrow phone instead of five stacked panels.
+  const lines = await figures.evaluateAll(nodes => new Set(nodes.map(n => n.offsetTop)).size);
+  expect(lines).toBeLessThan(5);
+  await summary.press('Enter');
+  await expect(plan.locator('input:checked')).toHaveCount(2);
+  await expect(page.locator('[data-action=print]')).toBeEnabled();
+  await expect(page.locator('#result-stale')).toBeHidden();
+  await card.getByRole('button', { name: /^Edit/ }).click();
+  await page.fill('#f-title', 'Restock the cupboard');
+  await page.click('#save-task');
+  await expect(card.getByRole('button', { name: 'Edit Restock the cupboard' })).toBeFocused();
+  await expect(summary).toContainText('3 of 3 stages reviewed');
+  await expect(plan.locator('input:checked')).toHaveCount(2);
+  await expect(page.locator('#result-stale')).toBeVisible();
 });
 
 test('F10: keyboard error recovery, editing, generation, reset and focus', async ({ page }) => {
@@ -213,7 +263,7 @@ test('F10: keyboard error recovery, editing, generation, reset and focus', async
   await expect(page.locator(reset)).toBeFocused();
   await page.keyboard.press('Enter');
   await page.click(yes);
-  await expect(page.locator('#tasks h3')).toHaveText(cases.M01.starters);
+  await expect(page.locator('#tasks [data-task-title]')).toHaveText(cases.M01.starters);
   await expect(page.locator(names)).not.toBeChecked();
   await expect(page.locator('#f-members-0-name')).toBeFocused();
   await expect(page.locator('#result')).toBeHidden();
@@ -253,7 +303,7 @@ async function download(page) {
 
 test('M01: six starters, catalogue union, search, source identity and edited choices', async ({ page }) => {
   await open(page, tool);
-  await expect(page.locator('#tasks h3')).toHaveText(cases.M01.starters);
+  await expect(page.locator('#tasks [data-task-title]')).toHaveText(cases.M01.starters);
   await expect(page.locator('#tasks select')).toHaveCount(18);
   await expect(page.locator('#tasks select option:checked')).toHaveText(Array(18).fill('Unreviewed'));
   await choose(page, 0, 'notice', 1);
@@ -267,11 +317,11 @@ test('M01: six starters, catalogue union, search, source identity and edited cho
   await page.fill('#f-search', 'school');
   await page.check('#f-mental-school-travel');
   await page.fill('#f-search', 'missing term');
-  await expect(page.locator('#tasks h3').last()).toContainText('school');
+  await expect(page.locator('#tasks [data-task-title]').last()).toContainText('school');
   await page.click('#all');
   await page.click('#all');
-  await expect(page.locator('#tasks h3')).toHaveCount(cases.M01.total);
-  await expect(page.locator('#tasks h3').first()).toHaveText('Sunday meals');
+  await expect(page.locator('#tasks [data-task-title]')).toHaveCount(cases.M01.total);
+  await expect(page.locator('#tasks [data-task-title]').first()).toHaveText('Sunday meals');
   await submit(page);
   await expect(page.locator('#map tbody tr').first()).toContainText('Person 2');
 });
@@ -284,6 +334,8 @@ test('M01, F5: empty selection, removal and re-adding a suggestion start with no
   await page.click(yes);
   await expect(page.locator('[data-action=print]')).toBeDisabled();
   for (const title of cases.M01.starters.slice(1)) {
+    await expect(page.locator('#tasks summary').first()).toBeFocused();
+    await reveal(page, 0);
     await page.getByRole('button', { name: 'Remove ' + title }).click();
   }
   await submit(page);
@@ -384,6 +436,7 @@ test('M03, F5–6: rename, cancel and repair only referenced stages before remov
   await page.click(yes);
   await expect(page.locator('#result-stale')).toBeVisible();
   await expect(page.locator('#f-members-0-name')).toBeFocused();
+  await expect(page.locator('#selection')).toContainText('1 of 18 stages reviewed');
   await page.click('[data-row-add]');
   await page.fill('#f-members-1-name', 'Ash');
   await choose(page, 0, 'plan', 1);

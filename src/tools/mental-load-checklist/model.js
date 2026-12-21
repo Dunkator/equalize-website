@@ -11,6 +11,14 @@ export function checkTasks(tasks, target) {
   return result.ok ? result : { ok: false, issues: taskIssues(result, target) };
 }
 
+// A partial choice is neither unreviewed nor ready for the map. Use the
+// same test for the draft progress and final stage validation.
+export function validStage({ status, ids }, membersById) {
+  const validSize = status === 'shared' ? ids.length >= 2 : ids.length === (status === 'one_owner' ? 1 : 0);
+  return Object.hasOwn(statuses, status) && validSize && new Set(ids).size === ids.length &&
+    ids.every(id => membersById.has(id));
+}
+
 export function buildModel(members, tasks, readStage) {
   const checked = core(validateMembers, members);
   if (!checked.ok) {
@@ -42,12 +50,10 @@ export function buildModel(members, tasks, readStage) {
     const cells = [];
     for (const stage of stages) {
       const { status, ids } = readStage(task, stage);
-      const owners = ids.map(id => byId.get(id));
-      const shared = status === 'shared';
-      const validSize = shared ? ids.length >= 2 : ids.length === (status === 'one_owner' ? 1 : 0);
-      if (!Object.hasOwn(statuses, status) || !validSize || new Set(ids).size !== ids.length || owners.includes(undefined)) {
-        return stageProblem(task, stage, shared);
+      if (!validStage({ status, ids }, byId)) {
+        return stageProblem(task, stage, status === 'shared');
       }
+      const owners = ids.map(id => byId.get(id));
       totals[status][stage]++;
       totals[status].total++;
       for (const owner of owners) owner.counts[stage][status]++;

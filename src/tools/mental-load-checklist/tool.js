@@ -11,7 +11,7 @@ import { hideFallback } from '/js/ui/copy.js';
 import { createPrint } from '/js/ui/print.js';
 import { CORE_VERSIONS } from '/js/adapters/run-core.js';
 import { mentalLoadCatalogue, VERSION } from '../../js/core/batch2/mental-load.mjs';
-import { buildModel, checkTasks } from './model.js';
+import { buildModel, checkTasks, validStage } from './model.js';
 import { count, stageCount, stages, statuses } from './text.js';
 import { exportMap } from './csv.js';
 import { buildPrint } from './print-model.js';
@@ -56,10 +56,49 @@ function people() {
   }));
 }
 
+// Keep unusually long words readable in narrow cards without adding
+// characters to the displayed or exported text.
+function wrapped(text) {
+  const fragment = document.createDocumentFragment();
+  for (const word of text.split(/(\s+)/u)) {
+    if (word.length < 10) { fragment.append(word); continue; }
+    const letters = Array.from(word);
+    while (letters.length) {
+      fragment.append(letters.splice(0, 4).join(''));
+      if (letters.length) fragment.append(h('wbr'));
+    }
+  }
+  return fragment;
+}
+
 function readStage(task, stage) {
   const select = stageSelect(task, stage);
   const ids = $$('input:checked', select.parentElement).map(input => input.value);
   return { status: select.value, ids };
+}
+
+// Only the changed card needs its controls read on a stage edit. The
+// summaries are for navigation, never a source of export or result data.
+function progress(updated = tasks) {
+  const memberIds = new Set(members.entries().map(member => member.id));
+  for (const task of updated) {
+    const reviewed = [];
+    const pending = [];
+    for (const stage of stages) {
+      const choice = readStage(task, stage);
+      if (!validStage(choice, memberIds)) pending.push(stage);
+      else if (choice.status !== 'unreviewed') reviewed.push(stage);
+    }
+    const note = $('#' + task.id + ' [data-reviewed]');
+    note.dataset.reviewed = reviewed.length;
+    const detail = pending.length ? ' · Choose people for ' + pending.join(', ') :
+      reviewed.length && reviewed.length < stages.length ? ' · ' + reviewed.join(', ') : '';
+    note.textContent = reviewed.length + ' of ' + stages.length + ' stages reviewed' + detail;
+  }
+  const total = $$('#tasks [data-reviewed]').reduce((sum, note) => sum + Number(note.dataset.reviewed), 0);
+  const message = tasks.length ? total + ' of ' + tasks.length * stages.length + ' stages reviewed · ' + count(tasks.length)
+    : 'Choose a suggestion or add a responsibility to begin.';
+  if ($('#selection').textContent !== message) $('#selection').textContent = message;
 }
 
 // The draft lives in the controls. Only a change of status clears the
@@ -77,13 +116,15 @@ function participants(task, stage, keep = true) {
   if (shared && choices.length === 1) {
     group.append(h('p', { class: 'hint', text: 'Add another person in step 1 to share this stage.' }));
   }
+  const options = h('div', { class: 'rnav' });
   choices.forEach(({ id, name }, i) => {
     const input = h('input', {
       type: shared ? 'checkbox' : 'radio', name: stageId(task, stage), value: id,
       checked: selected.includes(id), autocomplete: 'off', 'data-affects-result': true
     });
-    group.append(h('label', { class: 'check' }, input, h('span', { text: name.trim() || 'Name ' + (i + 1) })));
+    options.append(h('label', { class: 'check' }, input, h('span', {}, wrapped(name.trim() || 'Name ' + (i + 1)))));
   });
+  group.append(options);
 }
 
 function refreshParticipants() {
@@ -92,6 +133,7 @@ function refreshParticipants() {
       if (['one_owner', 'shared'].includes(stageSelect(task, stage).value)) participants(task, stage);
     }
   }
+  progress();
 }
 
 // Intercept only referenced removals, before the repeatable rows handler.
@@ -139,20 +181,20 @@ function stageField(task, stage) {
     title, select, h('fieldset', { class: 'field', hidden: true, 'data-owners': true }));
 }
 
-function taskCard(task) {
+function taskCard(task, open = false) {
   const action = (text, onClick) => h('button', {
     type: 'button', class: 'btn btn-link', 'aria-label': text + ' ' + task.title, onClick
   }, text);
   return h('li', { class: 'row-card', id: task.id, dataset: { source: task.sourceId || '' } },
-    h('div', { class: 'field' },
-      h('span', { class: 'tile__label', text: task.category }),
-      h('div', { class: 'rnav' }, h('h3', { text: task.title }),
+    h('details', { open },
+      h('summary', {}, h('strong', { 'data-task-title': true }, wrapped(task.title)),
+        h('span', { class: 'tile__note', dataset: { reviewed: 0 } })),
+      h('div', { class: 'rnav' }, h('span', { class: 'tile__label' }, wrapped(task.category)),
         action('Edit', () => edit(task)), action('Remove', () => remove(task))),
-      h('ul', { class: 'stage-fields', role: 'list' }, stages.map(stage => stageField(task, stage)))));
+      h('ul', { class: 'tiles', role: 'list' }, stages.map(stage => stageField(task, stage)))));
 }
 
 function reflect() {
-  $('#selection').textContent = count(tasks.length) + ' selected. Review at least one stage to build your map.';
   for (const input of $$('#suggestions input')) input.checked = tasks.some(task => task.sourceId === input.value);
 }
 
@@ -168,7 +210,7 @@ function commit(next) {
     if (!prior) $('#tasks').append(taskCard(task));
     else if (prior.title !== task.title || prior.category !== task.category) {
       const choices = stages.map(stage => readStage(task, stage));
-      $('#' + task.id).replaceWith(taskCard(task));
+      $('#' + task.id).replaceWith(taskCard(task, true));
       choices.forEach(({ status, ids }, i) => {
         const select = stageSelect(task, stages[i]);
         select.value = status;
@@ -177,6 +219,7 @@ function commit(next) {
       });
     }
   }
+  progress();
   reflect();
   announce(count(tasks.length) + ' selected.');
 }
@@ -194,7 +237,7 @@ async function remove(task, fromCatalogue = false) {
   const index = tasks.findIndex(t => t.id === task.id);
   commit(tasks.filter(t => t.id !== task.id));
   const neighbour = tasks[index] || tasks[index - 1];
-  if (!fromCatalogue) focusElement(neighbour ? $('#' + neighbour.id + ' button') : $('#add-task'));
+  if (!fromCatalogue) focusElement(neighbour ? $('#' + neighbour.id + ' summary') : $('#add-task'));
 }
 
 function addSuggestions(items, target) {
@@ -265,6 +308,7 @@ function save() {
   if (!result.ok) return showErrors(form, result.issues);
   const saved = result.value.find(t => t.id === next.id);
   if (saved.title !== editing?.title || saved.category !== editing?.category) commit(result.value);
+  if (!editing) $('#' + saved.id + ' details').open = true;
   closeEditor(editing ? null : stageSelect(saved, 'Notice'));
 }
 
@@ -277,7 +321,8 @@ function reset() {
   $('#catalogue').open = false;
   for (const control of $$('#result-export input')) control.checked = control.defaultChecked;
   tasks = responsibilities.filter(item => item.starter).map(instance);
-  $('#tasks').append(...tasks.map(taskCard));
+  $('#tasks').append(...tasks.map((task, index) => taskCard(task, index === 0)));
+  progress();
   browse();
 }
 
@@ -296,9 +341,9 @@ function drawMap(model) {
   $('#shown').textContent = 'Showing ' + visible.length + ' of ' + count(model.rows.length) + '.';
   $('#map').parentElement.hidden = !visible.length;
   clear($('#map tbody')).append(...visible.map(task => tableRow(
-    h('span', {}, task.title, h('span', { class: 'tile__note', text: task.category })),
+    h('span', {}, wrapped(task.title), h('span', { class: 'tile__note' }, wrapped(task.category))),
     task.cells.map(({ status, owners }) => h('span', {}, statuses[status],
-      owners.map(owner => h('span', { class: 'tile__note', text: owner.name })))))));
+      owners.map(owner => h('span', { class: 'tile__note' }, wrapped(owner.name))))))));
 }
 
 function render(model) {
@@ -310,13 +355,13 @@ function render(model) {
   for (const [status, title] of Object.entries(statuses)) {
     const values = stages.map(stage => model.totals[status][stage]);
     totals.append(tableRow(title, values));
-    summary.append(h('li', { class: 'tile' },
+    summary.append(h('li', {},
       h('span', { class: 'tile__label', text: title }),
-      h('span', { class: 'tile__value', text: stageCount(model.totals[status].total) })));
+      h('strong', { class: 'tile__value', text: model.totals[status].total })));
   }
   const table = clear($('#people tbody'));
   for (const person of model.people) {
-    const heading = h('span', {}, h('span', { text: person.name }));
+    const heading = h('span', {}, h('span', {}, wrapped(person.name)));
     if (person.name !== person.generic) {
       heading.append(h('span', { class: 'tile__note', text: 'Generic label · ' + person.generic }));
     }
@@ -339,9 +384,14 @@ function start() {
     invalidate();
     const row = target.closest('[data-row]');
     const name = target.value.trim() || $('label', row).textContent;
-    for (const input of $$('#tasks input[value="' + row.dataset.rowId + '"]')) input.nextElementSibling.textContent = name;
+    for (const input of $$('#tasks input[value="' + row.dataset.rowId + '"]')) input.nextElementSibling.replaceChildren(wrapped(name));
   });
-  $('#tasks').addEventListener('change', () => { changed = true; invalidate(); });
+  $('#tasks').addEventListener('change', ({ target }) => {
+    changed = true;
+    invalidate();
+    const id = target.closest('[data-source]').id;
+    progress([tasks.find(task => task.id === id)]);
+  });
   search.addEventListener('input', browse);
   search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
   $('#all').addEventListener('click', () => addSuggestions(responsibilities, 'search'));
