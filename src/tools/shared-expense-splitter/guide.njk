@@ -1,0 +1,88 @@
+---
+# Supporting guide for the shared expense splitter (W07, Claude). Title, URL, H1
+# and description are proposed copy for founder approval
+# (docs/w07-shared-expense-splitter.md).
+permalink: /guides/how-to-split-shared-expenses/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21, reviewedBy: "Equalize team" }
+seo:
+  title: "How to Split Shared Expenses and Settle Up | Equalize"
+  description: "How to split shared expenses between housemates, couples or friends: work out balances, see who owes whom and settle up with a few payments."
+  h1: "How to split shared expenses and settle up"
+  primaryIntent: "how to split shared expenses"
+lede: "When different people pay for different things, a few clear steps turn a pile of receipts into balances everyone can check and a short list of payments that settles up."
+guide:
+  id: how-to-split-shared-expenses
+  category: money
+  tools: [expense-split]
+  related: [how-to-split-rent] # future bill guides by id once registered
+  summary: "Fair shares, balances and payments, worked through so a household can settle up and check the figures."
+  keyPoints:
+    - "Split each expense between the people it was for. The person who paid doesn't have to be one of them."
+    - "A balance is what someone paid minus their fair share. Balances always add up to zero."
+    - "Settle balances, not individual receipts: a few payments can clear everything, even if someone pays a person who didn't buy their things."
+    - "Worked out in pence, one expense at a time, every expense's shares add up to exactly what was paid."
+    - "Enter only costs that still need sharing: leave out anything already paid back."
+  sources: []
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>The problem with settling up</h2>
+<p>In a shared home, on a trip or over a few months of living together, different people pay for different things. One person does the big food shop, another pays for the train, a third covers a takeaway that only two of you ate. Settling up means turning all of that into a few payments that leave everyone even.</p>
+<p>Going receipt by receipt quickly gets confusing, and it can mean money going back and forth between the same people. A better approach is to work out where each person stands overall, then settle those balances. It takes three steps:</p>
+<ol>
+<li><strong>Fair shares:</strong> split each expense between the people it was for.</li>
+<li><strong>Balances:</strong> compare what each person paid with their fair share.</li>
+<li><strong>Payments:</strong> pair the people who owe with the people who are owed.</li>
+</ol>
+
+<h2>Step 1: split each expense between the people it was for</h2>
+<p>For every shared expense, note what it was for, how much it cost, who paid and who it was for. Split each one equally between the people it was for.</p>
+<p>Not every expense is for everyone. A meal two people ate, or tickets for an event only some of you went to, should be shared only by the people involved. The person who paid doesn't have to be one of them either. If Alex buys concert tickets for Sam and Jo but doesn't go, Sam and Jo share the cost and Alex's share is nothing.</p>
+<p>If two people paid for one thing together, treat each person's part as its own expense with the same people sharing it. For example, a £60.00 meal where Alex paid £40.00 and Sam paid £20.00 becomes two expenses: £40.00 paid by Alex and £20.00 paid by Sam.</p>
+
+<h2>Step 2: work out everyone's balance</h2>
+<p>Add up what each person paid, and add up their fair shares of every expense. A person's balance is the difference:</p>
+<ul>
+<li><strong>A positive balance</strong> means they paid more than their share, so they are owed money.</li>
+<li><strong>A negative balance</strong> means they paid less than their share, so they owe money.</li>
+<li><strong>A balance of zero</strong> means they paid exactly their share.</li>
+</ul>
+<p>The balances always add up to zero, because every pound someone paid is somebody's share. That makes a useful check: if your balances don't add up to zero, something has been missed or counted twice.</p>
+<div class="example"><p class="example__label">Worked example</p><p>A weekend away for Alex, Sam and Jo. Alex pays £90.00 for a cottage everyone stays in. Jo pays £30.00 for a dinner that only Alex and Sam eat.</p><ol><li>Cottage: £90.00 ÷ 3 = £30.00 each.</li><li>Dinner: £30.00 ÷ 2 = £15.00 each for Alex and Sam. Jo's share of it is nothing.</li><li>Fair shares: Alex £30.00 + £15.00 = £45.00. Sam £30.00 + £15.00 = £45.00. Jo £30.00.</li><li>Balances: Alex paid £90.00, so +£45.00. Sam paid nothing, so −£45.00. Jo paid £30.00, exactly Jo's share, so £0.00.</li><li>Check: +£45.00 − £45.00 + £0.00 = £0.00.</li></ol></div>
+
+<h2>Step 3: settle up with as few steps as is practical</h2>
+<p>Once you know the balances, you can ignore the individual receipts. A simple, reliable method:</p>
+<ol>
+<li>Find the person who owes the most and the person who is owed the most.</li>
+<li>The first pays the second whichever is smaller: what they owe, or what the other is owed.</li>
+<li>At least one of them is now even. Repeat with whoever still has a balance, until everyone is even.</li>
+</ol>
+<p>In the weekend example there is only one step: Sam pays Alex £45.00, and everyone is even. Jo, who paid exactly their share, doesn't need to do anything.</p>
+<p>Each payment leaves at least one more person even, so for n people with a balance this takes at most n − 1 payments. It isn't always the very fewest possible, but it is easy to follow and to check.</p>
+<div class="callout callout--note"><div><span class="callout__label">Note</span><p>Settling balances can mean paying someone other than the person who bought a particular thing. That is expected: you're settling your overall position, not each receipt. Every amount still comes out exactly.</p></div></div>
+{{ inlineToolCard(toolsReleased | toolById("expense-split"), { title: "Try it with your own receipts", text: "Add each expense, who paid and who it was for, and get the payments that settle up." }) }}
+
+<h2>When amounts don't divide exactly</h2>
+<p>Many expenses don't split into whole pence. A reliable way to handle this is to work in pence, one expense at a time, and give any leftover pennies out one at a time, so that each expense's shares add up to exactly what was paid.</p>
+<div class="example"><p class="example__label">Worked example</p><p>Alex pays £10.00 for something shared by Alex, Sam and Jo.</p><ol><li>£10.00 ÷ 3 = £3.333… each.</li><li>In whole pence that's £3.33 each, which adds up to £9.99, so 1p is left over.</li><li>The <a href="/tools/shared-expense-splitter/">Split expenses calculator</a> gives a leftover penny to the person listed first among those sharing: Alex's share is £3.34, and Sam's and Jo's are £3.33.</li><li>Sam pays Alex £3.33, and Jo pays Alex £3.33. Together with Alex's own £3.34, that's £10.00.</li></ol></div>
+<p>Because each expense is rounded on its own, the result can differ by a penny or two from adding everything up first and splitting the total once. Either way, nobody gains or loses more than a penny on any one expense, and the figures always add up exactly.</p>
+
+<h2>Keeping it simple and fair</h2>
+<ul>
+<li><strong>Agree what counts as shared.</strong> Decide together which costs you split, such as food, cleaning products and household items, and which each person covers alone.</li>
+<li><strong>Record expenses as they happen.</strong> A shared note or a photo of each receipt makes settling up quicker and avoids disputes about what was spent.</li>
+<li><strong>Only enter what still needs sharing.</strong> If someone has already been paid back for something, leave it out, or enter just the part that is still outstanding.</li>
+<li><strong>Use one currency.</strong> If some costs were in another currency, convert them first using a rate you all agree on.</li>
+<li><strong>Settle up regularly.</strong> Weekly, monthly or at the end of a trip keeps the amounts small and the list easy to check.</li>
+</ul>
+{% endblock %}
+{% block faqs %}
+<details><summary>Does the person who paid have to share the cost?</summary><div><p>No. Split each expense only between the people it was for. If someone pays for things they don't use, such as tickets for others, their share of that expense is nothing and they get the whole amount back through the balances.</p></div></details>
+<details><summary>Why might I pay someone who didn't buy anything for me?</summary><div><p>Settling balances nets everything out. If Sam owes Alex and Alex owes Jo, it's simpler for Sam to pay Jo directly than for the money to pass through Alex. Everyone still ends up exactly even.</p></div></details>
+<details><summary>How do we handle a bill two people paid together?</summary><div><p>Treat each person's part as a separate expense, with the same people sharing each part. Each part is split on its own, so the shares can differ by a penny from splitting the whole bill once.</p></div></details>
+<details><summary>What about refunds or money that has already been paid back?</summary><div><p>Leave those out and enter only the costs that still need sharing. If part of an expense has been refunded, enter the amount that is still outstanding.</p></div></details>
+<details><summary>Should rent and bills be split the same way?</summary><div><p>Not necessarily. Settling up is for costs that different people have already paid. Regular costs such as rent are often agreed in advance and may be split equally, by income or by room size, whatever your household decides.</p></div></details>
+{% endblock %}

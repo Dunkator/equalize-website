@@ -1,0 +1,160 @@
+---
+# Shared expense splitter (W06-P01 C3; W07, Claude). Title, URL and primary intent
+# are the approved values, verbatim; H1 = primary intent (W04 §8). The approved
+# description is 92 characters, under the validator's 110: its sentence is kept
+# verbatim and one sentence is appended, proposed for founder approval
+# (docs/w07-shared-expense-splitter.md; precedent CR-2).
+permalink: /tools/shared-expense-splitter/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Split Expenses Calculator: Settle Shared Costs | Equalize"
+  description: "Add shared expenses and payers to calculate balances and clear instructions for settling up. Free, with printable results and CSV downloads."
+  h1: "Split expenses calculator"
+  primaryIntent: "split expenses calculator"
+lede: "Add what each person paid and who it was for. See where everyone stands and a short list of payments that settles up, ready to print, download or copy."
+tool:
+  id: expense-split
+  category: money
+  icon: swap
+  question: "Who owes whom after shared costs?"
+  capabilities: [print, csv, copy]
+  kind: calculator
+  owner: claude
+  core: money
+  related: [rent-split]       # bill-split (income-based bills) once registered; the validator requires registered ids
+  guides: [how-to-split-shared-expenses]
+  bridge: expense-split
+  csvFilename: expense-balances.csv
+  workspaceLabel: "Split expenses calculator"
+  printCss: true
+  printName: "shared expense splitter"
+  exportNote: "Balances and payments download as two CSV files. Download or print your result before closing this page."
+  print:
+    descriptor: "Free household tools"
+    optionsLegend: "Include on the printout"
+    options:
+      - { id: ledger, label: "The list of expenses", default: true }
+      - { id: shares, label: "Each person's share of every expense", default: false }
+hub: { order: 30 }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, currencySelect, repeatableRows, actionBar, callout, tiles, dataTable, transferList, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Who's sharing") %}
+{% call repeatableRows("members", "Add a person", min=2, max=20) %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-members-{i}-name", "Name", maxlength=40) }}
+      </fieldset>
+{% endcall %}
+{% endcall %}
+
+{% call step(2, "What was paid") %}
+<div class="fgrid">
+{{ currencySelect("f-currency", currencies) }}
+</div>
+<p class="hint">Add each expense once, with who paid and who it was for. The person who paid doesn't have to be one of the people sharing it. Paid jointly? Add one expense for each person's part.</p>
+{% call repeatableRows("expenses", "Add an expense", min=0, max=200, rowNoun="expense") %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-expenses-{i}-label", "What it was for", maxlength=60) }}
+{{ moneyField("f-expenses-{i}-amount", "Amount") }}
+{{ selectField("f-expenses-{i}-payerId", "Paid by", []) }}
+      </fieldset>
+      <div class="row-card__fields">
+        <details class="more">
+          <summary>Split between <span class="more__hint" data-shared-summary>everyone</span></summary>
+          <div class="more__body">
+            <fieldset class="field" id="f-expenses-{i}-participantIds">
+              <legend class="group-label" data-text="Who shared {label}?"></legend>
+              <ul class="checks" role="list" data-shared-list></ul>
+            </fieldset>
+          </div>
+        </details>
+      </div>
+{% endcall %}
+{% endcall %}
+{{ actionBar("Work out who owes whom") }}
+{% endblock %}
+
+{% block result %}
+<h3 id="transfers-title"></h3>
+{{ transferList("result-transfers", "Payments to settle up") }}
+{{ tiles() }}
+{% endblock %}
+{% block breakdown %}
+{{ dataTable("result-balances", "Where everyone stands, before the payments", [{ key: "name", label: "Person" }, { key: "paid", label: "Paid", num: true }, { key: "share", label: "Fair share", num: true }, { key: "balance", label: "Balance", num: true }]) }}
+<details class="how">
+<summary>Every expense and how it was shared <span id="ledger-count"></span></summary>
+{{ dataTable("result-expenses", "Every expense", [{ key: "label", label: "Expense" }, { key: "payer", label: "Paid by" }, { key: "shared", label: "Split between" }, { key: "shares", label: "Each share" }, { key: "amount", label: "Amount", num: true }]) }}
+</details>
+{% endblock %}
+{% block resultMethod %}<div class="result__method" id="result-method"></div>{% endblock %}
+
+{% block method %}
+<h2>How settling up works</h2>
+<p>Add every shared expense once: what it was for, how much it cost, who paid and who it was for. The calculator then works in three steps.</p>
+<ol>
+<li><strong>Fair shares.</strong> Each expense is split equally between the people it was for. The person who paid doesn't have to be one of them: if Alex buys something for Sam and Jo, Alex's share of it is nothing.</li>
+<li><strong>Balances.</strong> Each person's balance is what they paid minus their fair share of everything. A positive balance means they are owed money; a negative balance means they owe. The balances always add up to zero.</li>
+<li><strong>Payments.</strong> The person who owes the most pays the person who is owed the most, as much as one of them needs, and this repeats until everyone is even. With a balance to settle for n people, that takes at most n − 1 payments. It isn't always the fewest possible, and someone may end up paying a person who didn't pay for anything they shared. The amounts still come out exactly.</li>
+</ol>
+<p>Every amount is worked out in the smallest unit of the currency, such as pence, one expense at a time. When an expense doesn't divide exactly, the leftover pennies go one at a time to the people sharing it in the order they're listed, so the shares of every expense add up to exactly what was paid. Rounding each expense separately can give a slightly different result from splitting the combined total once.</p>
+<p>The calculator only works out the figures. It doesn't send, request or track any payments.</p>
+{% endblock %}
+
+{% block example %}
+<h2>Worked examples</h2>
+{% call workedExample("A weekend away") %}
+<p>Alex pays £90.00 for a cottage shared by Alex, Sam and Jo. Jo pays £30.00 for a dinner shared by Alex and Sam.</p>
+<ol>
+<li>Cottage: £90.00 ÷ 3 = £30.00 each. Dinner: £30.00 ÷ 2 = £15.00 each for Alex and Sam.</li>
+<li>Fair shares: Alex £45.00, Sam £45.00, Jo £30.00. Together, £120.00, the same as was paid.</li>
+<li>Balances: Alex paid £90.00, so +£45.00. Sam paid nothing, so −£45.00. Jo paid £30.00, exactly Jo's share, so £0.00.</li>
+<li>One payment settles everything: Sam pays Alex £45.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("Paying for others, not yourself") %}
+<p>Alex pays £30.00 for tickets for Sam and Jo, and doesn't go.</p>
+<ol>
+<li>Sam and Jo share the £30.00: £15.00 each. Alex's share is £0.00.</li>
+<li>Balances: Alex +£30.00, Sam −£15.00, Jo −£15.00.</li>
+<li>Sam pays Alex £15.00, then Jo pays Alex £15.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("An amount that doesn't divide exactly") %}
+<p>Alex pays £10.00 for something shared by Alex, Sam and Jo.</p>
+<ol>
+<li>£10.00 ÷ 3 = £3.333… each, so £3.33 each in whole pence, with 1p left over.</li>
+<li>The leftover penny goes to the person listed first: Alex's share is £3.34, and Sam's and Jo's are £3.33.</li>
+<li>Sam pays Alex £3.33, and Jo pays Alex £3.33.</li>
+</ol>
+{% endcall %}
+{% call workedExample("A bill two people paid together") %}
+<p>A £60.00 meal for Alex, Sam and Jo. Alex paid £40.00 of it and Sam paid £20.00. Enter it as two expenses, one for each person's part, both shared by everyone.</p>
+<ol>
+<li>Alex's part: £40.00 ÷ 3 = £13.34 for Alex (the leftover penny), £13.33 each for Sam and Jo.</li>
+<li>Sam's part: £20.00 ÷ 3 = £6.67 each for Alex and Sam (two leftover pennies), £6.66 for Jo.</li>
+<li>Fair shares: Alex £20.01, Sam £20.00, Jo £19.99. Each part is rounded separately, which is why the shares aren't exactly £20.00 each.</li>
+<li>One payment settles everything: Jo pays Alex £19.99.</li>
+</ol>
+{% endcall %}
+{% endblock %}
+
+{% block faqs %}
+<h2>Questions</h2>
+{% call faqs() %}
+{% call faq("Does the person who paid have to share the expense?") %}<p>No. Untick anyone who wasn't part of it, including the person who paid. Someone who pays for others and has none of it gets the whole amount back.</p>{% endcall %}
+{% call faq("Why am I paying someone who didn't pay for my things?") %}<p>The calculator nets everything out first, so you settle your overall balance rather than each expense. That can mean paying someone other than the person who bought a particular item. Every amount still comes out exactly, and once all the payments are made, everyone is even.</p>{% endcall %}
+{% call faq("Is this the smallest number of payments?") %}<p>Not always. The calculator pairs whoever owes the most with whoever is owed the most until everyone is even. For a household where n people have something to settle, that takes at most n − 1 payments, which is simple to follow, but in some cases a different set of payments could be shorter.</p>{% endcall %}
+{% call faq("Two of us paid for one bill. How do I enter it?") %}<p>Add one expense for each person's part, each with the same people sharing it. For example, if Alex paid £40.00 of a £60.00 meal and Sam paid £20.00, add a £40.00 expense paid by Alex and a £20.00 expense paid by Sam. Each part is rounded separately.</p>{% endcall %}
+{% call faq("Can I enter refunds or money someone has already paid back?") %}<p>No. Enter only the expenses that still need sharing. If someone has already been paid back for something, leave it out, or reduce it to the amount that is still outstanding.</p>{% endcall %}
+{% call faq("Does it send or request any payments?") %}<p>No. It only works out who owes whom. Make the payments however your household usually does, and tick them off on the printout as they're made.</p>{% endcall %}
+{% call faq("Can we use more than one currency?") %}<p>No. Every amount in one calculation is in the same currency, and nothing is converted. If you spent in more than one currency, convert the amounts yourselves first, using a rate you all agree on.</p>{% endcall %}
+{% call faq("Is anything I type saved or sent?") %}<p>No. The calculation runs in your browser, and nothing you enter is saved or sent to Equalize. Print or download your result before you close the page. Our <a href="/privacy.html">Privacy Policy</a> explains what the website itself collects.</p>{% endcall %}
+{% endcall %}
+<p>Keeping track of shared costs every week? See <a href="/#features">what the Equalize app does</a> for everyday household spending.</p>
+{% endblock %}
