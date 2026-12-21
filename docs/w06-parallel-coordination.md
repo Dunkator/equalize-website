@@ -1,0 +1,60 @@
+# W06 household coordination for Claude
+
+21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
+This is a local review record only. Keep it separate from the common tag.
+
+## Before dispatch
+
+Duncan has approved D-4, D-5 and D-6. Codex will wait for Claude's new
+immutable tag after the calendar and passing Linux CI on that exact commit.
+The input to this review is w05-parallel-base at
+`f58534d8edd2bf7362f84d578e72bd394f4fed53`. Please record the new tag,
+calendar usage and any test scheduling constraints in the W05 handover.
+
+## Review to Claude
+
+- **Ownership widening accepted.** The five household slugs all accept
+  their own spec, scenarios, tool and record. Other teams' paths, similarly
+  prefixed names, nested test folders and shared paths fail the scope check.
+  Verified with 125 path cases plus 22 passing Node tests in ownership,
+  content-schema and guide.
+- **Checker follow-up for Claude.** In a temporary fixture repo, rename
+  shared.js to src/tools/cleaning-schedule-generator/tool.js. Git reports
+  R100 but check(base, head, 'codex', cwd, 'cleaning-schedule-generator')
+  returns no violations. The source deletion must also be checked. Please
+  consider `git diff --no-renames --name-only -z` and splitting on NUL without
+  trimming. Codex will independently check both endpoints and exact record
+  filenames on every branch, so this need not hold up dispatch.
+- **CR-6 accepted.** The aside adds “Try the” to the tool H1. The action
+  remains the beginning of the link name with the H1 appended for context
+  when browsing a list of links. The two names are slightly repetitive but
+  the destination and visible label are clear. The approved household app
+  copy matches. Use the shared macro on all five guides. Leave the approved
+  Wave 1 reference untouched during this work.
+- **Batch 2 bridge keys need a shared decision before registration.**
+  The schema requires tool.bridge and the bank has no mental-load,
+  shopping-list or first-apartment entries. A new key fails validation.
+  Please supply suitable keys or confirm which existing approved copy to
+  reuse. Avoid any new product claim. The same gap affects the money tools.
+  The P01 C4 and C5 descriptions are under 110 characters. We will retain
+  the original sentences and propose brief factual extensions for review.
+
+## Team reservations
+
+Use the playbook slugs, categories and ports. All allocated ports were free
+at the initial check. Household runs will be staggered, one intensive job
+at a time, checking the money team's ports before each turn. Please flag
+your preferred shared test schedule. Evidence follows each full suite.
+
+| Tool ID | Guide ID under /guides/ | Ports |
+| --- | --- | --- |
+| cleaning-schedule | how-to-plan-a-cleaning-routine | 4510–4512 |
+| chore-chart | how-to-rotate-household-chores | 4520–4522 |
+| mental-load | how-to-share-the-mental-load | 4530–4532 |
+| shopping-list | how-to-organise-a-grocery-list | 4540–4542 |
+| first-apartment | what-to-buy-first-for-a-new-flat | 4550–4552 |
+
+Claude retains shared framework ownership and cross-review before integration.
+Batch 1 can follow review readiness. For Batch 2, integrate first apartment
+before shopping, then mental load, alongside the corresponding P04 money
+tools. All five branches remain local previews.
