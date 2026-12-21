@@ -1,0 +1,65 @@
+/* Frequency is always both a shape and a word. Keep the key in the
+   repeating head, including when a week continues onto a second sheet. */
+[data-tool="cleaning-schedule"].p-doc {
+  line-height: 1.25;
+  .p-mast { margin-bottom: 2.6mm; }
+  .p-mast-main { margin-top: 2.5mm; }
+  .p-title { font-size: 23pt; }
+  .p-sub { margin-top: 1mm; font-size: 10pt; }
+  .p-endnote { margin-top: 3mm; padding-top: 1.5mm; break-before: avoid; }
+  .cs-mark { display: inline-flex; vertical-align: middle; }
+  .cs-mark .p-cb, .p-d-items .p-cb { border-color: var(--hs); }
+  .p-h4 .p-cb { border: 2.5pt double var(--p4s); }
+  .cs-key, .cs-when { display: inline-flex; align-items: center; gap: 1.6mm; white-space: nowrap; }
+  .cs-legend { display: flex; gap: 7mm; margin-bottom: 1.2mm; font-size: 9.5pt; }
+  .cs-caption th {
+    border: none; padding: 0 0 2mm; font-size: 8.5pt; font-weight: 400;
+    letter-spacing: normal; text-transform: none; overflow-wrap: anywhere;
+  }
+  .cs-alert { display: block; margin-top: 0.6mm; font-weight: 600; }
+  .cs-over { font-size: 7.5pt; font-weight: 700; color: var(--p6s); border: 0.8pt dashed; border-radius: 1mm; padding: 0.45mm; }
+  .p-d-top { align-items: center; gap: 0.5mm; }
+  .p-d-items li { gap: 1mm; line-height: 1.1; }
+  .p-d-items li span:last-child { min-width: 0; }
+  .p-cal td { padding: 1.2mm 1.5mm; }
+  .p-d-num { font-size: 13pt; }
+  .cs-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4mm; break-inside: avoid; }
+  table.cs-table {
+    table-layout: fixed; border-collapse: separate; border-spacing: 0;
+    margin-bottom: 3mm; border: 0.8pt solid var(--hl); border-radius: 2.4mm;
+    line-height: 1.12;
+  }
+  table.cs-table :is(th, td) { padding: 1.35mm 2.5mm; vertical-align: middle; }
+  .cs-table + .cs-pair { margin-top: 1mm; }
+  .p-cal + .cs-table { margin-top: 3mm; }
+  .p-cal + table.p-t:not(.cs-table) { margin-top: 3mm; table-layout: fixed; }
+  .p-cal + table.p-t thead th:nth-child(2) { width: 24%; }
+  .p-cal + table.p-t thead th:nth-child(3) { width: 26mm; }
+  table.cs-table tr:last-child td, table.cs-table tbody tr:last-child th { border-bottom: none; }
+  table.cs-table tbody tr { break-before: auto; break-after: auto; }
+  table.cs-table thead tr:first-child th {
+    font-size: 8.5pt; font-weight: 400; letter-spacing: normal; text-transform: none;
+    border-radius: 2.3mm 2.3mm 0 0; border-bottom: 0.8pt solid var(--hl); background: var(--ht);
+  }
+  .cs-band { display: flex; align-items: center; justify-content: space-between; gap: 2mm; }
+  .cs-band b { color: var(--ink); font-size: 10pt; }
+  .cs-table small { display: block; font-size: 8pt; color: var(--ink-3); font-weight: 400; }
+  .cs-daily .p-cb:not(.p-cb--sm) { width: 4.8mm; height: 4.8mm; }
+  table.cs-daily :is(th, td):not(:first-child) { padding: 0.7mm 0; width: 6.3mm; text-align: center; }
+  .cs-daily th strong { display: block; font-size: 8pt; }
+  .cs-daily .cs-weekend { background: var(--weekend); }
+  .cs-daily .cs-start { border-left: 0.75pt solid var(--rule-2); }
+  .cs-dates { display: flex; flex-wrap: wrap; gap: 1.7mm 3mm; font-size: 8.5pt; }
+  .cs-daily col:last-child { width: 6.3mm; }
+  .cs-weekly col:first-child { width: 38%; }
+  .cs-monthly col:first-child { width: 28mm; }
+  .cs-time, .cs-notes { border: 0.8pt solid var(--rule-2); border-radius: 2.4mm; padding: 2mm 3mm; }
+  .cs-time { border-color: var(--p6l); font-size: 9pt; }
+  .cs-time h2 { font-size: 10pt; margin: -2mm -3mm 0; padding: 1.5mm 3mm; background: var(--p6t); border-radius: 2.4mm 2.4mm 0 0; }
+  .cs-time p { margin-top: 1.5mm; }
+  .cs-notes .p-section { margin: 0; }
+  .cs-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 1.7mm 6mm; }
+  .cs-lines > span { display: flex; align-items: flex-end; gap: 2mm; }
+  .cs-lines > span::after { content: ""; flex: 1; border-bottom: 0.75pt solid var(--rule-strong); }
+  .cs-change { font-size: 9pt; overflow-wrap: anywhere; break-inside: avoid; margin-top: 1mm; }
+}
