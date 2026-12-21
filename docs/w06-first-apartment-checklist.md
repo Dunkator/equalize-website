@@ -55,6 +55,8 @@ Find the ignored evidence at `.local/review/first-apartment-checklist/index.md`.
 
 Spot checks of rendered pages covered all six examples, including the two Essentials pages, unmarked boxes, the longest note and end sheets. No visible clipping or isolated headings in that sample. Poppler warned about Type 3 glyph bounding boxes, with no visible missing marks in the sample. The 200-entry fixture uses sheet seven for the optional 12 write-in rows and endnote alone. Review that trade-off with the print owner. The page counts assume extra lines enabled.
 
+Extra writing lines are optional. Keep them selected by default as in the approved household checklist so the starter includes useful writing space on its single sheet. With “Extra writing lines” unchecked, a separate Chromium run of the same 200-entry fixture used **six pages** on both A4 and Letter, retaining the endnote.
+
 ## Before release
 
 - Claude to review integration, privacy, accessibility, copy and print. Confirm the proposed ceilings, the organisation hub order and the guide wording. Keep the approved `chores-checklist` bridge for this preview. Review its fit for moving in with the product owner before release. No new bridge copy or change request.
