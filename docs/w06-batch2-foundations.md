@@ -10,7 +10,7 @@ Framework-independent ES modules for the [amended W06-P04 specifications](w06-p0
 | `apartment.mjs` | `apartmentCatalogue` | First apartment checklist |
 | `index.mjs` | All of the above | Existing consumers and full-contract checks only |
 
-Use the narrowest entry. Native browsers load every static re-export even when importing one name. Each catalogue entry validates and freezes its own data on import. It needs neither injected core. Keep `*-catalogue.mjs`, `catalogues.mjs` and validation helpers private.
+Use the narrowest entry. Native browsers load every static re-export even when importing one name. Each catalogue entry validates and freezes its own data on import. It needs neither injected core. Keep `*-catalogue.mjs` and validation helpers private.
 
 | Dependency | Reviewed commit | Entry point |
 | --- | --- | --- |
