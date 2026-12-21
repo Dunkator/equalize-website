@@ -175,7 +175,7 @@ Vercel.
 | --- | --- | --- |
 | D-1 | Approve the rent split calculator, its guide, its printable and the hubs at this checkpoint | Approve, after reviewing the evidence pack (§2) |
 | D-2 | JS budget headroom for later waves | Add a build-time minify step: one new pinned dev dependency, no bundling, about a third off every page's JS. Do it before Wave 2. The alternative is raising the tool JS budget to 48 KB. |
-| D-3 | Authorise the local combined integration (§5, steps 1–3) | Authorise. Separately, approve a push for CI and a protected Preview of the combined trunk. |
+| D-3 | Authorise the local combined integration (§5, steps 1–3) | **Authorised by the founder, 21 December 2026** (local only; carried out next session, see `w05-session-handover.md` §6). A push for CI and a Preview still needs separate approval. |
 
 ## 8. For the parallel teams
 

@@ -1,21 +1,38 @@
-# W05 — Session handover (21 December 2026, Phase 1 approved; Wave 1 base)
+# W05 — Session handover (21 December 2026, Wave 1 review checkpoint)
 
-For a fresh Claude session on equalizeapp.com. **Phase 1 is approved** for
-progression to Wave 1 development
-([`w05-phase1-approval.md`](w05-phase1-approval.md)). The common base for
-Claude and Codex is the local tag **`w05-wave1-base`** (§5). Read this, then
-the documents it links to. Wave 1 implementation starts in the new session;
-nothing was built for it in this one.
+For a fresh Claude session on equalizeapp.com. **Wave 1 is built and at its
+review checkpoint.**
+
+- **Claude:** the rent split calculator, its guide and the hubs, on
+  `w05/wave1-rent-split` (record:
+  [`w05-wave1-checkpoint.md`](w05-wave1-checkpoint.md)).
+- **Codex:** the household chores checklist and its guide, on
+  `w06/wave1-household`. **The founder has approved it**
+  ([`w06-wave1-household-approval.md`](w06-wave1-household-approval.md)).
+- **Local combined integration is authorised** (§6). It has not been done
+  yet.
+
+Read this, then the documents it links to. Previous handover state (Phase 1,
+Wave 1 base) is in this file's Git history at `cc44963`.
 
 ## 1. Standing rules (founder instructions, repeated across W02–W05)
 
-- **Local commits only.** No push, merge to `main`, deploy, Preview promotion,
-  or Vercel or GitHub settings change without explicit founder approval for
-  that step. Production and any production merge are **not** authorised.
-- **Codex worktrees are read-only to Claude.** Read Codex work with
-  `git log` and `git show` only. One Codex worktree sits inside this
-  repository (`.local/batch2-foundations`), so **never run `git clean -x` or
-  `-X`** here.
+- **Local commits only.** No push, merge to `main`, deploy, Preview
+  promotion, or Vercel or GitHub settings change without explicit founder
+  approval for that step. Production and any production merge are **not**
+  authorised.
+- **Codex worktrees are read-only to Claude.** Read Codex work with `git log`
+  and `git show` only. Two Codex worktrees sit inside this repository:
+  - `.local/batch2-foundations`;
+  - `.local/wave1-household`.
+
+  So **never run `git clean -x` or `-X`** here.
+- **Combined testing goes in disposable worktrees** in the session
+  scratchpad: detached, merged with `--no-commit`, never committed.
+  - Link `node_modules` with a directory junction.
+  - Delete **only the junction** (`(Get-Item …\node_modules).Delete()`)
+    before `git worktree remove --force`, so the real `node_modules` is never
+    touched.
 - Protected Vercel Previews are verified **only** by the founder pasting a
   read-only script (`scripts/make-preview-check.cjs` and friends) into a
   signed-in browser. Never seek bypass tokens or secrets.
@@ -32,171 +49,234 @@ is used up. Any further push needs a new approval.
 
 | Ref | Commit | State |
 | --- | --- | --- |
-| Production / `origin/main` | `2d1c504` (checked 21 Dec: last production deployment 17 Dec) | Live site. W02/W03 not merged. |
+| Production / `origin/main` | `2d1c504` (last production deployment 17 Dec) | Live site. W02/W03 not merged. |
 | `w02/production-baseline` | `4f24a43` | Pushed. The parity reference. |
-| `w03/eleventy-parity` | `107a6ed` | `origin` has `b3e2f2b`. Two local commits close the Preview verification. |
+| `w03/eleventy-parity` | `107a6ed` | `origin` has `b3e2f2b`. |
 | `w04/design-proposal` | `fb2455a` | Local. |
-| `w05/framework-plan` | `8a282b6` | Local. Plan, contract, decision review. |
-| **`w05/framework`** | local head = tag **`w05-wave1-base`**; **`origin` has `f6ba85d`** | **Trunk and Claude's working branch.** Commits after `f6ba85d` change only `docs/`. |
-| tag `w05-f1` | `aae9b1b` | Local. First shared framework checkpoint. |
-| tag `w05-f2` | `371f7a4` | Pushed. Phase 1 completion checkpoint (before the CI reflow fix). |
-| tag **`w05-wave1-base`** | the handover commit | **Local. Common base for Wave 1 (Claude and Codex).** Code identical to `f6ba85d`. |
-| `w06/core-integration` | `8b5ccba` | Codex. Merged into the trunk at step 6 (`25c85aa`). |
+| `w05/framework` (trunk) | `cc44963` = tag **`w05-wave1-base`**; **`origin` has `f6ba85d`** | Unchanged since the base. Integration moves it (§6). |
+| **`w05/wave1-rent-split`** | **`6a9a834`** (this handover adds one commit) | **Claude, Wave 1. Local.** |
+| **`w06/wave1-household`** | **`637ad9e`** | **Codex, Wave 1, founder-approved. Local.** |
+| `w06/core-integration` | `8b5ccba` | Codex. Merged into the trunk at Phase 1 step 6. |
+| tags `w05-f1`, `w05-f2`, `w05-wave1-base` | `aae9b1b`, `371f7a4`, `cc44963` | Preserve. |
 
-Worktrees (they share this repository's refs, so local tags are visible to
-Codex): the main repository (`w05/framework`);
-`../equalize-core-integration` (Codex, `w06/core-integration`);
-`../equalize-financial-core`; `../equalize-household-core`;
-`.local/batch2-foundations` (Codex).
+Commits on `w05/wave1-rent-split` (from `w05-wave1-base`):
+
+| Commit | Content |
+| --- | --- |
+| `a6df60f` | Framework: R1–R3, release rehearsal, tool passthrough gated by release status, print v1.1, `/tools/` and `/guides/` hubs, CR-3, CR-4, `scripts/review-evidence.cjs` |
+| `9e32dda` | Rent split calculator and the how-to-split-rent guide (`preview`) |
+| `e7f3cc3` | Fixes from the independent review (currency symbol on new rows, errors inside More options, Start over currency, wording) |
+| `6a9a834` | [`w05-wave1-checkpoint.md`](w05-wave1-checkpoint.md) and [`w05-tool-playbook.md`](w05-tool-playbook.md) |
+
+Worktrees:
+
+| Worktree | Branch | Owner |
+| --- | --- | --- |
+| this repository | `w05/wave1-rent-split` | Claude |
+| `../equalize-core-integration` | | Codex |
+| `../equalize-financial-core` | | Codex |
+| `../equalize-household-core` | | Codex |
+| `.local/batch2-foundations` | | Codex |
+| `.local/wave1-household` | `w06/wave1-household` | Codex |
 
 ## 3. Decisions in force
 
-Everything is in [`w05-phase1-decision-review.md`](w05-phase1-decision-review.md) §0,
-which wins over the plan. In short:
+Phase 1 decisions: [`w05-phase1-decision-review.md`](w05-phase1-decision-review.md)
+§0 and [`w05-phase1-approval.md`](w05-phase1-approval.md). In short:
 
-- Phase 1 authorised.
-- **B1:** the financial core lives in `src/js/core/money/`.
-- **B2:** strict parity against Git history where available, plus the
-  checked-in manifest for clean and shallow checkouts.
-- **B3:** C-3 split decided by measurement at step 6.
-- **B4:** C-4 is adapter-owned.
-- **B5:** C-2 uses a message fallback, plus a Claude test that every core
-  error code has copy.
-- **P1–P6:** CSV with a byte-order mark; preview pages only on Previews;
-  release by merging to `main`, never by promoting a Preview; no comparison
-  pages naming competitors; first release after wave 2; **basic CI before the
-  first public release**.
-- **D1:** daily cleaning routines happen every day (wording fix, no core
-  change).
-- **D2:** Mental Load goes in Household organisation.
-- **D3:** "Food & shopping" (Codex has applied it).
-- **SEO:** keep the approved amendments, **including supporting guides
-  alongside the first four tools**. The guide layout and the first guides come
-  before the first public release.
-- **Printables:** Direction B plus four refinements:
-  1. simpler repeated week heading on the chore chart;
-  2. symbol legend kept on continuation pages;
-  3. simpler explanatory wording that keeps accurate privacy disclosures,
-     including when percentages are included;
-  4. spare space on long checklist pages used for writing space.
-  The two cleaning formats are offered independently, with the monthly
-  overview selected by default.
+- **B1–B5:**
+  - the financial core lives in `src/js/core/money/`;
+  - parity is checked against Git history and the manifest;
+  - C-3 is decided by measurement;
+  - C-4 is adapter-owned;
+  - C-2 uses a message fallback.
+- **P1–P6:**
+  - CSV with a byte-order mark;
+  - preview pages only on Previews;
+  - release by merging to `main`;
+  - no competitor comparison pages;
+  - first public release after wave 2;
+  - basic CI before that release.
+- **Fifteen framework design decisions** (approved). **Analytics stays
+  disabled** during development.
+- **Wave 1 refinements:** R1–R4. Implemented for rent; see the checkpoint
+  §1.
+- **Printables:** Direction B as amended. Codex's approved household
+  printout is the household quality benchmark.
 
-Design sources: [`w04-founder-decisions.md`](w04-founder-decisions.md), and
-[`w04-p03-printable-refinement.md`](w04-p03-printable-refinement.md) (approved,
-as amended). Plan: [`w05-phase1-framework-plan.md`](w05-phase1-framework-plan.md).
-Ownership: [`w05-parallel-development-contract.md`](w05-parallel-development-contract.md)
-and Codex's `docs/w06-integration-contract.md`.
+**Added at the Wave 1 checkpoint (21 December 2026):**
 
-**Added 21 December 2026** ([`w05-phase1-approval.md`](w05-phase1-approval.md)):
+- **Household chores checklist, guide and printout: approved by the
+  founder.** Codex's extended search description (CR-2) stands.
+- **Local combined integration: authorised** (§6).
+- **Guides live beside their tool** as `src/tools/<slug>/guide.njk`, with an
+  explicit `/guides/<id>/` permalink. That's the Codex convention; rent
+  adopted it. `src/guides/` holds only the guides hub.
 
-- **Phase 1 approved** for progression to Wave 1 development.
-- **The 15 framework design decisions are approved**, subject to the planned
-  accessibility checks. They are listed in
-  [`w05-f2-preview-verification.md`](w05-f2-preview-verification.md) §5.
-- **Analytics stays disabled during development.** Privacy-preserving
-  analytics is reviewed and approved before the first public release.
-- **Wave 1 refinements**, without another framework review cycle:
-  - R1: editable default participant names, where the approved specs permit;
-  - R2: better currency and amount field alignment;
-  - R3: validation errors identify the affected participant;
-  - R4: worked examples show exact monetary reconciliation and deterministic
-    remainder distribution.
+## 4. Verification at this checkpoint
 
-## 4. Framework status (Phase 1 complete and approved)
+| Check | Result |
+| --- | --- |
+| `npm test` (rent branch) | 317 tests: 316 pass, 0 fail, **1 todo** (CR-5) |
+| `npm run test:e2e` (rent branch) | 283 passed, 0 failed, 23 engine skips |
+| Rent e2e spec | 131 passed (Chromium, Firefox, WebKit) |
+| Rent fixtures through the page | All approved R1–R7 and F1–F3 amounts; F4–F8, F11, F13 and F15 behaviours |
+| Ownership | Rent branch: all 44 changed files Claude's. Household `637ad9e`: all 11 Codex's. |
+| Independent review (sub-agent) | No blocking defects. All six findings fixed with tests. |
+| **Trial combined integration** (rent `e7f3cc3` + household `637ad9e`, disposable) | Clean merge (no shared paths). `npm test` 316/0/1 todo. **e2e 330 passed, 0 failed with `--workers=4`.** |
+| Approved household printout on the combined tree | **Byte-identical** to Codex's branch: DOM and pixels; 15 and 49 tasks; colour and ink; same page counts |
+| Budgets (rent, gzip) | JS excluding cores **40,604 / 40,960 B** (tight; see D-2). HTML 10.0 / 35 KB. JS with cores 58.9 / 70 KB. Print CSS 5.1 / 14 KB. |
 
-Records: [`w05-f1-framework-checkpoint.md`](w05-f1-framework-checkpoint.md)
-(steps 1–2), [`w05-f2-framework-checkpoint.md`](w05-f2-framework-checkpoint.md)
-(steps 3–10), [`w05-f2-preview-verification.md`](w05-f2-preview-verification.md)
-(push, CI, Preview, the Preview check), [`w05-phase1-approval.md`](w05-phase1-approval.md)
-(review and approval) and [`w05-phase1-build-log.md`](w05-phase1-build-log.md).
+**Known test-load behaviour:** Codex's Firefox axe journey times out at 10
+workers. It passes alone and at 4. Record full runs with
+`npm run test:e2e -- --workers=4`.
 
-- **Parity:** the 36 W02 files must be byte-identical; new files only under
-  `/tools/`, `/css/`, `/js/` and `/guides/`; `/dev/` absent. Regenerate
-  `tests/fixtures/parity-manifest.json` **only** from history with
-  `scripts/make-parity-manifest.cjs`.
-- **Built:** tokens and content CSS; `base`, `hub`, `tool` and `guide`
-  layouts; form and result macros; `ui/` modules; adapters over Codex's cores;
-  CSV, copy and print; discovery, JSON-LD and sitemap; guide validation.
-- **Start a tool from** `src/tools/_template/` (README inside). The working
-  reference is `src/dev/tools/fixture-split/`. The gallery is `/dev/`.
-- **Tests:**
-  - `npm test` cleans `_site/`, builds and runs `tests/**/*.test.{cjs,mjs}`.
-  - `npm run test:e2e` builds `_site/` and `_site-dev/` and runs Playwright in
-    Chromium, Firefox and WebKit, then the serial `lab` project. Browsers live
-    in `%LOCALAPPDATA%\ms-playwright` (`npx playwright install chromium
-    firefox webkit` if missing).
-  - Tool e2e specs go in `tests/e2e/tools/<slug>.spec.cjs`.
-- **CI:** green at `f6ba85d` (run 50835546088: Node pass; e2e 152 passed,
-  13 skipped). Failures appear as public check annotations (the `github`
-  reporter), because job logs need a signed-in GitHub account and `gh` is not
-  signed in here.
-- **Last verified (21 Dec, at the handover):** `npm test` 307/307 (reference
-  source `git`); `npm run test:e2e` 152 passed, 13 skipped (Chromium, Firefox, WebKit, lab). A first
-  attempt stalled in local WebKit (a click waiting for "stable" past the 30 s
-  timeout, then no progress); stopped and rerun clean. If it recurs, stop the
-  run and rerun before suspecting the code.
+## 5. Open decisions and change requests
 
-**Reviewing the gallery locally:**
+| # | Item | Recommendation | State |
+| --- | --- | --- | --- |
+| **D-1** | Approve the rent split calculator, guide, printout and hubs | Approve, after reviewing the evidence (§9) | **Founder reviewing** |
+| **D-2** | JS budget headroom: **proposed build-time minification** | See §5.1 | **Proposed; awaiting decision** |
+| D-3 | Local combined integration | | **Authorised** (§6) |
+| **CR-5** | Claude → Codex: **split the Batch 2 entry points (C-3).** The representative Batch 2 page graph is 60,223 B against its 59,392 B headroom line. | Codex, before wave 3 | Open. A visible todo in `tests/framework/privacy-budgets.test.cjs`; remove the todo with the split. |
+| **CR-6** | Codex → Claude: **front-matter options for an inline tool card's contextual wording and a household variant of the app section.** These replace page-local `<slug>.11tydata.cjs` copy before more teams duplicate it. | Claude, framework, before Wave 2 | Accepted; not started |
+| CR-2, CR-3, CR-4 | Description length; card wording; e2e ports | | Settled by the founder; done in `a6df60f`; done in `a6df60f` |
+| Next CR number | **CR-7** | | Both agents once used CR-2. Check both agents' records before numbering. |
 
-```
-$env:EQUALIZE_DEV='1'; $env:EQUALIZE_PREVIEW='1'; npm run preview
-```
+### 5.1 Proposed JavaScript minification (D-2)
 
-Open `http://127.0.0.1:4173/dev/`. Afterwards stop the server, run
-`Remove-Item Env:EQUALIZE_DEV, Env:EQUALIZE_PREVIEW`, then `npm test` (it
-rebuilds `_site/` in production mode).
+Tool pages ship unminified ES modules. The 40 KB budget for tool JS excluding
+cores is mostly taken by shared framework modules (about 27.7 KB for a money
+tool). Rent, the largest tool, sits 356 B under the limit, and Wave 1's review
+fixes briefly took it over (the rehearsal test caught it).
 
-## 5. Wave 1 base and parallel work
+**Proposal:**
 
-- **Common base: tag `w05-wave1-base`.** It is the trunk commit that carries
-  this handover. Its code equals `f6ba85d` (pushed; CI-green; the Preview
-  and the independent review used it). The commits after `f6ba85d` change only
-  `docs/`.
-- **Claude** builds on the trunk `w05/framework` from the tag.
-- **Codex** branches `w06/wave1-household` (or one branch per tool) from the
-  tag in its own worktree.
-- **Wave 1 (contract §5):** rent split (Claude) and chores checklist (Codex),
-  with their supporting guides. No shared files are touched; framework fixes go
-  through change requests (contract §7) and land on the trunk. Codex merges the
-  trunk in.
-- **Integration:** merge commits only; never rebase, squash or amend Codex
-  commits. Before each merge: `npm test`, `npm run test:e2e` and
-  `node scripts/check-ownership.cjs <base> <head> --owner <claude|codex>` green.
-- Tell Codex: CR-1 (CRLF in the CI test) was fixed in `4afb35c`; the base tag;
-  and the identity note in the F2 record §4.
+- **What:** minify each copied module at build time with one new pinned dev
+  dependency (esbuild `transform`). No bundling, so the module graph, CSP,
+  privacy scans and per-file caching stay as they are.
+- **Gain:** about a third off every page's JS. Source files keep their
+  comments, which double as the parallel teams' documentation.
+- **Approval needed:** a new dev dependency changes the approved pinned set
+  (A11).
+- **Tests:** budget tests then measure the minified output.
+- **Timing:** before Wave 2, as part of the framework work.
+- **Alternative:** raise the tool JS budget to 48 KB with no build change.
+  It's simpler, but costs every visitor bytes.
 
-## 6. What comes next
+## 6. Authorised local integration (next session)
 
-1. New session: start Wave 1 from `w05-wave1-base` (rent split on the trunk),
-   applying R1–R4 (§3).
-2. Wave checkpoint: integrate Codex's branch, run every suite, record it,
-   then ask the founder for approval to push (CI and Preview).
-3. First public release after wave 2 (P5), only after §7 is complete and the
-   founder approves a merge to `main`.
+Authorised by the founder on 21 December 2026, **local only**. Pushing for
+CI and a protected Preview needs a separate approval. Nothing here authorises
+a merge to `main`, a deployment or analytics.
 
-## 7. Outstanding release verification (does not block local Wave 1 work)
+1. Re-verify both tips and their common ancestor (`w05-wave1-base`):
+   ```
+   node scripts/check-ownership.cjs w05-wave1-base w05/wave1-rent-split --owner claude
+   node scripts/check-ownership.cjs w05-wave1-base w06/wave1-household --owner codex
+   ```
+2. Fast-forward `w05/framework` to `w05/wave1-rent-split`.
+3. Merge `w06/wave1-household` into `w05/framework` **with a merge commit**.
+   Never rebase, squash or amend Codex's commits. The trial merge was clean.
+4. On the merged trunk:
+   - run `npm test` and `npm run test:e2e -- --workers=4`;
+   - run `node scripts/review-evidence.cjs rent-split-calculator`;
+   - check both hubs, canonical URLs, metadata, sitemap and contextual links
+     in a rehearsal build (`EQUALIZE_REHEARSE=1`);
+   - confirm production excludes both preview tools (automated in
+     `tests/framework/rehearsal.test.cjs`);
+   - recheck the household print matrix (it was byte-identical in the
+     trial).
+5. Record an integration checkpoint in `docs/`, and tag it (suggested
+   `w05-wave1-integrated`). Tell Codex to merge the trunk into its work.
+6. Then ask the founder for approval to push for CI and a protected Preview.
+
+## 7. Revised parallel development strategy
+
+**Wave 1 was a reference implementation and framework validation exercise.**
+The remaining ten tools will be built by **parallel agent teams**. Do not
+start them until the founder authorises it.
+
+- **Base:** every team starts from one tagged, integrated trunk commit (after
+  §6 and the pre-Wave-2 framework work below), in its own worktree.
+- **One team per tool:** a unique slug, spec, `docs/` record and e2e port
+  pair (`EQUALIZE_E2E_PORT`; the port and the next one must be free).
+- **Owned paths only** (`docs/w05-tool-playbook.md` §1):
+  - `src/tools/<slug>/**`, with the guide beside the tool;
+  - `tests/e2e/tools/<slug>.*`;
+  - a unique `docs/` file.
+
+  Shared files are never edited by a tool team. Shared needs go to the
+  framework owner (Claude) as numbered change requests.
+- **References:**
+  - money tools follow rent (`docs/w05-tool-playbook.md`);
+  - household tools follow Codex's chores checklist and the Direction B
+    benchmark (`docs/w06-wave1-household-approval.md`).
+- **Roles:**
+  - **Claude:** framework owner and integrator.
+  - **Codex:** core owner. Codex also builds the household tools or
+    supervises their teams, as the contract assigns.
+- **Done means:** the contract §8 definition of done, the release rehearsal
+  test, `scripts/review-evidence.cjs` evidence, an ownership check, and a
+  cross-review by the other agent.
+- **Integration:** one merge commit per team branch into the trunk, each
+  verified as in §6.
+- **Pre-Wave-2 framework work (Claude):**
+  - CR-6;
+  - D-2 if approved;
+  - widen the ownership map's Codex test patterns from `<slug>.spec.cjs` to
+    `<slug>.*` (a contract change, agreed with Codex);
+  - an optional polish pass for the truncated currency select at 375 px.
+- **Before wave 3:** CR-5 (Codex).
+
+## 8. Outstanding release verification (does not block local work)
 
 | Item | Needs |
 | --- | --- |
-| Protected Preview **hash check**: `node scripts/make-preview-check.cjs 4f24a43 <framework-commit> > .local/preview-check.js`, pasted by the founder in a signed-in browser; record the console table | Founder, on each Preview before release. The current script (for `f6ba85d`) was prepared; its table is not yet recorded. |
-| NVDA (Windows) and VoiceOver (iOS) on the gallery, sample tool and each released tool; confirms that the error summary is announced once (decision 13) | A person with the devices |
-| Manual print checks in Firefox and Safari (colour and ink-saving) | Manual, each wave |
+| Protected Preview **hash check** (`scripts/make-preview-check.cjs`), pasted by the founder | Founder, on each Preview before release |
+| NVDA (Windows) and VoiceOver (iOS), including a single error-summary announcement | A person with the devices |
+| Manual print in Firefox and Safari dialogs; physical A4 and US Letter samples, colour and ink | Manual, each wave |
 | Real Safari on macOS and iOS | Manual |
-| Analytics: privacy-preserving analytics reviewed and approved | Founder, before the first public release |
+| Linux CI on the combined trunk | After an approved push |
+| Analytics reviewed and approved | Founder, before the first public release |
 | Apple price verification | Founder (W02 pricing gate) |
+| Release commit (`released`, genuine publication dates, updated preview-only assertions) | Integrator, after founder approval; first public release after wave 2 (P5) |
 | W02/W03 production release | Separate approval. Not authorised. |
-| Codex: Linux CI, Firefox, WebKit, Safari and device checks for the cores | Codex |
 
-## 8. Resuming
+## 9. Local review (founder)
+
+Evidence is git-ignored under `.local/review/`:
+
+- `rent-split-calculator/index.md`: 40 files (screenshots, 16 PDFs,
+  print views);
+- `wave1-combined/`: both hubs with both tools;
+- `site-combined/`: a release-rehearsal build of the combined tree;
+- `index.html`: the gallery.
+
+To serve them again (PowerShell, from the repository root):
+
+```
+$env:EQUALIZE_SITE_ROOT='.local/review/site-combined'; $env:EQUALIZE_E2E_PLAIN_HTTP='1'
+node scripts/local-preview.cjs 4190       # site, with production headers
+Remove-Item Env:EQUALIZE_SITE_ROOT, Env:EQUALIZE_E2E_PLAIN_HTTP
+```
+
+Site at `http://127.0.0.1:4190/` (`/tools/rent-split-calculator/`,
+`/guides/how-to-split-rent/`, `/tools/`, `/guides/`). The gallery is a static
+page: open `.local/review/index.html` directly, or serve the folder with any
+local static server. To regenerate the rent evidence on any branch:
+`node scripts/review-evidence.cjs rent-split-calculator`.
+
+## 10. Resuming
 
 ```
 git status                     # expect only debug.log and w04.zip untracked
-git describe --tags            # w05-wave1-base
+git branch --show-current      # w05/wave1-rent-split
+git log --oneline -1 w06/wave1-household    # 637ad9e unless Codex moved on
 git log --oneline -1 origin/w05/framework   # f6ba85d (until the next approved push)
-git log --oneline -1 w06/core-integration   # 8b5ccba unless Codex moved on
-npm ci && npm test             # expect 307/307 (reference source: git)
-npm run test:e2e               # expect 152 passed, 13 skipped
+npm ci && npm test             # expect 316 pass, 0 fail, 1 todo (CR-5)
+npm run test:e2e -- --workers=4
 ```
 
-Then start Wave 1. No push, merge or deployment without the founder's approval.
+Then carry out §6 (authorised). Do not start further tool implementation, and
+do not push, merge to `main` or deploy, without the founder's approval.
