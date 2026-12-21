@@ -1,0 +1,98 @@
+---
+# Supporting guide for the grocery budget calculator (commissioned: one guide per tool).
+# Title, description, H1 and URL are PROPOSED copy for founder approval
+# (docs/w07-grocery-budget-calculator.md). Kept beside the tool so the tool team owns it.
+permalink: /guides/how-to-set-a-grocery-budget/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21, reviewedBy: "Equalize team" }
+seo:
+  title: "How to Set a Grocery Budget: Weekly or Monthly | Equalize"
+  description: "How to plan a grocery budget for a week, a fortnight, a month or payday to payday, split it into categories and see what's left to spend each day."
+  h1: "How to set a grocery budget for a week, a month or payday to payday"
+  primaryIntent: "how to set a grocery budget"
+lede: "A practical way to plan food spending: choose an amount and a period, decide whether categories help, convert between weeks and months, and keep track of what's left."
+guide:
+  id: how-to-set-a-grocery-budget
+  category: money
+  tools: [grocery-budget]
+  related: []                 # shopping-list and household-bills guides once registered
+  summary: "Choosing a period, splitting a budget into categories, weekly and monthly estimates, and a daily amount for the rest of the period."
+  keyPoints:
+    - "Pick a period that matches how money arrives or how you shop: a week, a fortnight, a calendar month or payday to payday."
+    - "The amount is yours to choose. Start with what you can afford rather than what anyone else spends."
+    - "Categories are optional. Whatever you don't allocate stays visible as unallocated."
+    - "Converting between weeks and months uses 52 weeks a year, so a monthly figure from a weekly budget is an estimate."
+    - "With what you've spent so far and the period's dates, the money left can be shared over the days that remain."
+  sources: []
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Start with a period that suits you</h2>
+<p>A grocery budget is an amount you plan to spend on food and household shopping over a period. The period matters as much as the amount, because it decides when you start again with a fresh budget.</p>
+<p>Common choices are:</p>
+<ul>
+<li><strong>A week:</strong> useful if you do one big shop a week or are paid weekly. A week can start on any day, such as the day you usually shop.</li>
+<li><strong>A fortnight:</strong> suits fortnightly pay, or a household that shops less often.</li>
+<li><strong>A calendar month:</strong> from the 1st to the last day of the month, which can line up with monthly bills.</li>
+<li><strong>Payday to payday:</strong> your own dates, from the day you're paid to the day before you're next paid. This can cross the end of a month or a year.</li>
+</ul>
+<p>There's no right period for everyone. Choose the one that makes it easiest to check how you're doing.</p>
+
+<h2>Choose an amount</h2>
+<p>The amount is a decision for your household. It depends on what you can afford, how many people you're feeding, what you already have in the cupboards and how you like to eat. A figure that worked for someone else may not suit you.</p>
+<p>A practical approach is to start with an amount you're comfortable with, use it for a period or two, and adjust it once you can see how your real spending compares.</p>
+<div class="callout callout--note"><div><span class="callout__label">Note</span><p>The <a href="/tools/grocery-budget-calculator/">Grocery Budget Calculator</a> doesn't suggest an amount or compare yours with other households. It works with whatever budget you enter.</p></div></div>
+
+<h2>Splitting the budget into categories</h2>
+<p>Categories can show where the money is meant to go, for example produce, pantry staples and frozen food. They're optional: some households find a single total easier to follow.</p>
+<p>You can set categories in two ways:</p>
+<ul>
+<li><strong>By amount:</strong> £30.00 for produce, £25.00 for pantry food, and so on. The amounts need to fit within the budget.</li>
+<li><strong>By percentage:</strong> 50% for produce, 25% for pantry food. The percentages can add up to 100% or less.</li>
+</ul>
+<p>Whatever isn't given to a category is unallocated. Keeping it visible, rather than hiding it, means the categories and the unallocated amount always add up to the whole budget. An unallocated amount can be a useful buffer for things you didn't plan for.</p>
+<div class="example"><p class="example__label">Worked example</p><p>A weekly budget of £100.00 for four people, with £30.00 for produce and £25.00 for pantry food.</p><ol><li>Allocated: £30.00 + £25.00 = £55.00.</li><li>Unallocated: £100.00 − £55.00 = £45.00.</li><li>Per person: £100.00 ÷ 4 = £25.00 a week, on average.</li></ol></div>
+<p>With percentages, the budget is shared out in whole pennies. If it doesn't divide exactly, the leftover pennies go to the categories with the largest remainders, and a tie goes to the category listed first, with the unallocated part last. For example, £0.03 split 50% and 25%, with 25% unallocated, gives £0.01 to each.</p>
+
+<h2>Weeks, months and estimates</h2>
+<p>Weeks don't fit neatly into months: a calendar month has between 28 and 31 days. To compare a weekly budget with a monthly one, a common planning convention is 52 weeks a year, so an average month is 52 ÷ 12 weeks.</p>
+<p>Converted this way, £100.00 a week becomes £100.00 × 52 ÷ 12 = £433.33 a month. That's an estimate of an average month: a month with five of your usual shopping days, for example, may cost more. If you budget for a calendar month, the amount you choose is your monthly budget and isn't converted.</p>
+<p>For your own dates, the conversion goes through the number of days. Counting both the first and last day:</p>
+<ul>
+<li>the weekly equivalent is the budget × 7 ÷ the number of days;</li>
+<li>the monthly estimate is the budget × 7 × 52 ÷ (the number of days × 12).</li>
+</ul>
+<div class="example"><p class="example__label">Worked example</p><p>£350.00 from payday on 22 December 2027 to 25 January 2028, the day before the next payday. Counting both days, that's 35 days.</p><ol><li>Weekly equivalent: £350.00 × 7 ÷ 35 = £70.00.</li><li>Monthly estimate: £350.00 × 7 × 52 ÷ (35 × 12) = £303.33.</li></ol></div>
+<p>The same convention explains why a February budget looks different as dates and as a calendar month. £280.00 for 1 to 28 February 2027 is 28 days, which is £303.33 as a monthly estimate. Budgeted as the calendar month of February, the monthly budget stays £280.00.</p>
+{{ inlineToolCard(toolsReleased | toolById("grocery-budget"), { title: "Work out your own grocery budget", text: "Enter your budget and period, add categories if you like, and see the weekly and monthly figures and what's left each day.", action: "Open the calculator" }) }}
+
+<h2>Keeping track of what's left</h2>
+<p>A budget is most useful when you check it during the period. You don't need to log every receipt: one running total of what you've spent so far is enough.</p>
+<p>To see a daily amount for the rest of the period, you need three things: the period's dates, the total you've spent, and the date that total is up to. The money left is then shared over the days remaining, counting that date and the last day of the period.</p>
+<div class="example"><p class="example__label">Worked example</p><p>£70.00 for the week of 1 to 7 January 2027. By 5 January, £40.00 has been spent.</p><ol><li>Left to spend: £70.00 − £40.00 = £30.00.</li><li>Days left: 5, 6 and 7 January, so 3 days.</li><li>Daily amount: £30.00 ÷ 3 = £10.00 a day.</li><li>Budget used: £40.00 ÷ £70.00 = 57.14%.</li></ol></div>
+<p>A few points help the numbers stay honest:</p>
+<ul>
+<li><strong>Zero is different from blank.</strong> If you haven't spent anything yet, record £0.00. Leaving the total blank means you're only planning.</li>
+<li><strong>Before the period starts,</strong> every day is still left. After it ends, none are, so there's no daily amount.</li>
+<li><strong>If you've spent more than the budget,</strong> the amount over budget matters more than the daily figure, which drops to zero. Spending £80.00 of £70.00 is 114.29% of the budget, £10.00 over.</li>
+<li><strong>Daily amounts are rounded.</strong> £8.99 over two days is £4.495 a day, which rounds to £4.50. Two days at £4.50 is a penny more than is left, so keep the exact amount left in view too.</li>
+</ul>
+
+<h2>Sharing a grocery budget</h2>
+<p>In a shared home, a grocery budget is often one of the easier costs to agree on, and one of the easier ones to lose track of. A few habits help:</p>
+<ul>
+<li><strong>Agree the period and the amount together,</strong> before anyone shops.</li>
+<li><strong>Decide what counts:</strong> food only, or cleaning products and toiletries too.</li>
+<li><strong>Use a per-person average as a guide,</strong> not a rule. Dividing the budget by the number of people shows an average, not what each person eats.</li>
+<li><strong>Keep one running total</strong> that everyone can see, so nobody has to add up receipts at the end.</li>
+</ul>
+{% endblock %}
+{% block faqs %}
+<details><summary>How much should we spend on groceries?</summary><div><p>That depends on your household's income, needs and habits, so it's your decision. Start with an amount you can afford, try it for a period or two and adjust it based on what you actually spend.</p></div></details>
+<details><summary>Should we budget weekly or monthly?</summary><div><p>Choose the period that matches how money arrives or how you shop. Weekly budgets are easy to check often. Monthly budgets line up with monthly bills. Payday to payday follows your income exactly, even when it crosses a month end.</p></div></details>
+<details><summary>Why doesn't a weekly budget times four equal the monthly figure?</summary><div><p>Most months are longer than four weeks. Using 52 weeks a year, an average month is about 4.33 weeks, so £100.00 a week is an estimated £433.33 a month, not £400.00. A particular month may cost more or less.</p></div></details>
+<details><summary>Do we need categories?</summary><div><p>No. A single total works well for many households. Categories help if you want to keep an eye on one kind of spending, such as snacks or ready meals.</p></div></details>
+<details><summary>What should we do if we go over budget?</summary><div><p>Look at how far over you are and why. A one-off, such as a celebration, may not need any change. If it happens every period, the budget or the shopping plan may need adjusting.</p></div></details>
+{% endblock %}
