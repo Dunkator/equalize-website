@@ -125,9 +125,9 @@ the W04 condition D15 ("Phase 1 … when W03 Preview verification passes").
 
 | Gate | State | Who |
 | --- | --- | --- |
-| W03 Preview verified on Vercel | **Outstanding:** script ready (2.3) | Founder (browser) |
-| Premium printables (W04-P03) visually approved | **Outstanding:** awaiting founder | Founder |
-| Codex integration recommendation reconciled with the contract | **Outstanding:** Codex is preparing it | Codex, then founder |
+| W03 Preview verified on Vercel | ✔ **Closed 21 Dec**: Preview-only Vercel feedback script; `docs/w03-preview-verification.md` on `w03/eleventy-parity` `b63217a` | — |
+| Premium printables (W04-P03) visually approved | ✔ **Approved 21 Dec**: Direction B and refinements | — |
+| Codex integration recommendation reconciled with the contract | **Received** (`efca7f6`); reconciliation awaits founder: [`w05-phase1-decision-review.md`](w05-phase1-decision-review.md) §2 B | Founder |
 | Explicit approval to start Phase 1 | **Outstanding:** W04 scope override deferred it | Founder |
 | Approved design system, IA and components | ✔ W04 founder decisions | — |
 | Batch 1 specs | ✔ W06-P01 approved | — |

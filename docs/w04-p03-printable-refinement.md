@@ -1,5 +1,12 @@
 # W04-P03: premium printable design refinement
 
+> **Approved by the founder on 21 December 2026:** Direction B, cleaning
+> schedule as two landscape printouts, the ledger rule (10 expenses) with
+> "summary only", rose and slate, and the bills privacy wording in §4.2. This
+> document now supersedes section 3 of `w04-founder-decisions.md` where they
+> differ. The §7 limits still apply in production. Recorded in
+> `w05-phase1-decision-review.md`.
+
 Status: **design review checkpoint**. Prototype only. Nothing in `src/`, the
 calculation cores, analytics or deployment was changed. Not pushed, merged or
 deployed. Phase 1 has not started.
