@@ -1,0 +1,30 @@
+{#- Header for framework pages (W04 §2.6, A8): Features · Free tools · [Guides] ·
+    Pricing · FAQ, then "Get the app" (an in-page link to #get-equalize).
+    "Free tools" appears once the tools hub is built; "Guides" only when at
+    least one guide is released and the guides hub is built (W04 §2.3).
+    The menu button is hidden until JavaScript runs (W02 pattern, js/ui/site.js);
+    without JavaScript every link stays visible. -#}
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-logo" href="/"><img src="/images/brand/equalize-logo-64.png" srcset="/images/brand/equalize-logo-64.png 1x, /images/brand/equalize-logo-128.png 2x" width="34" height="34" alt="">Equalize</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>{% icon "menu" %}Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul class="site-nav__links" role="list">
+{%- for item in nav.header %}
+  {%- if item.slot == "tools" %}
+    {%- if hubs.tools %}
+          <li><a href="{{ hubs.tools.url }}"{% if page.url == hubs.tools.url %} aria-current="page"{% elif type == "tool" %} aria-current="true"{% endif %}>{{ item.label }}</a></li>
+    {%- endif %}
+  {%- elif item.slot == "guides" %}
+    {%- if hubs.guides and guidesReleased.length %}
+          <li><a href="{{ hubs.guides.url }}"{% if page.url == hubs.guides.url %} aria-current="page"{% elif type == "guide" %} aria-current="true"{% endif %}>{{ item.label }}</a></li>
+    {%- endif %}
+  {%- else %}
+          <li{% if item.hideBelow %} class="hide-md"{% endif %}><a href="{{ item.href }}">{{ item.label }}</a></li>
+  {%- endif %}
+{%- endfor %}
+        </ul>
+        <a class="btn btn-primary site-nav__cta" href="{{ nav.cta.href }}">{{ nav.cta.label }}</a>
+      </nav>
+    </div>
+  </header>

@@ -1,0 +1,6 @@
+/* Print layer placeholder (Phase 1 step 4). Step 7 replaces this with the
+   approved print system (W04-P03, Direction B). Until then printing a tool page
+   shows only the print root, which is empty. */
+@media print {
+  body > *:not([data-print-root]) { display: none !important; }
+}

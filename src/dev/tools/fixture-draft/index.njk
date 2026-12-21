@@ -1,0 +1,23 @@
+---
+permalink: /dev/tools/fixture-draft/
+type: tool
+release: { status: draft }
+seo:
+  title: "Dev fixture: draft-state tool | Equalize"
+  description: "Development fixture in draft state. It is registered and validated but never built, so it can be referenced while staying unpublished."
+  h1: "Draft-state fixture"
+  primaryIntent: "dev fixture draft tool"
+tool:
+  id: fixture-draft
+  category: shopping
+  icon: cart
+  question: "Is a draft ever written to the output?"
+  capabilities: [print]
+  kind: list
+  owner: claude
+  core: batch2
+  related: []
+  guides: []
+  bridge: chores-checklist
+---
+{% extends "layouts/tool.njk" %}

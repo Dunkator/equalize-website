@@ -1,0 +1,35 @@
+{#- Discovery cards (W04 §2.3, §5). One tab stop each (stretched link), no
+    nested interactive elements. Capability tags only (Printable, CSV, Fixed or
+    rotating); the tool `kind` is never displayed.
+    Import: {% from "components/cards.njk" import toolCard, guideCard, inlineToolCard %} -#}
+
+{%- macro toolCard(item, labels, headingLevel = 3) -%}
+<article class="tcard acc-{{ item.data.tool.category }}">
+  <div class="tcard__top">
+    <span class="tcard__icon">{% icon item.data.tool.icon or "check" %}</span>
+    <h{{ headingLevel }} class="tcard__title"><a href="{{ item.url }}">{{ item.data.seo.h1 }}</a></h{{ headingLevel }}>
+  </div>
+  <p>{{ item.data.tool.question }}</p>
+{%- set tags = [] %}{% for c in item.data.tool.capabilities %}{% if labels[c] and tags.push(labels[c]) %}{% endif %}{% endfor %}
+{%- if tags.length %}
+  <ul class="tags" role="list">{% for t in tags %}<li>{{ t }}</li>{% endfor %}</ul>
+{%- endif %}
+</article>
+{%- endmacro %}
+
+{%- macro guideCard(item, headingLevel = 3) -%}
+<article class="tcard">
+  <span class="tcard__kind">Guide</span>
+  <h{{ headingLevel }} class="tcard__title"><a href="{{ item.url }}">{{ item.data.seo.h1 }}</a></h{{ headingLevel }}>
+  <p>{{ item.data.guide.summary or item.data.seo.description }}</p>
+</article>
+{%- endmacro %}
+
+{#- Inline tool card for guides (W04 proposal §8): at most two per guide. -#}
+{%- macro inlineToolCard(item) -%}
+<aside class="inline-tool acc-{{ item.data.tool.category }}" aria-label="Try the {{ item.data.seo.h1 }}">
+  <span class="tcard__icon">{% icon item.data.tool.icon or "check" %}</span>
+  <p class="inline-tool__text">{{ item.data.seo.h1 }}<small>{{ item.data.tool.question }}</small></p>
+  <a class="btn btn-outline btn-sm" href="{{ item.url }}">Try it with your numbers<span class="sr-only">: {{ item.data.seo.h1 }}</span></a>
+</aside>
+{%- endmacro %}

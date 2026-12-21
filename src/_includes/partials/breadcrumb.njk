@@ -1,0 +1,10 @@
+{#- Breadcrumb (W04 proposal §4.4): an ordered list, aria-current on the last
+    item; matches the BreadcrumbList JSON-LD (lib/content/discovery.cjs). A
+    middle crumb links only when its hub is built. -#}
+<nav class="crumbs" aria-label="Breadcrumb" data-region="breadcrumb">
+  <ol>
+{%- for crumb in pageData | breadcrumbs(page.url, hubs) %}
+    <li{% if crumb.current %} aria-current="page"{% endif %}>{% if crumb.url and not crumb.current %}<a href="{{ crumb.url }}">{{ crumb.name }}</a>{% else %}{{ crumb.name }}{% endif %}</li>
+{%- endfor %}
+  </ol>
+</nav>

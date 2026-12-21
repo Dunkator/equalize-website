@@ -30,3 +30,48 @@ Decisions taken inside the approved design:
 - **Size:** `tokens.css` + `content.css` = 8.6 KB gzip (budget 18 KB).
 
 Evidence: `npm test` 102/102.
+
+## Step 4 — layouts and partials
+
+| File | Content |
+| --- | --- |
+| `src/_includes/layouts/base.njk` | Document shell: en-GB, title, description, canonical (`site.url` + permalink), noindex unless released (and always under `/dev/`), Open Graph without an image (A13 deferred), Inter 400–800 (300 dropped), `tokens.css` + `content.css`, JSON-LD data blocks (released pages only), one module script, skip link, header, footer. Discovery data is computed once here. |
+| `src/_includes/layouts/tool.njk` | Regions A–I in the W04 order, with `data-region` markers: breadcrumb, header (category eyebrow, H1, lede, promise strip), noscript notice, workspace form (hidden until JS; privacy notice; error summary slot), result (heading focus target, status, stale banner, result nav, summary/breakdown/method blocks, "Things to check"), export bar (from `tool.capabilities`; ink-saving radio pair; print formats and options from `tool.print`), app bridge (from the copy bank, inside the hidden result), static education (method, example, FAQs), related tools and guides, app section, print root, confirm dialog, polite announcer. |
+| `src/_includes/layouts/hub.njk` | Breadcrumb, eyebrow, H1, lede, promise strip, jump chips with counts (only with two or more categories), reserved search slot, a section per category with a released tool, guide list for a guides hub, app section (same-tab badges). |
+| `src/_includes/partials/` | `site-header.njk` (Features · Free tools · [Guides] · Pricing · FAQ, then "Get the app" → `#get-equalize`; menu button hidden until JS), `site-footer.njk` (generated Free tools and Guides columns), `app-section.njk`, `breadcrumb.njk`. |
+| `src/_includes/components/cards.njk` | Tool card, guide card, inline tool card (stretched link, capability tags only). |
+| `src/_data/bridge.js` | The approved app-bridge copy bank (W04 §2.5, six tools), wired into the validator's `bridgeKeys`. |
+| `src/_data/nav.js`, `icons.js`, `categories.js` | Header and footer content, app-section copy (homepage claims), approved notices; the inline icon set; category icons and the board's intros for Money and Chores. |
+| `lib/content/discovery.cjs` | Released tools and guides, categories with released tools, hub lookup, related-tools rule (plan §5), breadcrumbs, canonical, escaped JSON-LD (BreadcrumbList, WebApplication, Article), sitemap entries, display dates. |
+| `lib/content/regions.cjs` | Build-time region check: order, required regions, hidden workspace, non-empty method/example/FAQs on released tools. A failure stops the build. |
+| `src/sitemap.njk` | Extended: released content adds `{ loc, lastmod: editorial.reviewed }`. Nothing is released, so production output is byte-identical (parity). |
+| `src/js/ui/site.js`, `src/css/print.css` | Header menu (W02 behaviour); print placeholder until step 7. |
+| `src/dev/tools/` | Dev fixtures: a hub, two released tools (Money, Chores), one preview and one draft tool. |
+| Tests | `gating-build.test.cjs` (separate dev + Preview and Vercel-Preview builds: drafts never written; preview pages noindex, no JSON-LD and absent from hub, related lists, footer and sitemap; Vercel ignores `EQUALIZE_DEV`; scanners, canonical/og:url/sitemap/breadcrumb agreement, H1 = JSON-LD name, dateModified = lastmod, new-tab badges), `discovery.test.cjs` (related rules, ordering, hub choice, breadcrumbs, JSON-LD escaping, regions). Schema and skeleton tests updated. |
+
+Schema: `tool` and `hub` now have `layoutBuilt: true`; `tool.icon` is required
+and must exist; hubs declare `hub.lists` (`tools` or `guides`); print formats
+need ids, labels, two or more entries and a default; typed pages may not set
+front-matter `layout` or `sitemap`.
+
+Decisions taken inside the approved design (for founder review at the
+checkpoint):
+
+- **Pages extend their layout** (`{% extends "layouts/tool.njk" %}` with named
+  blocks) instead of setting front-matter `layout`. This gives tool owners
+  clear slots (workspace, result, breakdown, method, example, FAQs) and lets the
+  layout own every region's position. The validator enforces it.
+- **No `role="alert"` on the error summary.** Focus moves to the summary when it
+  appears; adding `role="alert"` makes screen readers announce it twice. To be
+  confirmed in the NVDA/VoiceOver pass (step 10).
+- **Framework pages do not load `analytics.js`.** Adding even the existing
+  cookieless pageviews to new pages is the founder's choice (plan §7.8), so it
+  stays off until decided before the first release.
+- **Header section state:** "Free tools" carries `aria-current="page"` on the
+  hub and `aria-current="true"` on tool pages (in the section, not the page).
+- **Board copy reused:** category intros for Money and Chores, app-section
+  headings and points, notices. Shopping and Organisation intros need approved
+  copy before their first release; they render only when present.
+
+Evidence: `npm test` 125/125 (production build: no framework page, 36 files
+byte-identical, sitemap unchanged).

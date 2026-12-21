@@ -1,0 +1,29 @@
+---
+permalink: /dev/tools/fixture-rota/
+type: tool
+release: { status: released }
+editorial: { published: 2026-12-21, reviewed: 2026-12-21 }
+seo:
+  title: "Dev fixture: chore rota | Equalize"
+  description: "Development fixture in the Chores & cleaning category. It exercises the hub, related tools and footer generation; never built on Vercel."
+  h1: "Chore rota fixture"
+  primaryIntent: "dev fixture chore rota"
+tool:
+  id: fixture-rota
+  category: chores
+  icon: rotate
+  question: "Who is responsible this week, with fixed or rotating owners?"
+  capabilities: [print, rotation]
+  kind: generator
+  owner: claude
+  core: household
+  related: [fixture-split]
+  guides: []
+  bridge: chore-chart
+hub: { order: 10 }
+---
+{% extends "layouts/tool.njk" %}
+{% block workspace %}<p class="hint">Static fixture: no workspace behaviour.</p>{% endblock %}
+{% block method %}<h2>How the rota works</h2><p>Each chore rotates to the next person every week, in the order you entered people.</p>{% endblock %}
+{% block example %}<h2>Worked example</h2><div class="example"><p class="example__label">Example</p><ol><li>Two people, two chores, two weeks.</li><li>Week 1: Alex cooks, Sam cleans. Week 2: they swap.</li></ol></div>{% endblock %}
+{% block faqs %}<h2>Questions</h2><div class="faqs"><details><summary>Can a chore stay with one person?</summary><div><p>Yes. Mark it as fixed and it never rotates.</p></div></details></div>{% endblock %}

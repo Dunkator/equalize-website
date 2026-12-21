@@ -13,7 +13,10 @@
      error fails the build (lib/content/validate.cjs);
    - draft and preview pages are gated by release state (lib/content/release.cjs),
      via a preprocessor that runs before collections are formed;
-   - src/dev/ (gallery, fixtures) is built only with EQUALIZE_DEV=1, never on Vercel. */
+   - src/dev/ (gallery, fixtures) is built only with EQUALIZE_DEV=1, never on Vercel;
+   - discovery (hubs, related, breadcrumbs, footer, canonical, JSON-LD, sitemap)
+     is derived from front matter by lib/content/discovery.cjs;
+   - every built tool page is checked for its regions (lib/content/regions.cjs). */
 'use strict';
 
 const build = require('./src/_data/build.js');
@@ -21,6 +24,11 @@ const categories = require('./src/_data/categories.js');
 const schema = require('./src/_data/contentSchema.js');
 const { validateContent, formatIssues } = require('./lib/content/validate.cjs');
 const { isBuilt, statusOf } = require('./lib/content/release.cjs');
+const discovery = require('./lib/content/discovery.cjs');
+const { regionIssues } = require('./lib/content/regions.cjs');
+const site = require('./src/_data/site.js');
+const bridge = require('./src/_data/bridge.js');
+const icons = require('./src/_data/icons.js');
 
 const PASSTHROUGH = [
   // App links: must stay byte-identical and at these exact paths.
@@ -43,6 +51,8 @@ const FRAMEWORK_PASSTHROUGH = [
   'src/js/**/*.{js,mjs}',
   'src/tools/[!_]*/**/*.{js,mjs,css}'
 ];
+// Dev-only runtime files (gallery and fixture tools), copied only when src/dev/ is built.
+const DEV_PASSTHROUGH = 'src/dev/**/*.{js,mjs,css}';
 
 module.exports = function (eleventyConfig) {
   for (const path of PASSTHROUGH) eleventyConfig.addPassthroughCopy(`src/${path}`);
@@ -50,7 +60,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addWatchTarget('data/');
   eleventyConfig.addWatchTarget('lib/');
 
-  if (!build.dev) eleventyConfig.ignores.add('src/dev/**');
+  if (build.dev) eleventyConfig.addPassthroughCopy(DEV_PASSTHROUGH);
+  else eleventyConfig.ignores.add('src/dev/**');
+  // The copy-me tool folder is documentation, never a page (plan §3).
+  eleventyConfig.ignores.add('src/tools/_template/**');
 
   // Every content page (front matter `type`) is registered, then skipped unless
   // its release state is built in this mode (lib/content/release.cjs). Skipped
@@ -68,14 +81,53 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection('content', api => {
     const { errors, warnings } = validateContent(registry, {
       schema, categories,
-      // The approved app-bridge copy bank (W04 §2.5) arrives with the tool layout
-      // (Phase 1 step 4). Until then no bridge key is valid, so no tool can register one.
-      bridgeKeys: new Set(),
+      // The approved app-bridge copy bank (W04 §2.5, src/_data/bridge.js).
+      bridgeKeys: new Set(Object.keys(bridge)),
+      icons: new Set(Object.keys(icons)),
       today: new Date().toISOString().slice(0, 10)
     });
     if (warnings.length) console.warn('[content] warnings:\n' + formatIssues(warnings));
     if (errors.length) throw new Error('Content validation failed:\n' + formatIssues(errors));
     return api.getAll().filter(item => item.data.type !== undefined);
+  });
+
+  /* ---------- Discovery (plan §5, §6): built items only; surfaces list released ones ---------- */
+  const items = list => (list || []).filter(i => i.data && i.data.type !== undefined);
+  eleventyConfig.addFilter('hubFor', (list, lists) => discovery.hubFor(items(list), lists));
+  eleventyConfig.addFilter('releasedTools', list => discovery.releasedTools(items(list), categories));
+  eleventyConfig.addFilter('releasedGuides', list => discovery.releasedGuides(items(list)));
+  eleventyConfig.addFilter('toolsByCategory', (tools, cats) => discovery.toolsByCategory(tools, cats));
+  eleventyConfig.addFilter('relatedTools', (tool, url, tools) => discovery.relatedTools({ url, data: { tool } }, tools, categories));
+  eleventyConfig.addFilter('relatedGuides', (tool, guides) => discovery.relatedGuides({ data: { tool } }, guides));
+  eleventyConfig.addFilter('guideTools', (guide, tools) => discovery.guideTools({ data: { guide } }, tools));
+  eleventyConfig.addFilter('breadcrumbs', (data, url, hubs) => discovery.breadcrumbs(data, url, hubs));
+  eleventyConfig.addFilter('jsonLdBlocks', (data, url, hubs) => discovery.jsonLdBlocks(data, url, { site, hubs }));
+  eleventyConfig.addFilter('jsonLdText', discovery.jsonLdText);
+  eleventyConfig.addFilter('displayDate', discovery.displayDate);
+  eleventyConfig.addFilter('contentSitemapEntries', list => discovery.contentSitemapEntries(items(list), site));
+  eleventyConfig.addFilter('isoDate', value => require('./lib/content/validate.cjs').isoDate(value));
+  eleventyConfig.addFilter('absoluteUrl', url => site.url + url);
+  eleventyConfig.addFilter('categoryById', (cats, id) => cats.find(c => c.id === id));
+  eleventyConfig.addFilter('isDevUrl', url => /^\/dev\//.test(url || ''));
+  eleventyConfig.addFilter('head', (list, n) => (list || []).slice(0, n));
+  eleventyConfig.addFilter('printPageStyle', (tool, url, h1) => printPageStyle(tool, url, h1));
+  eleventyConfig.addCollection('releasedTools', api => discovery.releasedTools(items(api.getAll()), categories));
+  eleventyConfig.addCollection('releasedGuides', api => discovery.releasedGuides(items(api.getAll())));
+
+  // Inline SVG icons (src/_data/icons.js), decorative: hidden from assistive technology.
+  eleventyConfig.addShortcode('icon', name => {
+    if (!Object.hasOwn(icons, name)) throw new Error(`Unknown icon "${name}"`);
+    return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
+  });
+
+  // The tool layout's region check (plan §4.3): a missing, misordered or (when
+  // released) empty education region fails the build.
+  eleventyConfig.addTransform('tool-regions', function (content) {
+    if (!String(this.page.outputPath || '').endsWith('.html') || !content.includes('data-layout="tool"')) return content;
+    const released = /data-layout="tool"[^>]*data-release="released"/.test(content);
+    const issues = regionIssues(content, { released, hasExport: content.includes('data-region="export"') });
+    if (issues.length) throw new Error(`Tool regions in ${this.page.inputPath}:\n  ` + issues.join('\n  '));
+    return content;
   });
 
   // Pages opt in to sitemap.xml with front matter: sitemap: { order, lastmod: "YYYY-MM-DD" }.
@@ -91,5 +143,22 @@ module.exports = function (eleventyConfig) {
   };
 };
 
+/* Print footer (plan §10.4; W04-P03 §2.3): custom properties do not reach
+   @page margin boxes, so each tool page gets a tiny inline @page rule built from
+   its own front matter (static, no user data). The in-flow endnote repeats the
+   URL for browsers without margin boxes. CSS strings are escaped, and "<" can
+   never close the <style> element. */
+function cssString(text) {
+  return '"' + String(text).replace(/[\\"]/g, c => '\\' + c).replace(/[\n\r]/g, ' ').replace(/</g, '\\3C ') + '"';
+}
+function printPageStyle(tool, url, h1) {
+  const name = (tool && tool.printName) || String(h1).charAt(0).toLowerCase() + String(h1).slice(1);
+  const address = site.url.replace(/^https:\/\//, '') + url;
+  const boxes = `@bottom-left{content:"Equalize"}@bottom-center{content:${cssString(address + ' · Made with Equalize\u2019s free ' + name)}}@bottom-right{content:"Page " counter(page) " of " counter(pages)}`;
+  return `@page{${boxes}}@page landscape{${boxes}}`;
+}
+
 module.exports.PASSTHROUGH = PASSTHROUGH;
+module.exports.DEV_PASSTHROUGH = DEV_PASSTHROUGH;
+module.exports.printPageStyle = printPageStyle;
 module.exports.FRAMEWORK_PASSTHROUGH = FRAMEWORK_PASSTHROUGH;

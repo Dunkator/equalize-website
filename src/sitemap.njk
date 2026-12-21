@@ -2,13 +2,21 @@
 permalink: /sitemap.xml
 eleventyExcludeFromCollections: true
 ---
-{#- Generated from each page's `sitemap` front matter (order, lastmod). Pages without it are not listed. -#}
+{#- Generated from each page's `sitemap` front matter (order, lastmod), then from released
+    framework content (tools, hubs, guides: canonical + editorial.reviewed; plan §5).
+    Until the first release nothing is released, so the output is unchanged (parity-pinned). -#}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {%- for entry in collections.all | sitemapEntries %}
   <url>
     <loc>{{ site.url }}{{ entry.url }}</loc>
     <lastmod>{{ entry.data.sitemap.lastmod }}</lastmod>
+  </url>
+{%- endfor %}
+{%- for entry in collections.content | contentSitemapEntries %}
+  <url>
+    <loc>{{ entry.loc }}</loc>
+    <lastmod>{{ entry.lastmod }}</lastmod>
   </url>
 {%- endfor %}
 </urlset>

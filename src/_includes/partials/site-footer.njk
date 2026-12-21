@@ -1,0 +1,60 @@
+{#- Footer for framework pages (W04 proposal §4.3), generated: the Free tools
+    column lists only categories with a released tool (links to hub anchors);
+    the Guides column appears only when at least one guide is released. -#}
+{%- set footerGroups = toolsReleased | toolsByCategory(categories) %}
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <a class="site-logo" href="/"><img src="/images/brand/equalize-logo-64.png" srcset="/images/brand/equalize-logo-64.png 1x, /images/brand/equalize-logo-128.png 2x" width="34" height="34" alt="">Equalize</a>
+          <p>{{ nav.footer.tagline }}</p>
+          <p>{{ nav.footer.description }}</p>
+          <p><a href="mailto:{{ nav.footer.email }}">{{ nav.footer.email }}</a></p>
+        </div>
+{%- if hubs.tools and footerGroups.length %}
+        <div>
+          <h2 class="site-footer__heading">Free tools</h2>
+          <ul role="list">
+{%- for group in footerGroups %}
+            <li><a href="{{ hubs.tools.url }}#{{ group.category.anchor }}">{{ group.category.name }}</a></li>
+{%- endfor %}
+            <li><a href="{{ hubs.tools.url }}">All tools</a></li>
+          </ul>
+        </div>
+{%- endif %}
+{%- if guidesReleased.length %}
+        <div>
+          <h2 class="site-footer__heading">Guides</h2>
+          <ul role="list">
+{%- for guideItem in guidesReleased | head(4) %}
+            <li><a href="{{ guideItem.url }}">{{ guideItem.data.seo.h1 }}</a></li>
+{%- endfor %}
+{%- if hubs.guides %}
+            <li><a href="{{ hubs.guides.url }}">All guides</a></li>
+{%- endif %}
+          </ul>
+        </div>
+{%- endif %}
+        <div>
+          <h2 class="site-footer__heading">Product</h2>
+          <ul role="list">
+{%- for item in nav.footer.product %}
+            <li><a href="{{ item.href }}">{{ item.label }}</a></li>
+{%- endfor %}
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__heading">Legal</h2>
+          <ul role="list">
+{%- for item in nav.footer.legal %}
+            <li><a href="{{ item.href }}">{{ item.label }}</a></li>
+{%- endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <p>{{ nav.footer.copyright }}</p>
+        <p>{{ nav.footer.signoff }}</p>
+      </div>
+    </div>
+  </footer>

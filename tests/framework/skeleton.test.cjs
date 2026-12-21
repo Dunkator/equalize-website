@@ -65,8 +65,11 @@ test('framework layouts exist; the base layout is en-GB with no inline script or
   const base = fs.readFileSync(path.join(paths.root, 'src/_includes/layouts/base.njk'), 'utf8');
   assert.match(base, /<html lang="en-GB">/);
   assert.match(base, /<link rel="canonical" href="\{\{ site\.url \}\}\{\{ permalink \}\}">/);
-  assert.match(base, /\{%- if release\.status != "released" %\}\s*<meta name="robots" content="noindex">/);
-  assert.doesNotMatch(base, /<script|name="keywords"/);
+  assert.match(base, /\{%- if release\.status != "released" or page\.url \| isDevUrl %\}\s*<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(base, /name="keywords"/);
+  // The only scripts: JSON-LD data blocks and one same-origin module.
+  const scripts = [...base.matchAll(/<script\b[^>]*>/g)].map(m => m[0]);
+  assert.deepEqual(scripts, ['<script type="application/ld+json">', '<script type="module" src="/js/ui/site.js">']);
 });
 
 test('local preview serves .mjs and .js as JavaScript (nosniff)', () => {

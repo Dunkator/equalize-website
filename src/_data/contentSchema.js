@@ -7,7 +7,8 @@
 
    `layoutBuilt` is false until a type's layout exists. Such a type can only be
    `draft` (the validator fails closed). Flip it in the commit that ships the
-   layout. Guides come before the first public release (founder SEO decision,
+   layout (tool and hub: Phase 1 step 4). Pages do not set front-matter
+   `layout`: they extend layouts/<type>.njk (validated). Guides come before the first public release (founder SEO decision,
    21 Dec 2026); comparisons stay disabled (decision P4). */
 'use strict';
 
@@ -22,25 +23,29 @@ module.exports = Object.freeze({
     kind: ['calculator', 'generator', 'checklist', 'tracker', 'list'],
     owner: ['claude', 'codex'],
     // Core module folders under src/js/core/ (decision B1: `money` is the financial core).
-    core: ['money', 'household', 'batch2']
+    core: ['money', 'household', 'batch2'],
+    hubLists: ['tools', 'guides']
   },
+  // Visitor-facing capability tags (W04 §2.3: capabilities, never tool types).
+  // `copy` is not shown as a tag.
+  capabilityLabels: { print: 'Printable', csv: 'CSV', 'blank-template': 'Blank template', rotation: 'Fixed or rotating' },
   // Templates allowed to use Eleventy pagination while `released` (guard against
   // generated low-value pages, plan §4.3). Deliberately empty.
   paginationAllowlist: [],
   types: {
     tool: {
-      layoutBuilt: false,
+      layoutBuilt: true,
       permalink: new RegExp(`^/tools/${SLUG}/$`),
       idField: 'tool.id',
       required: ['seo.title', 'seo.description', 'seo.h1', 'seo.primaryIntent',
         'tool.id', 'tool.category', 'tool.question', 'tool.capabilities', 'tool.kind',
-        'tool.owner', 'tool.core', 'tool.bridge']
+        'tool.owner', 'tool.core', 'tool.bridge', 'tool.icon']
     },
     hub: {
-      layoutBuilt: false,
+      layoutBuilt: true,
       permalink: /^\/(?:tools|guides)\/$/,
       idField: 'hub.id',
-      required: ['seo.title', 'seo.description', 'seo.h1', 'seo.primaryIntent', 'hub.id']
+      required: ['seo.title', 'seo.description', 'seo.h1', 'seo.primaryIntent', 'hub.id', 'hub.lists']
     },
     guide: {
       layoutBuilt: false,

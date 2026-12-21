@@ -8,7 +8,7 @@ const { validateContent, isoDate, normaliseIntent } = require('../../lib/content
 
 // The fixture schema marks tool and guide layouts as built, so release rules can be exercised.
 const built = { ...schema, types: { ...schema.types, tool: { ...schema.types.tool, layoutBuilt: true }, guide: { ...schema.types.guide, layoutBuilt: true } } };
-const opts = (over = {}) => ({ schema: built, categories, bridgeKeys: new Set(['rent-split', 'bill-split']), today: '2027-01-20', ...over });
+const opts = (over = {}) => ({ schema: built, categories, bridgeKeys: new Set(['rent-split', 'bill-split']), icons: new Set(['home', 'receipt']), today: '2027-01-20', ...over });
 const DESC = 'Split rent fairly between housemates: equally, by income or by room size, with a clear breakdown you can print or export.';
 
 function tool(over = {}) {
@@ -16,7 +16,7 @@ function tool(over = {}) {
     type: 'tool', permalink: '/tools/rent-split-calculator/', release: { status: 'preview' },
     seo: { title: 'Rent Split Calculator: Equal, Income & Room Size | Equalize', description: DESC, h1: 'Rent Split Calculator', primaryIntent: 'rent split calculator' },
     tool: { id: 'rent-split', category: 'money', question: 'How should we split the rent?', capabilities: ['print', 'csv', 'copy'],
-      kind: 'calculator', owner: 'claude', core: 'money', bridge: 'rent-split', csvFilename: 'rent-split.csv', related: [], guides: [] }
+      kind: 'calculator', owner: 'claude', core: 'money', bridge: 'rent-split', icon: 'home', csvFilename: 'rent-split.csv', related: [], guides: [] }
   };
   return merge(base, over);
 }
@@ -33,11 +33,37 @@ test('a complete tool registration is valid', () => {
   assert.deepEqual(r.errors, []);
 });
 
-test('the real schema: no type can be previewed or released before its layout is built', () => {
-  for (const type of Object.keys(schema.types)) assert.equal(schema.types[type].layoutBuilt, false, type);
-  const r = validateContent([entry(tool())], opts({ schema }));
-  assert.deepEqual(codes(r), ['layout-not-built']);
-  assert.deepEqual(validateContent([entry(tool({ release: { status: 'draft' } }))], opts({ schema })).errors, []);
+test('the real schema: tool and hub layouts are built (step 4); other types stay draft-only until theirs are', () => {
+  assert.deepEqual(Object.keys(schema.types).filter(t => schema.types[t].layoutBuilt).sort(), ['hub', 'tool']);
+  assert.deepEqual(validateContent([entry(tool())], opts({ schema })).errors, []);
+  const product = { type: 'product', permalink: '/shared-expenses/', release: { status: 'preview' },
+    seo: { title: 'Shared expenses | Equalize', description: DESC + ' P.', h1: 'Shared expenses', primaryIntent: 'shared expenses app' }, product: { id: 'shared-expenses' } };
+  assert.deepEqual(codes(validateContent([entry(product, './src/shared-expenses.njk')], opts({ schema }))), ['layout-not-built']);
+  assert.deepEqual(validateContent([entry({ ...product, release: { status: 'draft' } }, './src/shared-expenses.njk')], opts({ schema })).errors, []);
+});
+
+test('typed pages extend their layout instead of setting front-matter layout; icons are known', () => {
+  assert.deepEqual(codes(validateContent([entry(tool({ layout: 'layouts/tool.njk' }))], opts())), ['layout-front-matter']);
+  assert.deepEqual(codes(validateContent([entry(tool({ tool: { icon: 'unicorn' } }))], opts())), ['icon']);
+});
+
+test('hubs declare what they list', () => {
+  const hub = { type: 'hub', permalink: '/tools/', release: { status: 'preview' },
+    seo: { title: 'Free tools | Equalize', description: DESC + ' Hub.', h1: 'Free tools for shared households', primaryIntent: 'free household tools' }, hub: { id: 'tools', lists: 'tools' } };
+  assert.deepEqual(validateContent([entry(hub, './src/tools/index.njk')], opts()).errors, []);
+  assert.deepEqual(codes(validateContent([entry({ ...hub, hub: { id: 'tools', lists: 'recipes' } }, './src/tools/index.njk')], opts())), ['enum']);
+  assert.deepEqual(codes(validateContent([entry({ ...hub, hub: { id: 'tools' } }, './src/tools/index.njk')], opts())), ['required']);
+});
+
+test('print choices: independent formats need ids, labels and a default (cleaning: overview default)', () => {
+  const formats = [{ id: 'overview', label: 'Monthly overview', default: true }, { id: 'detailed', label: 'Detailed schedule' }];
+  assert.deepEqual(validateContent([entry(tool({ tool: { print: { formats } } }))], opts()).errors, []);
+  const bad = list => codes(validateContent([entry(tool({ tool: { print: { formats: list } } }))], opts()));
+  assert.deepEqual(bad([{ id: 'overview', label: 'Monthly overview' }, { id: 'detailed', label: 'Detailed schedule' }]), ['print']);
+  assert.deepEqual(bad([{ id: 'overview', label: 'Monthly overview', default: true }]), ['print']);
+  assert.deepEqual(bad([{ id: 'Over view', label: 'x', default: true }, { id: 'b', label: 'y' }]), ['print']);
+  assert.deepEqual(bad([{ id: 'a', label: 'x', default: true }, { id: 'a', label: 'y' }]), ['print']);
+  assert.deepEqual(codes(validateContent([entry(tool({ tool: { print: { options: [{ id: 'percentages', label: 'Include income percentages' }] } } }))], opts())), []);
 });
 
 test('unknown type, invalid status and comparison pages are rejected', () => {

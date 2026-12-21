@@ -1,9 +1,62 @@
----
-layout: layouts/base.njk
----
-{#- Hub layout, Phase 1 skeleton. Step 8 renders released items grouped by
-    category (plan §5); until then contentSchema.types.hub.layoutBuilt is false. -#}
-<main id="main" data-layout="hub">
-  <h1>{{ seo.h1 }}</h1>
-{{ content | safe }}
+{% extends "layouts/base.njk" %}
+{#- Hub layout (W04 §2.3, plan §5): a crawlable index generated from released
+    items only. Tools hub: categories with at least one released tool, in
+    category order, tools by hub.order; jump chips with counts; no "coming soon"
+    cards. Search is reserved (built at about 12 released tools), not built.
+    Guides hub: released guides, newest review first.
+    A hub page may add an introduction in an `intro` block. -#}
+{%- block main %}
+{%- from "components/cards.njk" import toolCard, guideCard %}
+{%- set groups = toolsReleased | toolsByCategory(categories) if hub.lists == "tools" else [] %}
+<main id="main" class="container" data-layout="hub" data-release="{{ release.status }}">
+  <div class="page-head">
+{% include "partials/breadcrumb.njk" %}
+    <p class="eyebrow">{{ "Free tools" if hub.lists == "tools" else "Guides" }}</p>
+    <h1 class="page-title">{{ seo.h1 }}</h1>
+    <p class="lede">{{ lede or seo.description }}</p>
+{%- if hub.lists == "tools" %}
+    <ul class="promise" role="list">
+{%- for p in nav.promise.hub %}
+      <li>{% icon p[0] %}{{ p[1] }}</li>
+{%- endfor %}
+    </ul>
+{%- if groups.length > 1 %}
+    <ul class="chips" role="list" aria-label="Jump to a category">
+{%- for g in groups %}
+      <li class="acc-{{ g.category.id }}"><a href="#{{ g.category.anchor }}"><span class="dot" aria-hidden="true"></span>{{ g.category.name }} <span class="chips__count">{{ g.tools.length }}<span class="sr-only"> {{ "tool" if g.tools.length == 1 else "tools" }}</span></span></a></li>
+{%- endfor %}
+    </ul>
+{%- endif %}
+{#- Search slot (W04 §2.3): reserved here; built when about 12 or more tools are released. #}
+{%- endif %}
+  </div>
+{% block intro %}{% endblock %}
+{%- for g in groups %}
+  <section class="cat acc-{{ g.category.id }}" id="{{ g.category.anchor }}" aria-labelledby="cat-{{ g.category.anchor }}-title">
+    <div class="cat__head"><span class="cat__icon">{% icon g.category.icon %}</span><h2 id="cat-{{ g.category.anchor }}-title">{{ g.category.name }}</h2></div>
+{%- if g.category.intro %}
+    <p class="cat__intro">{{ g.category.intro }}</p>
+{%- endif %}
+    <ul class="cards" role="list">
+{%- for t in g.tools %}
+      <li>{{ toolCard(t, contentSchema.capabilityLabels) }}</li>
+{%- endfor %}
+    </ul>
+  </section>
+{%- endfor %}
+{%- if hub.lists == "guides" %}
+  <section class="cat" aria-labelledby="guides-title">
+    <h2 class="sr-only" id="guides-title">All guides</h2>
+    <ul class="cards" role="list">
+{%- for g in guidesReleased %}
+      <li>{{ guideCard(g) }}</li>
+{%- endfor %}
+    </ul>
+  </section>
+{%- endif %}
 </main>
+{%- set appVariant = "general" %}
+{%- set appNewTab = false %}
+{%- set appPlacement = "hub-end" %}
+{% include "partials/app-section.njk" %}
+{%- endblock %}

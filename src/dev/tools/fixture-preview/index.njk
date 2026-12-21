@@ -1,0 +1,27 @@
+---
+permalink: /dev/tools/fixture-preview/
+type: tool
+release: { status: preview }
+seo:
+  title: "Dev fixture: preview-state tool | Equalize"
+  description: "Development fixture in preview state. It is built only on Previews and local dev builds, carries noindex and never appears in hubs or the sitemap."
+  h1: "Preview-state fixture"
+  primaryIntent: "dev fixture preview tool"
+tool:
+  id: fixture-preview
+  category: money
+  icon: receipt
+  question: "Does a preview tool stay out of every discovery surface?"
+  capabilities: [csv]
+  kind: calculator
+  owner: claude
+  core: money
+  related: [fixture-split]
+  guides: []
+  bridge: bill-split
+  csvFilename: fixture-preview.csv
+hub: { order: 5 }
+---
+{% extends "layouts/tool.njk" %}
+{% block workspace %}<p class="hint">Static fixture.</p>{% endblock %}
+{% block method %}{% endblock %}

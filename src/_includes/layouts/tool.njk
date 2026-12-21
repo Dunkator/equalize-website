@@ -1,10 +1,173 @@
----
-layout: layouts/base.njk
----
-{#- Tool layout, Phase 1 skeleton. Step 4 implements regions A–J (W04 §2.4);
-    until then contentSchema.types.tool.layoutBuilt is false, so no tool can be
-    previewed or released. -#}
-<main id="main" data-layout="tool">
-  <h1>{{ seo.h1 }}</h1>
-{{ content | safe }}
+{% extends "layouts/base.njk" %}
+{#- Tool page shell (W04 proposal §7.1; regions A–J in a fixed order, checked at
+    build time by lib/content/regions.cjs). A tool page extends this file and
+    fills its blocks:
+
+      workspace    steps and the action bar (component macros), inside the form
+      result       summary (tiles) rendered by tool.js into containers
+      breakdown    tables or lists (target of the result nav's "Breakdown")
+      resultMethod optional "How this was worked out" disclosure
+      method, example, faqs   static education (required to release)
+
+    Layout-owned: breadcrumb, header, noscript and privacy notices, error
+    summary, result heading/status/stale banner/result nav, export bar (from
+    tool.capabilities and tool.print), app bridge (from the copy bank, after a
+    result only), related tools and guides, app section, print root, confirm
+    dialog, polite announcer. The workspace and result are hidden in the static
+    HTML and revealed by JavaScript (no-JS visitors get the education). -#}
+{%- set category = categories | categoryById(tool.category) -%}
+{%- set caps = tool.capabilities or [] -%}
+{%- set exportable = ("print" in caps) or ("csv" in caps) or ("copy" in caps) -%}
+{%- set bridgeCopy = bridge[tool.bridge] -%}
+{%- block head %}
+  <link rel="stylesheet" href="/css/print.css" media="print">
+{%- if tool.printCss %}
+  <link rel="stylesheet" href="{{ page.url }}tool-print.css" media="print">
+{%- endif %}
+  <style>{{ tool | printPageStyle(page.url, seo.h1) | safe }}</style>
+{%- endblock %}
+{%- block scripts %}
+  <script type="module" src="{{ page.url }}tool.js"></script>
+{%- endblock %}
+{% block main %}
+<main id="main" class="container container--tool acc-{{ tool.category }}" data-layout="tool" data-tool="{{ tool.id }}" data-release="{{ release.status }}">
+  <div class="page-head">
+{% include "partials/breadcrumb.njk" %}
+    <div data-region="header">
+      <p class="eyebrow">{{ category.name }}</p>
+      <h1 class="page-title">{{ seo.h1 }}</h1>
+      <p class="lede">{{ lede or seo.description }}</p>
+      <ul class="promise" role="list">
+{%- for p in nav.promise.tool %}
+        <li>{% icon p[0] %}{{ p[1] }}</li>
+{%- endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <noscript><div class="notice notice--noscript">{% icon "info" %}<p>{{ nav.noscriptNotice }}</p></div></noscript>
+  <form class="workspace" id="workspace" data-region="workspace" aria-labelledby="workspace-title" novalidate autocomplete="off" hidden>
+    <h2 class="sr-only" id="workspace-title">{{ tool.workspaceLabel or "Your entries" }}</h2>
+    <div class="notice">{% icon "lock" %}<p>{{ nav.privacyNotice }}</p></div>
+    <div class="esum" id="error-summary" tabindex="-1" aria-labelledby="error-summary-title" hidden>
+      <h2 class="esum__title" id="error-summary-title">{% icon "error" %}There is a problem</h2>
+      <ul data-error-list></ul>
+    </div>
+{% block workspace %}{% endblock %}
+  </form>
+
+  <section class="result" id="result" data-region="result" aria-labelledby="result-title" hidden>
+    <h2 class="result__title" id="result-title" tabindex="-1">Your result</h2>
+    <p class="rstatus" id="result-status"></p>
+    <p class="stale" id="result-stale" hidden>{% icon "refresh" %}<span>Your entries have changed. Recalculate to update this result.</span></p>
+    <nav class="rnav" aria-label="Result">
+      <a href="#workspace" data-action="edit-entries">↑ Edit your entries</a>
+      <a href="#result-breakdown">Breakdown</a>
+{%- if exportable %}
+      <a href="#result-export">Print or download</a>
+{%- endif %}
+    </nav>
+    <div class="result__body">
+{% block result %}{% endblock %}
+      <div id="result-breakdown" tabindex="-1">
+{% block breakdown %}{% endblock %}
+      </div>
+      <div class="callout callout--warning" id="result-warnings" hidden>{% icon "warning" %}<div><span class="callout__label">Things to check</span><ul data-warning-list></ul></div></div>
+{% block resultMethod %}{% endblock %}
+    </div>
+{%- if exportable %}
+    <div class="export" id="result-export" data-region="export" tabindex="-1">
+{%- if "print" in caps %}
+      <button class="btn btn-secondary btn-sm" type="button" data-action="print" disabled>{% icon "print" %}Print or save as PDF</button>
+{%- endif %}
+{%- if "csv" in caps %}
+      <button class="btn btn-secondary btn-sm" type="button" data-action="csv" disabled>{% icon "download" %}Download CSV</button>
+{%- endif %}
+{%- if "copy" in caps %}
+      <button class="btn btn-secondary btn-sm" type="button" data-action="copy" disabled>{% icon "copy" %}Copy summary</button>
+{%- endif %}
+      <p class="export__note">{{ tool.exportNote or "Download or print your result before closing this page." }}</p>
+{%- if "print" in caps %}
+      <fieldset class="print-opts" data-print-mode>
+        <legend>Print colours</legend>
+        <label><input type="radio" name="print-mode" value="colour" checked> Colour</label>
+        <label><input type="radio" name="print-mode" value="ink"> Ink-saving</label>
+      </fieldset>
+{%- if tool.print and tool.print.formats %}
+      <fieldset class="print-opts" data-print-formats>
+        <legend>{{ tool.print.formatsLegend or "What to print" }}</legend>
+{%- for f in tool.print.formats %}
+        <label><input type="checkbox" name="print-format" value="{{ f.id }}"{% if f.default %} checked{% endif %}> {{ f.label }}</label>
+{%- endfor %}
+      </fieldset>
+{%- endif %}
+{%- if tool.print and tool.print.options %}
+      <fieldset class="print-opts" data-print-options>
+        <legend>{{ tool.print.optionsLegend or "Print options" }}</legend>
+{%- for o in tool.print.options %}
+        <label><input type="checkbox" name="print-option" value="{{ o.id }}"{% if o.default %} checked{% endif %}> {{ o.label }}</label>
+{%- endfor %}
+      </fieldset>
+{%- endif %}
+{%- endif %}
+      <p class="export__status" id="export-status"></p>
+      <label class="sr-only" for="copy-fallback">Result text to copy</label>
+      <textarea class="copy-fallback" id="copy-fallback" readonly hidden></textarea>
+    </div>
+{%- endif %}
+    <aside class="bridge" data-region="bridge" aria-labelledby="bridge-title" data-placement="tool-bridge">
+      <img src="/images/brand/equalize-logo-64.png" alt="" width="40" height="40">
+      <div>
+        <h3 class="bridge__title" id="bridge-title">{{ bridgeCopy.heading }}</h3>
+        <p>{{ bridgeCopy.explanation }} {{ bridgeCopy.closing }}</p>
+        <span class="bridge__fine">{{ bridgeCopy.reassurance }}</span>
+      </div>
+      <a class="btn btn-outline btn-sm" href="#get-equalize">{{ bridgeCopy.action }}</a>
+    </aside>
+  </section>
+
+  <div class="edu prose measure" data-region="education">
+    <section data-region="method">
+{% block method %}{% endblock %}
+    </section>
+    <section data-region="example">
+{% block example %}{% endblock %}
+    </section>
+    <section data-region="faqs">
+{% block faqs %}{% endblock %}
+    </section>
+  </div>
+{%- set relatedToolList = tool | relatedTools(page.url, toolsReleased) %}
+{%- set relatedGuideList = tool | relatedGuides(guidesReleased) %}
+{%- if relatedToolList.length or relatedGuideList.length %}
+{%- from "components/cards.njk" import toolCard, guideCard %}
+  <section class="related" data-region="related" aria-labelledby="related-title">
+    <h2 id="related-title">Related tools{% if relatedGuideList.length %} and guides{% endif %}</h2>
+    <ul class="cards" role="list">
+{%- for t in relatedToolList %}
+      <li>{{ toolCard(t, contentSchema.capabilityLabels) }}</li>
+{%- endfor %}
+{%- for g in relatedGuideList %}
+      <li>{{ guideCard(g) }}</li>
+{%- endfor %}
+    </ul>
+  </section>
+{%- endif %}
+
+  <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <h2 class="dialog__title" id="confirm-title"></h2>
+    <p id="confirm-body"></p>
+    <div class="dialog__actions">
+      <button class="btn btn-primary" type="button" data-confirm="yes"></button>
+      <button class="btn btn-secondary" type="button" data-confirm="no">Cancel</button>
+    </div>
+  </dialog>
 </main>
+{%- set appVariant = "money" if tool.category == "money" else "general" %}
+{%- set phoneVariant = tool.category %}
+{%- set appNewTab = true %}
+{%- set appPlacement = "tool-end" %}
+{% include "partials/app-section.njk" %}
+<div class="print-root" data-print-root></div>
+{% endblock %}

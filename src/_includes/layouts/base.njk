@@ -1,8 +1,18 @@
-{#- Base layout for framework pages (tools, hubs, later guides). Phase 1 skeleton:
-    step 4 adds the header and footer content, styles and regions. Existing pages
-    (home, legal, campaign, referral) do not use it and are unchanged.
-    Head rules (plan §6): en-GB, title, description, canonical = site.url + permalink,
-    noindex unless released; no keywords meta; no inline scripts. -#}
+{#- Base document for framework pages (tools, hubs, guides). Pages do not set
+    front-matter `layout`: they `{% extends %}` layouts/tool.njk, hub.njk or
+    guide.njk, which extend this file and fill its blocks.
+
+    Head rules (plan §6): en-GB; title, description, canonical = site.url +
+    permalink (preview pages point at their future URL); noindex unless released
+    (and always on /dev/); Open Graph without an image until A13; no keywords
+    meta; no inline script (JSON-LD data blocks only, released pages only).
+    Existing pages (home, legal, campaign, referral) do not use this layout.
+
+    Discovery data is computed once here and is visible in every block. -#}
+{%- set hubs = { tools: collections.content | hubFor("tools"), guides: collections.content | hubFor("guides") } -%}
+{%- set toolsReleased = collections.content | releasedTools -%}
+{%- set guidesReleased = collections.content | releasedGuides -%}
+{%- set pageData = { type: type, seo: seo, release: release, editorial: editorial, tool: tool, guide: guide, hub: hub } -%}
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -10,12 +20,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ seo.title }}</title>
   <meta name="description" content="{{ seo.description }}">
+  <meta name="theme-color" content="#52B788">
+{% include "partials/icons.njk" %}
   <link rel="canonical" href="{{ site.url }}{{ permalink }}">
-{%- if release.status != "released" %}
+{%- if release.status != "released" or page.url | isDevUrl %}
   <meta name="robots" content="noindex">
 {%- endif %}
+  <meta property="og:type" content="{{ 'article' if type == 'guide' else 'website' }}">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ site.url }}{{ permalink }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/content.css">
+{%- block head %}{% endblock %}
+{%- for block in pageData | jsonLdBlocks(page.url, hubs) %}
+  <script type="application/ld+json">{{ block | jsonLdText | safe }}</script>
+{%- endfor %}
+{%- block scripts %}
+  <script type="module" src="/js/ui/site.js"></script>
+{%- endblock %}
 </head>
 <body>
-{{ content | safe }}
+  <a class="skip-link" href="#main">Skip to content</a>
+{% include "partials/site-header.njk" %}
+{% block main %}{% endblock %}
+{% include "partials/site-footer.njk" %}
 </body>
 </html>
