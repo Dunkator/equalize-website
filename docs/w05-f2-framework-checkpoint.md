@@ -7,8 +7,13 @@ by [`w05-phase1-decision-review.md`](w05-phase1-decision-review.md) §0 and the
 [session handover](w05-session-handover.md). Step-by-step detail is in
 [`w05-phase1-build-log.md`](w05-phase1-build-log.md).
 
-Nothing is pushed, merged or deployed. The 36 served W02 files are unchanged.
+Nothing is merged or deployed. The 36 served W02 files are unchanged.
 **Wave 1 (real tool pages) has not started** and waits for founder approval.
+
+> **Update, 21 Dec 2026:** F2 provisionally accepted; `w05/framework` and the
+> tag were pushed. CI found one reflow issue on Linux, fixed in `f6ba85d`; CI
+> is now green and a protected Preview exists. See
+> [`w05-f2-preview-verification.md`](w05-f2-preview-verification.md).
 
 ## 1. What F2 contains
 

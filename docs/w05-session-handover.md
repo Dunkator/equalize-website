@@ -32,7 +32,7 @@ pages) until the remaining exit criteria are met and the founder approves.
 | `w03/eleventy-parity` | `107a6ed` | `origin` has `b3e2f2b`. Two **local** commits close the Preview verification. |
 | `w04/design-proposal` | `fb2455a` | Local. |
 | `w05/framework-plan` | `8a282b6` | Local. Plan, contract, decision review. |
-| **`w05/framework`** | tag **`w05-f2`** (the F2 record commit, on top of `320e6f5`) | **Local. Phase 1 branch, complete. Claude's working branch.** |
+| **`w05/framework`** | **`f6ba85d`** on `origin` (F2 tag `371f7a4`, plus the Preview check update and a reflow fix); the Preview record commit is local | **Pushed 21 Dec (authorised). Phase 1 branch. Claude's working branch.** |
 | tag `w05-f1` | `aae9b1b` | Local annotated tag: first shared framework checkpoint. |
 | tag `w05-f2` | F2 record commit | Local annotated tag: Phase 1 completion checkpoint. Codex branches tool interfaces from it. |
 | `w06/core-integration` | `8b5ccba` | **Codex.** Merged into `w05/framework` at step 6 (`25c85aa`). |
@@ -147,8 +147,8 @@ tools and their guides) can be authorised.
 
 | Item | Needs |
 | --- | --- |
-| Linux CI (Node and e2e jobs) has never run | Founder approval to push `w05/framework` |
-| Framework Preview on Vercel: extended check, `.mjs` MIME under nosniff, CSP console, no browser download in the build log | Approval to push, then a founder browser check |
+| Linux CI | **Done:** green at `f6ba85d` after one reflow fix ([`w05-f2-preview-verification.md`](w05-f2-preview-verification.md)) |
+| Framework Preview on Vercel: extended check, `.mjs` MIME under nosniff, CSP console, no browser download in the build log | Preview exists (protected); the founder runs `.local/preview-check.js` |
 | NVDA and VoiceOver (iOS) pass on the gallery and fixture | A person with the devices |
 | Firefox and Safari print preview; real Safari on macOS and iOS | Manual, each wave |
 | Founder review of the gallery, fixture and the decisions in the F2 record §5 | Founder |
