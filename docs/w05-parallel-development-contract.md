@@ -58,10 +58,11 @@ founder's current split:
 | `src/tools/household-chores-checklist/**`, `cleaning-schedule-generator/**`, `chore-chart-generator/**`, `mental-load-checklist/**`, `printable-shopping-list/**`, `first-apartment-checklist/**` | **Codex** | Household tool interfaces |
 | `tests/*.test.cjs`, `tests/helpers/**`, `tests/e2e/framework/**`, `tests/e2e/helpers/**` | Claude | Includes the parity, privacy, CSP, schema and budget tests |
 | `tests/core/**` | **Codex** | Core tests, moved out of `src/` so they are never served |
-| `tests/e2e/tools/<slug>.spec.js` | Tool owner | One spec per tool |
+| `tests/e2e/tools/<slug>.*` | Tool owner | The spec, the scenarios file and any helpers (widened from `<slug>.spec.cjs` before Wave 2) |
 | `scripts/**` | Claude | Includes the Preview check and the ownership check |
 | `docs/w05-*`, existing W02–W04 docs, `prototypes/w04-*` | Claude | |
-| `docs/w06-*` | **Codex** | |
+| `docs/w06-*` | **Codex** | Household tool teams write `docs/w06-<slug>.md` |
+| `docs/w07-<slug>.md` | Claude | Financial tool team records (one per team) |
 | All existing site files (`src/index.njk`, legal pages, `styles.css`, `script.js`, `analytics.js`, `store-links.js`, `/join`, `/challenge`, `/v`, `.well-known`) | Claude | **Frozen** until Phase 3 and founder approval |
 
 **Inside a tool folder** the tool owner writes:
@@ -83,6 +84,12 @@ it for everyone.
 (Claude, Phase 1 step 1). It reads `ownership.json` (Claude-owned, mirroring
 this table) and lists any changed file outside the owner's paths. Run it
 before every checkpoint; the integrator runs it before every merge.
+
+**Parallel tool teams** add `--tool <slug>`. Every changed file must then
+also be one of the team's own paths: `src/tools/<slug>/**`,
+`tests/e2e/tools/<slug>.*` or a `docs/*<slug>*.md` record. A team branch
+that touches any shared file fails, even one its owner may edit. Shared
+needs go through §7.
 
 ## 4. Interfaces
 

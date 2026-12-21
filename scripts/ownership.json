@@ -1,13 +1,13 @@
 {
-  "//": "Path ownership (docs/w05-parallel-development-contract.md §3, with decision B1: the financial core is src/js/core/money/). Patterns are globs: ** any depth, * one segment. The first matching rule wins; unmatched paths belong to claude (framework maintainer). Used by scripts/check-ownership.cjs.",
+  "//": "Path ownership (docs/w05-parallel-development-contract.md §3, with decision B1: the financial core is src/js/core/money/). Patterns are globs: ** any depth, * one segment. The first matching rule wins; unmatched paths belong to claude (framework maintainer). Used by scripts/check-ownership.cjs. Tool teams own tests/e2e/tools/<slug>.* (spec, scenarios and helpers; widened from <slug>.spec.cjs before Wave 2; for Codex cross-review, docs/w05-wave2-readiness.md).",
   "rules": [
     { "owner": "codex", "paths": ["src/js/core/money/**", "src/js/core/household/**", "src/js/core/batch2/**", "tests/core/**", "docs/w06-*"] },
     { "owner": "codex", "paths": [
       "src/tools/household-chores-checklist/**", "src/tools/cleaning-schedule-generator/**", "src/tools/chore-chart-generator/**",
       "src/tools/mental-load-checklist/**", "src/tools/printable-shopping-list/**", "src/tools/first-apartment-checklist/**",
-      "tests/e2e/tools/household-chores-checklist.spec.cjs", "tests/e2e/tools/cleaning-schedule-generator.spec.cjs",
-      "tests/e2e/tools/chore-chart-generator.spec.cjs", "tests/e2e/tools/mental-load-checklist.spec.cjs",
-      "tests/e2e/tools/printable-shopping-list.spec.cjs", "tests/e2e/tools/first-apartment-checklist.spec.cjs"
+      "tests/e2e/tools/household-chores-checklist.*", "tests/e2e/tools/cleaning-schedule-generator.*",
+      "tests/e2e/tools/chore-chart-generator.*", "tests/e2e/tools/mental-load-checklist.*",
+      "tests/e2e/tools/printable-shopping-list.*", "tests/e2e/tools/first-apartment-checklist.*"
     ] },
     { "owner": "claude", "paths": ["**"] }
   ]
