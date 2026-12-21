@@ -1,0 +1,186 @@
+---
+# Rent split calculator (W06-P01 C1; Wave 1, Claude). Title, description, URL and
+# primary intent are the approved values, verbatim; H1 and question from W04 §14.1.
+permalink: /tools/rent-split-calculator/
+type: tool
+release: { status: preview }
+editorial: { published: 2026-12-21, reviewed: 2026-12-21 }
+seo:
+  title: "Rent Split Calculator: Equal, Income & Room Size | Equalize"
+  description: "Calculate rent contributions equally, by income or by room size, with a clear breakdown and free printable results."
+  h1: "Rent split calculator"
+  primaryIntent: "rent split calculator"
+lede: "Work out each person's share of the rent equally, by income or by room size, with a breakdown you can print, download or copy."
+tool:
+  id: rent-split
+  category: money
+  icon: home
+  question: "How should we split the rent?"
+  capabilities: [print, csv, copy]
+  kind: calculator
+  owner: claude
+  core: money
+  related: []                 # bill-split and expense-split once registered (validator requires registered ids)
+  guides: [how-to-split-rent]
+  bridge: rent-split
+  csvFilename: rent-split.csv
+  workspaceLabel: "Rent split calculator"
+  print:
+    descriptor: "Free household tools"
+    optionsLegend: "Include on the printout"
+    options:
+      - { id: incomes, label: "Each person's income (income split only)", default: false }
+hub: { order: 10 }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, unitField, currencySelect, radioCards, repeatableRows, moreOptions, actionBar, callout, tiles, dataTable, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "The rent") %}
+<div class="fgrid fgrid--money">
+{{ moneyField("f-amount", "Total rent", hint="For example 1250 or 1,250.00") }}
+{{ currencySelect("f-currency", currencies) }}
+{{ selectField("f-period", "Paid", [
+  { value: "monthly", label: "Monthly", selected: true },
+  { value: "weekly", label: "Weekly" },
+  { value: "custom", label: "Another period" }
+]) }}
+</div>
+<div data-period-custom hidden>
+{{ field("f-periodLabel", "Describe the period", hint="For example: every four weeks. It labels your result; nothing is converted.", maxlength=40) }}
+</div>
+{% endcall %}
+
+{% call step(2, "How to split it") %}
+{{ radioCards("method", "Split method", [
+  { value: "equal", title: "Equally", desc: "Everyone pays the same.", checked: true },
+  { value: "income", title: "By income", desc: "Shares in proportion to each person's income." },
+  { value: "room", title: "By room size", desc: "A shared part split equally, the rest by bedroom size." }
+]) }}
+<div data-method-only="income" hidden>
+{% call moreOptions("Monthly take-home pay") %}
+<p class="hint">Use the same kind of income for everyone. Only the proportions matter, so the period doesn't change the result.</p>
+<div class="fgrid">
+{{ selectField("f-incomePeriod", "Incomes are", [
+  { value: "monthly", label: "Monthly", selected: true },
+  { value: "yearly", label: "Yearly" },
+  { value: "weekly", label: "Weekly" }
+]) }}
+{{ selectField("f-incomeBasis", "Income basis", [
+  { value: "take-home", label: "Take-home pay", selected: true },
+  { value: "gross", label: "Before tax (gross)" }
+]) }}
+</div>
+{% endcall %}
+</div>
+{% endcall %}
+
+<div data-method-only="room" hidden>
+{% call step(3, "Bedrooms") %}
+<div class="fgrid">
+{{ selectField("f-roomUnit", "Measure bedrooms in", [
+  { value: "m2", label: "Square metres (m²)", selected: true },
+  { value: "ft2", label: "Square feet (ft²)" },
+  { value: "custom", label: "Agreed weights (no unit)" }
+], hint="Use the same measure for every bedroom.") }}
+</div>
+{% call repeatableRows("rooms", "Add a bedroom", min=1, max=20, rowNoun="bedroom") %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-rooms-{i}-name", "Bedroom name", maxlength=40) }}
+{{ unitField("f-rooms-{i}-weight", "Size", "m²", maxlength=12) }}
+      </fieldset>
+{% endcall %}
+{% call moreOptions("Shared space: 50% of the rent") %}
+{{ unitField("f-commonPercent", "Shared space", "%", hint="A starting assumption: the part of the rent that pays for kitchens, bathrooms and living areas, split equally between everyone. The rest is split by bedroom size. Change it if you have agreed something different.", inputmode="numeric", value="50", maxlength=3) }}
+{% endcall %}
+{% endcall %}
+</div>
+
+{% call step(4, "Who's sharing") %}
+<div data-method-only="room" hidden>
+{% call callout("tip", "Sharing a bedroom?") %}<p>Choose the same bedroom for both people. They split that bedroom's part of the rent equally.</p>{% endcall %}
+</div>
+{% call repeatableRows("members", "Add a person", min=2, max=20) %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-members-{i}-name", "Name", maxlength=40) }}
+        <div class="field-slot" data-method-only="income" hidden>
+{{ moneyField("f-members-{i}-income", "Income") }}
+        </div>
+        <div class="field-slot" data-method-only="room" hidden>
+{{ selectField("f-members-{i}-room", "Bedroom", []) }}
+        </div>
+      </fieldset>
+{% endcall %}
+{% endcall %}
+{{ actionBar("Split the rent") }}
+{% endblock %}
+
+{% block result %}{{ tiles() }}{% endblock %}
+{% block breakdown %}{{ dataTable("result-table", "Who pays what", [{ key: "name", label: "Person" }, { key: "share", label: "Pays", num: true }]) }}{% endblock %}
+{% block resultMethod %}<div class="result__method" id="result-method"></div>{% endblock %}
+
+{% block method %}
+<h2>How the rent split works</h2>
+<p>Choose one of three methods. None of them is the right answer for every household: the best split is the one everyone understands and agrees to.</p>
+<ul>
+<li><strong>Equally.</strong> The rent is divided by the number of people.</li>
+<li><strong>By income.</strong> Each person pays in proportion to their share of the household's combined income. Someone with no income pays nothing under this method.</li>
+<li><strong>By room size.</strong> A shared-space part of the rent (50% unless you change it) is split equally between everyone, for the kitchen, bathroom and living areas. The rest is split between bedrooms by size, and people who share a bedroom split that bedroom's part equally.</li>
+</ul>
+<p>Every amount is worked out in the smallest unit of the currency, such as pence. When the rent doesn't divide exactly, the leftover pennies go one at a time to the people whose exact shares had the largest remainders, and a tie goes to the person listed first. So the shares always add up to the rent exactly. For the room size method, the shared-space part is rounded to the nearest penny first and the bedroom part is the rest of the rent.</p>
+{% endblock %}
+
+{% block example %}
+<h2>Worked examples</h2>
+{% call workedExample("Equally, with a leftover penny") %}
+<p>£1,000.00 a month between Alex, Sam and Jo.</p>
+<ol>
+<li>£1,000.00 ÷ 3 = £333.333… each.</li>
+<li>In whole pence that's £333.33 each, which adds up to £999.99. That leaves 1p over.</li>
+<li>Everyone's remainder is the same, so the tie goes to the person listed first: Alex.</li>
+<li>Alex pays £333.34, Sam £333.33 and Jo £333.33. Total: £1,000.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("By income") %}
+<p>£1,000.00 a month. Alex takes home £2,000 a month and Sam £1,000, so their shares are 2 ÷ 3 and 1 ÷ 3.</p>
+<ol>
+<li>Alex: 2 ÷ 3 × £1,000.00 = £666.666…, which is £666.66 in whole pence (remainder: two-thirds of a penny).</li>
+<li>Sam: 1 ÷ 3 × £1,000.00 = £333.333…, which is £333.33 (remainder: one-third of a penny).</li>
+<li>£666.66 + £333.33 = £999.99, so 1p is left over. Alex's remainder is larger, so it goes to Alex.</li>
+<li>Alex pays £666.67 and Sam £333.33. Total: £1,000.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("By room size, with a shared bedroom") %}
+<p>£1,200.00 a month and the default 50% for shared space. Alex has a 12 m² bedroom; Sam and Jo share an 18 m² bedroom.</p>
+<ol>
+<li>Shared space: 50% of £1,200.00 = £600.00, split equally: £200.00 each.</li>
+<li>Bedrooms: the other £600.00, split 12 : 18 by size: £240.00 for Alex's bedroom and £360.00 for the shared one.</li>
+<li>Sam and Jo split their bedroom's £360.00 equally: £180.00 each.</li>
+<li>Alex pays £200.00 + £240.00 = £440.00. Sam and Jo each pay £200.00 + £180.00 = £380.00. Total: £1,200.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("By room size, with leftover pennies") %}
+<p>The same bedrooms, but the rent is £1,000.00 a month.</p>
+<ol>
+<li>Shared space: £500.00 ÷ 3 = £166.666… each. In whole pence that's £166.66 each, £499.98 in total, so 2p are left over. The remainders tie, so the first two people listed get 1p each: Alex £166.67, Sam £166.67, Jo £166.66.</li>
+<li>Bedrooms: the other £500.00, split 12 : 18: £200.00 for Alex's bedroom and £300.00 for the shared one, so £150.00 each for Sam and Jo.</li>
+<li>Alex pays £366.67, Sam £316.67 and Jo £316.66. Total: £1,000.00.</li>
+</ol>
+{% endcall %}
+{% endblock %}
+
+{% block faqs %}
+<h2>Questions</h2>
+{% call faqs() %}
+{% call faq("Which method is the fairest?") %}<p>There isn't one method that is fairest for every household. Equal shares are simple. Splitting by income can make the rent more affordable for whoever earns less. Splitting by room size reflects who has more private space. Talk it through and choose the one you all agree to.</p>{% endcall %}
+{% call faq("Can two people share a bedroom?") %}<p>Yes. Choose the same bedroom for both of them. They split that bedroom's part of the rent equally, and each still pays an equal share of the shared space.</p>{% endcall %}
+{% call faq("What if someone has no income?") %}<p>Enter 0 for them. When splitting by income, a person with no income is given a share of £0.00, and the others cover the rent in proportion to their incomes. At least one person needs an income above zero.</p>{% endcall %}
+{% call faq("What does the shared-space percentage mean?") %}<p>It is the part of the rent you treat as paying for space everyone uses, such as the kitchen, bathroom and living room. That part is split equally. 50% is only a starting point: set it to 0% to split everything by bedroom size, or 100% to split everything equally.</p>{% endcall %}
+{% call faq("Our rent is weekly. Does the calculator convert it?") %}<p>No. Choose weekly (or describe another period) and the result is labelled with it. Nothing is converted between weeks and months.</p>{% endcall %}
+{% call faq("Does our split change the tenancy agreement?") %}<p>No. An agreement between the people sharing a home doesn't change what the tenancy agreement says about who is responsible for the rent. If you're unsure, check the agreement itself or get independent advice.</p>{% endcall %}
+{% call faq("Is anything I type saved or sent?") %}<p>No. The calculation runs in your browser, and nothing you enter is saved or sent to Equalize. Print or download your result before you close the page. Our <a href="/privacy.html">Privacy Policy</a> explains what the website itself collects.</p>{% endcall %}
+{% endcall %}
+<p>Splitting other shared costs too? See <a href="/#features">what the Equalize app does</a> for everyday household spending.</p>
+{% endblock %}
