@@ -1,0 +1,119 @@
+// Repeatable rows (v1, plan §8): people, bills, expenses, tasks.
+//
+// - Rows come from the macro's <template>; "{i}" (index) and "{n}" (1-based
+//   number) in attributes and in data-text patterns are re-numbered whenever rows
+//   change, so field ids always match core paths (members[1].name → f-members-1-name).
+// - Each row keeps a stable identity { id, creationIndex } from `allocate()`
+//   (js/ui/identity.js, delegated to the household core).
+// - Add focuses the new row's first field. Remove has a contextual label
+//   ("Remove Alex", or "Remove person 2") and asks for confirmation when
+//   `references(row)` reports that something depends on the row. No drag.
+// - Removing moves focus to the next row (or the previous one, or Add).
+
+import { $, $$ } from './dom.js';
+import { announce } from './announce.js';
+import { confirmAction } from './confirm.js';
+
+const PATTERN = /\{[in]\}/;
+const fill = (pattern, index) => pattern.replaceAll('{i}', String(index)).replaceAll('{n}', String(index + 1));
+
+/**
+ * options:
+ *   group         the macro's [data-rows] element
+ *   allocate()    → { id, creationIndex } (required)
+ *   initial       number of rows to start with (default: data-min)
+ *   labelOf(row, index) → visible label for remove buttons and messages (default: first text field, else "<noun> n")
+ *   references(row)     → null, or a sentence explaining what depends on the row (asks for confirmation)
+ *   onChange()          called after any add or remove (e.g. to mark a result stale)
+ */
+export function createRows({ group, allocate, initial, labelOf, references, onChange }) {
+  const list = $('ul.rows', group);
+  const template = $('template[data-row-template]', group);
+  const addButton = $('[data-row-add]', group);
+  const limitHint = $('[data-row-limit]', group);
+  const min = Number(group.dataset.min || 1);
+  const max = Number(group.dataset.max || 20);
+  const noun = group.dataset.rowNoun || 'row';
+
+  const rows = () => $$(':scope > [data-row]', list);
+  const defaultLabel = (row, index) => {
+    const text = $('input[type=text]:not([data-money])', row);
+    const value = text && text.value.trim();
+    return value || `${noun} ${index + 1}`;
+  };
+  const label = (row, index) => (labelOf ? labelOf(row, index) : defaultLabel(row, index));
+
+  function renumber() {
+    rows().forEach((row, index) => {
+      for (const el of [row, ...$$('*', row)]) {
+        for (const attr of ['id', 'for', 'aria-describedby', 'aria-labelledby', 'name', 'data-path']) {
+          const key = 'pattern' + attr.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
+          if (el.dataset[key] === undefined && el.hasAttribute(attr) && PATTERN.test(el.getAttribute(attr))) el.dataset[key] = el.getAttribute(attr);
+          if (el.dataset[key] !== undefined) el.setAttribute(attr, fill(el.dataset[key], index));
+        }
+        if (el.dataset.text !== undefined) el.textContent = fill(el.dataset.text, index);
+      }
+      const remove = $('[data-row-remove]', row);
+      remove.setAttribute('aria-label', remove.dataset.removeLabel.replace('{label}', label(row, index)));
+      remove.hidden = rows().length <= min;
+    });
+    const full = rows().length >= max;
+    addButton.disabled = full;
+    if (limitHint) limitHint.hidden = !full;
+  }
+
+  function add({ focus = true } = {}) {
+    if (rows().length >= max) return null;
+    const row = template.content.firstElementChild.cloneNode(true);
+    const identity = allocate();
+    row.dataset.rowId = identity.id;
+    row.dataset.creationIndex = String(identity.creationIndex);
+    list.append(row);
+    renumber();
+    if (focus) $('input, select, textarea', row)?.focus();
+    return row;
+  }
+
+  async function remove(row) {
+    const all = rows();
+    const index = all.indexOf(row);
+    if (index === -1 || all.length <= min) return false;
+    const name = label(row, index);
+    const why = references && references(row);
+    if (why) {
+      const ok = await confirmAction({ title: `Remove ${name}?`, body: why, confirmLabel: `Remove ${name}` });
+      if (!ok) return false;
+    }
+    const next = all[index + 1] || all[index - 1];
+    row.remove();
+    renumber();
+    (next && $('input, select, textarea', next) || addButton).focus();
+    announce(`${name} removed.`);
+    if (onChange) onChange();
+    return true;
+  }
+
+  addButton.addEventListener('click', () => {
+    const row = add();
+    if (row) { announce(`${noun.charAt(0).toUpperCase() + noun.slice(1)} ${rows().length} added.`); if (onChange) onChange(); }
+  });
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-row-remove]');
+    if (button) remove(button.closest('[data-row]'));
+  });
+  // Keep remove labels in step with typed names.
+  list.addEventListener('input', event => { if (event.target.matches('input[type=text]')) renumber(); });
+
+  const count = initial === undefined ? min : initial;
+  for (let i = 0; i < count; i++) add({ focus: false });
+
+  return Object.freeze({
+    rows,
+    add,
+    remove,
+    /** Back to the initial rows (after Start over). */
+    reset() { list.replaceChildren(); for (let i = 0; i < count; i++) add({ focus: false }); },
+    /** Rows as { id, creationIndex, el } in display order. */
+    entries: () => rows().map(el => ({ id: el.dataset.rowId, creationIndex: Number(el.dataset.creationIndex), el }))
+  });
+}

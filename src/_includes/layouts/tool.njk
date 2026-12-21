@@ -155,6 +155,7 @@
 {%- endif %}
 
   <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+  <template id="ui-icons">{% for name in ["error", "warning", "check", "close", "plus", "refresh"] %}<span data-icon="{{ name }}">{% icon name %}</span>{% endfor %}</template>
   <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
     <h2 class="dialog__title" id="confirm-title"></h2>
     <p id="confirm-body"></p>

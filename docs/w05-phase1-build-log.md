@@ -75,3 +75,22 @@ checkpoint):
 
 Evidence: `npm test` 125/125 (production build: no framework page, 36 files
 byte-identical, sitemap unchanged).
+
+## Step 5 — form and result components, `ui/` modules
+
+| File | Content |
+| --- | --- |
+| `src/_includes/components/form.njk` | Macros (plan §8): `step` (fieldset + numbered legend), `field` (text, number, date), `selectField`, `moneyField` (amount + currency unit, `inputmode="decimal"`), `currencySelect` (visible, never in "More options"), `radioCards`, `checkboxList`, `repeatableRows` (template with `{i}`/`{n}`), `moreOptions` (`<details>`), `actionBar`, `tiles`, `dataTable` (caption, scoped headings, stacks below 640 px), `transferList`, `agendaList`, `callout`, `workedExample`, `faqs`/`faq`. Ids follow core paths (`f-<path>`); household fields are `autocomplete="off"`. |
+| `src/js/ui/dom.js` | Text-only DOM building (`h`, `append`, `clear`), icon cloning from the page's `<template id="ui-icons">`, focus helper. |
+| `src/js/ui/errors.js` | `pathToId`, nearest-ancestor field lookup, error summary with links that focus the field, inline messages with `aria-invalid` and `aria-describedby`. |
+| `src/js/ui/controller.js` | The state machine `empty → editing → result ⇄ stale` (pure `transition`), exports enabled only in `result`, stale banner and dimmed result, focus to "Your result", one announcement per action, unexpected exceptions become a generic message with entries kept, confirmed Start over, `refresh()` for status-only changes. |
+| `src/js/ui/repeatable-rows.js` | Template rows re-numbered on every change (ids, labels, descriptions match core paths), stable identity from `allocate()`, Add focuses the new row, contextual Remove labels, confirmation when something references the row, focus moves sensibly after removal, row limit. |
+| `src/js/ui/confirm.js`, `unsaved-guard.js`, `money-field.js`, `announce.js`, `today.js` | Native `<dialog>` confirm (Cancel first, Escape cancels, focus returns); leave warning armed only with meaningful work (A10); currency unit display and confirmed currency change that clears amounts but keeps structure; polite announcer; local date without UTC shift. |
+| `src/js/ui/tool-events.js` | Disabled interface (`ENABLED = false`), twelve registered tool ids, five event names, no calls. |
+| `src/js/package.json`, `src/dev/package.json` | `"type": "module"` so Node tests import the browser modules cleanly (not served). |
+| `tests/framework/ui.test.cjs` | Path → id mapping, the state machine, local dates, tool-events disabled with exact enums and no calls, the analytics placement allowlist unchanged, static relative imports only. |
+
+The privacy scanner caught a comment in `dom.js` that named the banned
+HTML-parsing APIs; the comment was reworded and the scanner left strict.
+
+Evidence: `npm test` 131/131.

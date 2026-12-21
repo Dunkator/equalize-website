@@ -1,0 +1,188 @@
+{#- Form and result component macros (plan §8; W04 §5). Native elements only.
+    Import what you need:
+      {% from "components/form.njk" import step, field, selectField, moneyField, currencySelect,
+         radioCards, checkboxList, repeatableRows, moreOptions, actionBar,
+         tiles, dataTable, transferList, agendaList, callout, workedExample, faqs, faq %}
+
+    Conventions:
+    - Field ids follow the core error paths: path "members[1].income" → id
+      "f-members-1-income" (js/ui/errors.js pathToId). Every id a tool renders
+      must be reachable from a path its core can emit.
+    - Inside a repeatableRows template, write "{i}" for the row index and "{n}"
+      for its 1-based number; js/ui/repeatable-rows.js re-numbers ids, labels
+      and descriptions whenever rows change.
+    - Fields marked data-affects-result (the default) make a current result
+      stale when edited. Pass affects=false for display-only controls.
+    - Labels are always visible; hints are linked with aria-describedby;
+      household data fields have autocomplete="off". -#}
+
+{#- Numbered step: <fieldset> + <legend>. -#}
+{%- macro step(number, legend) -%}
+<fieldset class="wstep">
+  <legend><span class="wstep__n" aria-hidden="true">{{ number }}</span><span class="sr-only">Step {{ number }}: </span>{{ legend }}</legend>
+{{ caller() if caller }}
+</fieldset>
+{%- endmacro %}
+
+{%- macro _label(id, label, optional) -%}
+<label class="field__label" for="{{ id }}">{{ label }}{% if optional %} <span class="field__optional">(optional)</span>{% endif %}</label>
+{%- endmacro %}
+
+{#- Text, number or date field. -#}
+{%- macro field(id, label, type = "text", hint = "", optional = false, inputmode = "", value = "", affects = true, maxlength = "", min = "", max = "", increment = "") -%}
+<div class="field">
+  {{ _label(id, label, optional) }}
+{%- if hint %}
+  <p class="hint" id="{{ id }}-hint">{{ hint }}</p>
+{%- endif %}
+  <input class="input" id="{{ id }}" type="{{ type }}"{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if value %} value="{{ value }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if min !== "" %} min="{{ min }}"{% endif %}{% if max !== "" %} max="{{ max }}"{% endif %}{% if increment %} step="{{ increment }}"{% endif %} autocomplete="off" spellcheck="false"{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}{% if affects %} data-affects-result{% endif %}>
+</div>
+{%- endmacro %}
+
+{#- Select field. options: [{ value, label, selected }]. -#}
+{%- macro selectField(id, label, options, hint = "", affects = true) -%}
+<div class="field">
+  {{ _label(id, label, false) }}
+{%- if hint %}
+  <p class="hint" id="{{ id }}-hint">{{ hint }}</p>
+{%- endif %}
+  <select class="select" id="{{ id }}"{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}{% if affects %} data-affects-result{% endif %}>
+{%- for o in options %}
+    <option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>
+{%- endfor %}
+  </select>
+</div>
+{%- endmacro %}
+
+{#- Money amount: the unit shows the selected currency (updated by js/ui/money-field.js);
+    parsing is the money core's job, never the UI's. -#}
+{%- macro moneyField(id, label, hint = "", unit = "£", optional = false, affects = true) -%}
+<div class="field">
+  {{ _label(id, label, optional) }}
+{%- if hint %}
+  <p class="hint" id="{{ id }}-hint">{{ hint }}</p>
+{%- endif %}
+  <div class="money"><span class="money__unit" data-currency-unit aria-hidden="true">{{ unit }}</span><input class="input" id="{{ id }}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-money{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}{% if affects %} data-affects-result{% endif %}></div>
+</div>
+{%- endmacro %}
+
+{#- Visible currency select beside the primary amount (W04 §2.4), never in "More options".
+    currencies: [{ code, label }] from the money core (src/_data/currencies.js, C-1). -#}
+{%- macro currencySelect(id, currencies, selected = "GBP") -%}
+<div class="field">
+  {{ _label(id, "Currency", false) }}
+  <select class="select" id="{{ id }}" data-currency data-affects-result>
+{%- for c in currencies %}
+    <option value="{{ c.code }}"{% if c.code == selected %} selected{% endif %}>{{ c.label }}</option>
+{%- endfor %}
+  </select>
+</div>
+{%- endmacro %}
+
+{#- Radio cards (method choice): native radios, whole card clickable; selected = border + tick. -#}
+{%- macro radioCards(name, legend, options, idPrefix = "", affects = true) -%}
+<fieldset class="field" id="{{ idPrefix or ('f-' + name) }}">
+  <legend class="group-label">{{ legend }}</legend>
+  <div class="rcards">
+{%- for o in options %}
+    <label class="rcard"><input type="radio" name="{{ name }}" value="{{ o.value }}"{% if o.checked %} checked{% endif %}{% if affects %} data-affects-result{% endif %}><span><span class="rcard__title">{{ o.title }}</span>{% if o.desc %}<span class="rcard__desc">{{ o.desc }}</span>{% endif %}</span><span class="rcard__check">{% icon "check" %}</span></label>
+{%- endfor %}
+  </div>
+</fieldset>
+{%- endmacro %}
+
+{#- Checkbox list. options: [{ value, label, checked }]. -#}
+{%- macro checkboxList(name, legend, options, idPrefix = "", affects = true) -%}
+<fieldset class="field" id="{{ idPrefix or ('f-' + name) }}">
+  <legend class="group-label">{{ legend }}</legend>
+  <ul class="checks" role="list">
+{%- for o in options %}
+    <li><label class="check"><input type="checkbox" name="{{ name }}" value="{{ o.value }}"{% if o.checked %} checked{% endif %}{% if affects %} data-affects-result{% endif %}><span>{{ o.label }}</span></label></li>
+{%- endfor %}
+  </ul>
+</fieldset>
+{%- endmacro %}
+
+{#- Repeatable rows (people, bills, expenses, tasks): the caller is one row's fields,
+    using {i} and {n}; rows are rendered and managed by js/ui/repeatable-rows.js.
+    id is the core list path ("members" → container id "f-members"). -#}
+{%- macro repeatableRows(id, addLabel, removeLabel = "Remove {label}", min = 1, max = 20, rowNoun = "person") -%}
+<div class="rows-group" data-rows="{{ id }}" data-min="{{ min }}" data-max="{{ max }}" data-row-noun="{{ rowNoun }}">
+  <ul class="rows" id="f-{{ id }}" role="list" tabindex="-1"></ul>
+  <template data-row-template>
+    <li class="row-card" data-row>
+{{ caller() }}
+      <button class="btn btn-secondary btn-sm row-card__remove" type="button" data-row-remove data-remove-label="{{ removeLabel }}">{% icon "close" %}Remove</button>
+    </li>
+  </template>
+  <button class="btn btn-link rows-add" type="button" data-row-add>{% icon "plus" %}{{ addLabel }}</button>
+  <p class="hint" data-row-limit hidden>You can add up to {{ max }}.</p>
+</div>
+{%- endmacro %}
+
+{#- More options: native <details>; the summary says what is inside. -#}
+{%- macro moreOptions(hint = "") -%}
+<details class="more">
+  <summary>More options{% if hint %} <span class="more__hint">{{ hint }}</span>{% endif %}</summary>
+  <div class="more__body">
+{{ caller() }}
+  </div>
+</details>
+{%- endmacro %}
+
+{#- Action bar: one primary action, then Start over (confirmed when work would be lost). -#}
+{%- macro actionBar(primary = "Calculate", reset = "Start over") -%}
+<div class="actions">
+  <button class="btn btn-primary" type="submit">{{ primary }}</button>
+  <button class="btn btn-link" type="button" data-action="reset">{{ reset }}</button>
+</div>
+{%- endmacro %}
+
+{#- Result containers filled by tool.js (text only). -#}
+{%- macro tiles(id = "result-tiles") -%}
+<ul class="tiles" id="{{ id }}" role="list"></ul>
+{%- endmacro %}
+
+{#- Data table: static caption and headings; tool.js fills tbody/tfoot. Stacks into labelled
+    cards below 640 px without changing DOM order. columns: [{ key, label, num }]. -#}
+{%- macro dataTable(id, caption, columns, stack = true) -%}
+<div class="table-wrap" role="region" aria-labelledby="{{ id }}-caption" tabindex="0">
+  <table class="data{% if stack %} stack{% endif %}" id="{{ id }}" data-columns="{% for c in columns %}{{ c.key }}{% if not loop.last %},{% endif %}{% endfor %}">
+    <caption id="{{ id }}-caption">{{ caption }}</caption>
+    <thead><tr>{% for c in columns %}<th scope="col"{% if c.num %} class="num"{% endif %}>{{ c.label }}</th>{% endfor %}</tr></thead>
+    <tbody></tbody>
+    <tfoot></tfoot>
+  </table>
+</div>
+{%- endmacro %}
+
+{%- macro transferList(id = "result-transfers", label = "Payments") -%}
+<ol class="transfers" id="{{ id }}" aria-label="{{ label }}"></ol>
+{%- endmacro %}
+
+{%- macro agendaList(id = "result-agenda", label = "Schedule") -%}
+<ol class="agenda" id="{{ id }}" aria-label="{{ label }}"></ol>
+{%- endmacro %}
+
+{#- Callout: icon plus a label word, never colour alone. kind: tip | note | warning. -#}
+{%- macro callout(kind, label) -%}
+<div class="callout callout--{{ kind }}">{% icon "warning" if kind == "warning" else "info" %}<div><span class="callout__label">{{ label }}</span>{{ caller() }}</div></div>
+{%- endmacro %}
+
+{#- Worked example (static education): inputs → steps → result. -#}
+{%- macro workedExample(label = "Example") -%}
+<div class="example">
+  <p class="example__label">{{ label }}</p>
+{{ caller() }}
+</div>
+{%- endmacro %}
+
+{#- FAQs: native <details> (no FAQPage markup is relied on, plan §6). -#}
+{%- macro faqs() -%}
+<div class="faqs">
+{{ caller() }}
+</div>
+{%- endmacro %}
+{%- macro faq(question) -%}
+<details><summary>{{ question }}</summary><div>{{ caller() }}</div></details>
+{%- endmacro %}

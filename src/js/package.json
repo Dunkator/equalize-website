@@ -1,0 +1,4 @@
+{
+  "//": "Browser ES modules (served as static files). Lets Node tests import them without module-type warnings. Not served: only .js and .mjs files are copied.",
+  "type": "module"
+}
