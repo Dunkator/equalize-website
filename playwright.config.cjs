@@ -30,7 +30,8 @@ module.exports = defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: 'list',
+  // On CI, failures are also written as GitHub annotations (readable without signing in).
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}`, locale: 'en-GB', timezoneId: 'Europe/London' },
   // The dev server drops only upgrade-insecure-requests, which WebKit applies even
   // to plain-HTTP loopback (see scripts/local-preview.cjs); smoke.spec.cjs checks
