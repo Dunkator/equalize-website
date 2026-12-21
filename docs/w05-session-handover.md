@@ -2,6 +2,17 @@
 
 For a fresh Claude session on equalizeapp.com.
 
+**Latest, night of 21 December 2026: all twelve tools are integrated.**
+The money wave (D-7 approved) and Codex's five household tools are on
+`w05/framework`, pushed at 61558ee for Linux CI and a protected Preview.
+Start with [`w07-release-readiness.md`](w07-release-readiness.md) (status,
+verification, gallery, promotional copy, open decisions D-8, D-9, E-1 to
+E-3, manual checks) and [`w07-household-integration.md`](w07-household-integration.md)
+(cross-review, CR-11/12/14 fixes, requests to Codex). Browser tests now
+render in production Inter (CR-14). Development-branch pushes within the
+integration scope are authorised; merge to `main`, Preview promotion and
+deployment are not. The next CR number is CR-17. Everything below is history.
+
 **Update, later on 21 December 2026.** The founder approved three decisions:
 
 - D-4: the ten teams;

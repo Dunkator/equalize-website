@@ -2,8 +2,9 @@
 # request. The checkout is shallow (fetch-depth 1), so the parity and legal
 # tests use the reviewed manifest (tests/fixtures/parity-manifest.json, decision
 # B2) rather than Git history. No secrets, read-only token, actions pinned to
-# commit SHAs. The Playwright suites (plan §14.2) run as a second job, in
-# Chromium, Firefox and WebKit, against local builds only (no deployment URL).
+# commit SHAs. The Playwright suites (plan §14.2) run in parallel jobs, in
+# Chromium, Firefox and WebKit (one job each), against local builds only (no
+# deployment URL).
 name: CI
 
 on:
@@ -27,9 +28,17 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # One job per engine, in parallel: the suite outgrew a single 30-minute job
+  # (1,650 tests took 29.4 min on 61558ee). Lab timings run in their own job,
+  # alone on the runner, so other tests cannot skew them.
   e2e:
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,5 +47,19 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.project }}
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --project=lab --no-deps

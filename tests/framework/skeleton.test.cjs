@@ -153,6 +153,9 @@ test('CI workflow is minimal and safe: read-only token, no secrets, actions pinn
   for (const u of uses) assert.match(u, /^actions\/[a-z-]+@[0-9a-f]{40}$/, u);
   assert.match(yml, /run: npm ci\n\s+- run: npm test/);
   // Playwright suites (plan §14.2) against local builds, all three engines.
-  assert.match(yml, /run: npx playwright install --with-deps chromium firefox webkit\n\s+- run: npm run test:e2e/);
+  // One job per engine (the suite outgrew one 30-minute job), plus the lab timings alone.
+  assert.match(yml, /project: \[chromium, firefox, webkit\]/);
+  assert.match(yml, /run: npx playwright install --with-deps \$\{\{ matrix\.project \}\}\n\s+- run: npm run test:e2e -- --project=\$\{\{ matrix\.project \}\}/);
+  assert.match(yml, /run: npm run test:e2e -- --project=lab --no-deps/);
   assert.doesNotMatch(yml, /https?:\/\/(?!127\.0\.0\.1)/, 'no deployment or external URL');
 });
