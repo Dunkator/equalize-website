@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { apartmentCatalogue, mentalLoadCatalogue, shoppingCatalogue } from '../../../src/js/core/batch2/index.mjs';
+import { apartmentCatalogue } from '../../../src/js/core/batch2/apartment.mjs';
+import { mentalLoadCatalogue } from '../../../src/js/core/batch2/mental-load.mjs';
+import { shoppingCatalogue } from '../../../src/js/core/batch2/shopping.mjs';
 
 test('S01: shopping data carries provenance, stable category/item IDs, and reusable suggestions', () => {
   const { categories, items, quickAddIds, starters, source } = shoppingCatalogue;

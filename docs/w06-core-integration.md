@@ -4,6 +4,8 @@ Local handoff for Phase 1 step 6, 21 December 2026. Branch `w06/core-integration
 
 ## Public entries
 
+> These sizes describe the original integration. For current Batch 2 imports see [CR-5 public entries](w06-batch2-foundations.md). The aggregate index remains compatible.
+
 | Guide | Source checkpoint | Import from the website root | Version | Files | Gzip bytes |
 | --- | --- | --- | --- | ---: | ---: |
 | [Household](w06-household-core.md) | `9f0b93a` | `./src/js/core/household/index.mjs` | `household-core/1` | 9 | 10,853 |
@@ -12,12 +14,12 @@ Local handoff for Phase 1 step 6, 21 December 2026. Branch `w06/core-integration
 
 All 27 modules were compared with the reviewed trees. Only the household catalogue differs. D3 names the group **Food & shopping** and its derived key becomes `food & shopping`. Use the five stable IDs `catalogue-food-1` through `catalogue-food-5` for identity. The group key still follows the standard label normalisation rule. The IDs, operation signatures, result shapes and calculation rules are unchanged, so v1 remains appropriate.
 
-From a future `src/tools/<slug>/tool.js` using Batch 2, supply both namespaces to the factory.
+The shared calculation adapter supplies both namespaces to the factory. The equivalent imports from a tool directory are shown for reference.
 
 ```js
 import * as household from '../../js/core/household/index.mjs';
 import * as financial from '../../js/core/money/index.mjs';
-import { createBatch2Foundations } from '../../js/core/batch2/index.mjs';
+import { createBatch2Foundations } from '../../js/core/batch2/calculations.mjs';
 
 const plans = createBatch2Foundations({ financial, household });
 ```
