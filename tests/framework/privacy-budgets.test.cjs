@@ -73,11 +73,12 @@ test('budgets: every built tool page within plan §13 (gzip)', () => {
    Batch 2 graph goes over its headroom. Numbers: docs/w05-phase1-build-log.md.
 
    Wave 1 (21 Dec 2026): unminified, the Batch 2 graph went over by about
-   0.4 KB, so C-3 was triggered and requested from Codex as CR-5. With
-   build-time minification (D-2) the graphs are measured as served: Batch 2
-   is 44,561 B with cores against the 59,392 B line, so C-3 is no longer
-   triggered and this is a hard check again (docs/w05-cr5-coordination.md).
-   If a future graph crosses the line, the split comes back as a change request. */
+   0.4 KB, so C-3 was triggered and requested from Codex as CR-5. Both fixes
+   landed before Wave 2: D-2 measures graphs as served (minified), and CR-5
+   split the Batch 2 core, so the adapter imports calculations.mjs and a money
+   page loads no catalogue (44,561 B -> about 35,200 B with cores, against the
+   59,392 B line). The graph guard keeps it that way. Numbers:
+   docs/w06-cr5-handover.md, docs/w05-wave2-readiness.md. */
 
 function representativeGraph(name, extra) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eq-c3-'));
@@ -120,6 +121,10 @@ test('C-3: representative money and household page graphs within the JS budgets,
   }
 });
 
-test('C-3: representative Batch 2 page graph within the JS budgets (minified, D-2)', () => {
-  withinHeadroom('batch2', representativeGraph('batch2', "import '/js/adapters/money.js';\nimport '/js/adapters/batch2.js';"));
+test('C-3: representative Batch 2 page graph within the JS budgets (minified, D-2) and free of catalogues (CR-5)', () => {
+  const measured = representativeGraph('batch2', "import '/js/adapters/money.js';\nimport '/js/adapters/batch2.js';");
+  withinHeadroom('batch2', measured);
+  assert.ok(measured.graph.includes('js/core/batch2/calculations.mjs'), 'the narrow calculations entry');
+  assert.ok(!measured.graph.includes('js/core/batch2/index.mjs'), 'never the compatibility aggregate');
+  assert.ok(!measured.graph.some(f => f.startsWith('js/core/batch2/') && f.includes('catalogue')), 'Batch 2 money loads catalogues');
 });

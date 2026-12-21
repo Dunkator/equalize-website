@@ -2,14 +2,15 @@
 // namespaces (v1, plan §9). Batch 2 tools call through runCore with
 // CORE_VERSIONS.batch2.
 //
-// Page weight (C-3, decision B3): importing this module pulls in the Batch 2
-// index, which re-exports all three catalogues. The step 6 measurement is in
-// docs/w05-phase1-build-log.md; split entry points are scheduled before the
-// first Batch 2 money tool if the budget test fails.
+// Page weight (C-3, CR-5): the factory comes from the narrow calculations
+// entry, so a Batch 2 money page loads no catalogue data. Catalogue tools
+// import only their own entry (core/batch2/shopping.mjs, mental-load.mjs or
+// apartment.mjs). index.mjs is the compatibility aggregate and would load all
+// three catalogues; pages never import it.
 
 import * as financial from '../core/money/index.mjs';
 import * as household from '../core/household/index.mjs';
-import { createBatch2Foundations } from '../core/batch2/index.mjs';
+import { createBatch2Foundations } from '../core/batch2/calculations.mjs';
 
 let foundations = null;
 
