@@ -1,9 +1,11 @@
-# W05 — Session handover (21 December 2026, updated at the F2 checkpoint)
+# W05 — Session handover (21 December 2026, Phase 1 approved; Wave 1 base)
 
-For a fresh Claude session on equalizeapp.com. **Phase 1 is complete at
-framework checkpoint F2** ([`w05-f2-framework-checkpoint.md`](w05-f2-framework-checkpoint.md)).
-Read this, then the documents it links to. **Do not start Wave 1** (real tool
-pages) until the remaining exit criteria are met and the founder approves.
+For a fresh Claude session on equalizeapp.com. **Phase 1 is approved** for
+progression to Wave 1 development
+([`w05-phase1-approval.md`](w05-phase1-approval.md)). The common base for
+Claude and Codex is the local tag **`w05-wave1-base`** (§5). Read this, then
+the documents it links to. Wave 1 implementation starts in the new session;
+nothing was built for it in this one.
 
 ## 1. Standing rules (founder instructions, repeated across W02–W05)
 
@@ -23,21 +25,26 @@ pages) until the remaining exit criteria are met and the founder approves.
 - Untracked `debug.log` and `prototypes/w04-print-v2/w04.zip` are not ours.
   Leave them alone.
 
+The one-off approval to push `w05/framework` (21 Dec, for CI and the Preview)
+is used up. Any further push needs a new approval.
+
 ## 2. Where everything is
 
 | Ref | Commit | State |
 | --- | --- | --- |
-| Production / `origin/main` | `2d1c504` (per the 20 Dec readiness report; confirm with `git fetch` before any release work) | Live site. W02/W03 not merged. |
+| Production / `origin/main` | `2d1c504` (checked 21 Dec: last production deployment 17 Dec) | Live site. W02/W03 not merged. |
 | `w02/production-baseline` | `4f24a43` | Pushed. The parity reference. |
-| `w03/eleventy-parity` | `107a6ed` | `origin` has `b3e2f2b`. Two **local** commits close the Preview verification. |
+| `w03/eleventy-parity` | `107a6ed` | `origin` has `b3e2f2b`. Two local commits close the Preview verification. |
 | `w04/design-proposal` | `fb2455a` | Local. |
 | `w05/framework-plan` | `8a282b6` | Local. Plan, contract, decision review. |
-| **`w05/framework`** | **`f6ba85d`** on `origin` (F2 tag `371f7a4`, plus the Preview check update and a reflow fix); the Preview record commit is local | **Pushed 21 Dec (authorised). Phase 1 branch. Claude's working branch.** |
-| tag `w05-f1` | `aae9b1b` | Local annotated tag: first shared framework checkpoint. |
-| tag `w05-f2` | F2 record commit | Local annotated tag: Phase 1 completion checkpoint. Codex branches tool interfaces from it. |
-| `w06/core-integration` | `8b5ccba` | **Codex.** Merged into `w05/framework` at step 6 (`25c85aa`). |
+| **`w05/framework`** | local head = tag **`w05-wave1-base`**; **`origin` has `f6ba85d`** | **Trunk and Claude's working branch.** Commits after `f6ba85d` change only `docs/`. |
+| tag `w05-f1` | `aae9b1b` | Local. First shared framework checkpoint. |
+| tag `w05-f2` | `371f7a4` | Pushed. Phase 1 completion checkpoint (before the CI reflow fix). |
+| tag **`w05-wave1-base`** | the handover commit | **Local. Common base for Wave 1 (Claude and Codex).** Code identical to `f6ba85d`. |
+| `w06/core-integration` | `8b5ccba` | Codex. Merged into the trunk at step 6 (`25c85aa`). |
 
-Worktrees: the main repository (`w05/framework`);
+Worktrees (they share this repository's refs, so local tags are visible to
+Codex): the main repository (`w05/framework`);
 `../equalize-core-integration` (Codex, `w06/core-integration`);
 `../equalize-financial-core`; `../equalize-household-core`;
 `.local/batch2-foundations` (Codex).
@@ -81,89 +88,115 @@ as amended). Plan: [`w05-phase1-framework-plan.md`](w05-phase1-framework-plan.md
 Ownership: [`w05-parallel-development-contract.md`](w05-parallel-development-contract.md)
 and Codex's `docs/w06-integration-contract.md`.
 
-## 4. Framework status (Phase 1 steps 1–10 done)
+**Added 21 December 2026** ([`w05-phase1-approval.md`](w05-phase1-approval.md)):
 
-Details: [`w05-f1-framework-checkpoint.md`](w05-f1-framework-checkpoint.md)
+- **Phase 1 approved** for progression to Wave 1 development.
+- **The 15 framework design decisions are approved**, subject to the planned
+  accessibility checks. They are listed in
+  [`w05-f2-preview-verification.md`](w05-f2-preview-verification.md) §5.
+- **Analytics stays disabled during development.** Privacy-preserving
+  analytics is reviewed and approved before the first public release.
+- **Wave 1 refinements**, without another framework review cycle:
+  - R1: editable default participant names, where the approved specs permit;
+  - R2: better currency and amount field alignment;
+  - R3: validation errors identify the affected participant;
+  - R4: worked examples show exact monetary reconciliation and deterministic
+    remainder distribution.
+
+## 4. Framework status (Phase 1 complete and approved)
+
+Records: [`w05-f1-framework-checkpoint.md`](w05-f1-framework-checkpoint.md)
 (steps 1–2), [`w05-f2-framework-checkpoint.md`](w05-f2-framework-checkpoint.md)
-(steps 3–10) and [`w05-phase1-build-log.md`](w05-phase1-build-log.md).
+(steps 3–10), [`w05-f2-preview-verification.md`](w05-f2-preview-verification.md)
+(push, CI, Preview, the Preview check), [`w05-phase1-approval.md`](w05-phase1-approval.md)
+(review and approval) and [`w05-phase1-build-log.md`](w05-phase1-build-log.md).
 
-- **Parity:** unchanged from F1. The 36 W02 files must be byte-identical; new
-  files only under `/tools/`, `/css/`, `/js/` and `/guides/`; `/dev/` absent.
-  Regenerate `tests/fixtures/parity-manifest.json` **only** from history with
+- **Parity:** the 36 W02 files must be byte-identical; new files only under
+  `/tools/`, `/css/`, `/js/` and `/guides/`; `/dev/` absent. Regenerate
+  `tests/fixtures/parity-manifest.json` **only** from history with
   `scripts/make-parity-manifest.cjs`.
 - **Built:** tokens and content CSS; `base`, `hub`, `tool` and `guide`
-  layouts (`layoutBuilt` true for tool, hub and guide); form and result macros;
-  `ui/` modules; adapters over Codex's cores; CSV, copy and print; discovery,
-  JSON-LD and sitemap; guide validation.
-- **Reference tool:** `src/dev/tools/fixture-split/` (every state, CSV, copy,
-  print). **Copy-me folder:** `src/tools/_template/` (never built).
-  **Gallery:** `/dev/`, dev builds only.
+  layouts; form and result macros; `ui/` modules; adapters over Codex's cores;
+  CSV, copy and print; discovery, JSON-LD and sitemap; guide validation.
+- **Start a tool from** `src/tools/_template/` (README inside). The working
+  reference is `src/dev/tools/fixture-split/`. The gallery is `/dev/`.
 - **Tests:**
-  - `npm test` cleans `_site/`, builds, runs `tests/**/*.test.{cjs,mjs}`.
-  - `npm run test:e2e` (`scripts/build-e2e.cjs`) builds `_site/` and
-    `_site-dev/`, serves both with the `vercel.json` headers, and runs
-    Playwright in Chromium, Firefox and WebKit plus a serial `lab` project.
-    Browsers live in `%LOCALAPPDATA%\ms-playwright`; if missing, run
-    `npx playwright install chromium firefox webkit`.
-  - The e2e dev server drops only the CSP's `upgrade-insecure-requests`
-    (WebKit upgrades loopback); a smoke test proves it is the only difference.
-- **CI:** `.github/workflows/ci.yml` has a Node job and an e2e job (SHA-pinned,
-  read-only, no secrets). It has never run, because nothing is pushed.
-- **Last verified at F2:**
+  - `npm test` cleans `_site/`, builds and runs `tests/**/*.test.{cjs,mjs}`.
+  - `npm run test:e2e` builds `_site/` and `_site-dev/` and runs Playwright in
+    Chromium, Firefox and WebKit, then the serial `lab` project. Browsers live
+    in `%LOCALAPPDATA%\ms-playwright` (`npx playwright install chromium
+    firefox webkit` if missing).
+  - Tool e2e specs go in `tests/e2e/tools/<slug>.spec.cjs`.
+- **CI:** green at `f6ba85d` (run 50835546088: Node pass; e2e 152 passed,
+  13 skipped). Failures appear as public check annotations (the `github`
+  reporter), because job logs need a signed-in GitHub account and `gh` is not
+  signed in here.
+- **Last verified (21 Dec, at the handover):** `npm test` 307/307 (reference
+  source `git`); `npm run test:e2e` 152 passed, 13 skipped (Chromium, Firefox, WebKit, lab). A first
+  attempt stalled in local WebKit (a click waiting for "stable" past the 30 s
+  timeout, then no progress); stopped and rerun clean. If it recurs, stop the
+  run and rerun before suspecting the code.
 
-  | Checkout | Node tests | e2e | Reference |
-  | --- | --- | --- | --- |
-  | Main checkout (CRLF) | 307/307 | 152 passed, 13 skipped | Git |
-  | Fresh full clone | 307/307 | | Git |
-  | LF shallow clone | 307/307 | 152 passed, 13 skipped | Manifest |
+**Reviewing the gallery locally:**
 
-## 5. Codex integration
+```
+$env:EQUALIZE_DEV='1'; $env:EQUALIZE_PREVIEW='1'; npm run preview
+```
 
-- `w06/core-integration` (`8b5ccba`) was merged at step 6 (`25c85aa`), with a
-  merge commit; no Codex commit was rewritten. Codex paths have not been
-  edited by Claude.
-- **CR-1** (CRLF in the CI test) is fixed in `4afb35c`. Tell Codex when next
-  in contact.
-- **Contract handoff (§5):** framework SHA **F2** = tag `w05-f2`. Codex branches
-  its household tool interfaces from it. The F2 record §4 lists what Codex
-  needs (template, `runCore`, messages, identity note, e2e spec location).
+Open `http://127.0.0.1:4173/dev/`. Afterwards stop the server, run
+`Remove-Item Env:EQUALIZE_DEV, Env:EQUALIZE_PREVIEW`, then `npm test` (it
+rebuilds `_site/` in production mode).
 
-## 6. Phase 1 exit criteria and what comes next
+## 5. Wave 1 base and parallel work
 
-Steps 3–10 (including 8b) are done; see the F2 record §1.
+- **Common base: tag `w05-wave1-base`.** It is the trunk commit that carries
+  this handover. Its code equals `f6ba85d` (pushed; CI-green; the Preview
+  and the independent review used it). The commits after `f6ba85d` change only
+  `docs/`.
+- **Claude** builds on the trunk `w05/framework` from the tag.
+- **Codex** branches `w06/wave1-household` (or one branch per tool) from the
+  tag in its own worktree.
+- **Wave 1 (contract §5):** rent split (Claude) and chores checklist (Codex),
+  with their supporting guides. No shared files are touched; framework fixes go
+  through change requests (contract §7) and land on the trunk. Codex merges the
+  trunk in.
+- **Integration:** merge commits only; never rebase, squash or amend Codex
+  commits. Before each merge: `npm test`, `npm run test:e2e` and
+  `node scripts/check-ownership.cjs <base> <head> --owner <claude|codex>` green.
+- Tell Codex: CR-1 (CRLF in the CI test) was fixed in `4afb35c`; the base tag;
+  and the identity note in the F2 record §4.
 
-| Exit criterion (plan §16) | Status |
-| --- | --- |
-| All tests green; 36 files byte-identical | Met |
-| Founder reviews the gallery and fixture locally | Waiting (F2 record §5 has the command) |
-| Framework Preview passes the extended check (`.mjs` MIME, no CSP violations) | Waiting for approval to push `w05/framework` |
-| C-1…C-6 implemented or scheduled | Met |
+## 6. What comes next
 
-Next, only with founder approval: push `w05/framework` for CI and a Preview,
-then the Preview check; after the founder's review, **Wave 1** (the first four
-tools and their guides) can be authorised.
+1. New session: start Wave 1 from `w05-wave1-base` (rent split on the trunk),
+   applying R1–R4 (§3).
+2. Wave checkpoint: integrate Codex's branch, run every suite, record it,
+   then ask the founder for approval to push (CI and Preview).
+3. First public release after wave 2 (P5), only after §7 is complete and the
+   founder approves a merge to `main`.
 
-## 7. Outstanding verification (none blocks local work; all block Wave 1 release)
+## 7. Outstanding release verification (does not block local Wave 1 work)
 
 | Item | Needs |
 | --- | --- |
-| Linux CI | **Done:** green at `f6ba85d` after one reflow fix ([`w05-f2-preview-verification.md`](w05-f2-preview-verification.md)) |
-| Framework Preview on Vercel: extended check, `.mjs` MIME under nosniff, CSP console, no browser download in the build log | Preview exists (protected); the founder runs `.local/preview-check.js` |
-| NVDA and VoiceOver (iOS) pass on the gallery and fixture | A person with the devices |
-| Firefox and Safari print preview; real Safari on macOS and iOS | Manual, each wave |
-| Founder review of the gallery, fixture and the decisions in the F2 record §5 | Founder |
-| Apple price verification, scheduled 22 Dec | Founder. It blocks the pricing gate (W02), not the framework. |
-| W02/W03 production release (device checks, W02 §8 step 6) | Separate approval. Not authorised. |
-| Codex: Linux CI, Firefox, WebKit, Safari, device checks for the cores | Codex |
+| Protected Preview **hash check**: `node scripts/make-preview-check.cjs 4f24a43 <framework-commit> > .local/preview-check.js`, pasted by the founder in a signed-in browser; record the console table | Founder, on each Preview before release. The current script (for `f6ba85d`) was prepared; its table is not yet recorded. |
+| NVDA (Windows) and VoiceOver (iOS) on the gallery, sample tool and each released tool; confirms that the error summary is announced once (decision 13) | A person with the devices |
+| Manual print checks in Firefox and Safari (colour and ink-saving) | Manual, each wave |
+| Real Safari on macOS and iOS | Manual |
+| Analytics: privacy-preserving analytics reviewed and approved | Founder, before the first public release |
+| Apple price verification | Founder (W02 pricing gate) |
+| W02/W03 production release | Separate approval. Not authorised. |
+| Codex: Linux CI, Firefox, WebKit, Safari and device checks for the cores | Codex |
 
 ## 8. Resuming
 
 ```
 git status                     # expect only debug.log and w04.zip untracked
-git log --oneline -3           # w05/framework: F2 record (tag w05-f2), 320e6f5, cfbcbe4
+git describe --tags            # w05-wave1-base
+git log --oneline -1 origin/w05/framework   # f6ba85d (until the next approved push)
 git log --oneline -1 w06/core-integration   # 8b5ccba unless Codex moved on
 npm ci && npm test             # expect 307/307 (reference source: git)
 npm run test:e2e               # expect 152 passed, 13 skipped
 ```
 
-Phase 1 is complete. Do not start Wave 1 without the founder's approval.
+Then start Wave 1. No push, merge or deployment without the founder's approval.
