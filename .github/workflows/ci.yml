@@ -2,7 +2,8 @@
 # request. The checkout is shallow (fetch-depth 1), so the parity and legal
 # tests use the reviewed manifest (tests/fixtures/parity-manifest.json, decision
 # B2) rather than Git history. No secrets, read-only token, actions pinned to
-# commit SHAs. Playwright suites join before the first public tool release.
+# commit SHAs. The Playwright suites (plan §14.2) run as a second job, in
+# Chromium, Firefox and WebKit, against local builds only (no deployment URL).
 name: CI
 
 on:
@@ -25,3 +26,17 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e

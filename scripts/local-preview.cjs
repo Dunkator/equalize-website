@@ -9,6 +9,7 @@
 
    Usage: npm run preview   (builds, then serves _site/ on port 4173)
       or: node scripts/local-preview.cjs [port]   (serves the existing _site/)
+      or: EQUALIZE_SITE_ROOT=_site-dev node scripts/local-preview.cjs [port]
    No dependencies, no network calls, read-only. Excluded from deployments
    by .vercelignore. Analytics cannot send data locally because Vercel's
    /_vercel/insights endpoints do not exist here. Because the CSP includes
@@ -22,7 +23,10 @@ const path = require('node:path');
 const REPO = path.resolve(__dirname, '..');
 // Vercel serves only the build output (vercel.json "outputDirectory").
 const CONFIG = JSON.parse(fs.readFileSync(path.join(REPO, 'vercel.json'), 'utf8'));
-const ROOT = path.join(REPO, CONFIG.outputDirectory || '.');
+// EQUALIZE_SITE_ROOT serves another build folder (the e2e dev build, _site-dev/).
+const ROOT = process.env.EQUALIZE_SITE_ROOT
+  ? path.resolve(REPO, process.env.EQUALIZE_SITE_ROOT)
+  : path.join(REPO, CONFIG.outputDirectory || '.');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8',
@@ -57,6 +61,13 @@ function staticFile(pathname) {
   return null;
 }
 
+// e2e only (playwright.config.cjs, dev server): WebKit applies the CSP's
+// upgrade-insecure-requests even to loopback, which this plain-HTTP server
+// cannot answer. That one directive is dropped; every other header and
+// directive is served exactly as vercel.json sets it. Never used for review.
+const PLAIN_HTTP_E2E = process.env.EQUALIZE_E2E_PLAIN_HTTP === '1';
+const withoutUpgrade = csp => csp.split(';').map(d => d.trim()).filter(d => d && d !== 'upgrade-insecure-requests').join('; ');
+
 function headersFor(pathname) {
   const out = {};
   for (const rule of CONFIG.headers || []) {
@@ -64,6 +75,7 @@ function headersFor(pathname) {
       for (const h of rule.headers) out[h.key] = h.value;
     }
   }
+  if (PLAIN_HTTP_E2E && out['Content-Security-Policy']) out['Content-Security-Policy'] = withoutUpgrade(out['Content-Security-Policy']);
   return out;
 }
 
@@ -107,7 +119,7 @@ function createServer() {
   });
 }
 
-module.exports = { toRegExp, resolve, headersFor, createServer, ROOT };
+module.exports = { toRegExp, resolve, headersFor, createServer, ROOT, withoutUpgrade };
 
 if (require.main === module) {
   const port = Number(process.argv[2]) || 4173;

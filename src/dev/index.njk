@@ -129,7 +129,21 @@ release: { status: preview }
 {% call workedExample("Worked example") %}<ol><li>A £100.00 cost, weights 2 and 1.</li><li>Alex: £66.67; Sam: £33.33.</li></ol>{% endcall %}
 {{ inlineToolCard(toolsReleased | toolById("fixture-split")) }}
 {% call faqs() %}{% call faq("A question?") %}<p>An answer, in a native details element.</p>{% endcall %}{% endcall %}
-    <p><button class="btn btn-primary" type="button">Primary</button> <button class="btn btn-secondary" type="button">Secondary</button> <button class="btn btn-primary" type="button" disabled>Disabled</button> <a class="btn btn-link" href="#main">Link button</a></p>
+    <h3>Buttons</h3>
+    <p data-buttons>
+      <button class="btn btn-primary" type="button">Primary</button>
+      <button class="btn btn-secondary" type="button">Secondary</button>
+      <button class="btn btn-outline" type="button">Outline</button>
+      <button class="btn btn-link" type="button">Link style</button>
+      <button class="btn btn-primary" type="button" disabled>Primary disabled</button>
+      <button class="btn btn-secondary btn-sm" type="button" disabled>Small disabled</button>
+    </p>
+    <p data-buttons>
+      <a class="btn btn-primary" href="#g-edu">Primary link</a>
+      <a class="btn btn-secondary" href="#g-edu">Secondary link</a>
+      <a class="btn btn-outline btn-sm" href="#g-edu">Outline link</a>
+      <a class="btn btn-link" href="#g-edu">Link button</a>
+    </p>
   </section>
 
   <section class="related" aria-labelledby="g-cards">

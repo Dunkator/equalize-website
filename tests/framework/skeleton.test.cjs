@@ -82,7 +82,7 @@ test('npm test discovers every *.test.{cjs,mjs} under tests/ (framework, core an
   const pkg = JSON.parse(fs.readFileSync(path.join(paths.root, 'package.json'), 'utf8'));
   // Every run builds from empty output, as Vercel does (Eleventy never deletes stale files).
   assert.equal(pkg.scripts.test, 'node scripts/clean-site.cjs && eleventy --quiet && node --test "tests/**/*.test.{cjs,mjs}"');
-  assert.equal(pkg.scripts['test:e2e'], 'node scripts/clean-site.cjs && eleventy --quiet && playwright test');
+  assert.equal(pkg.scripts['test:e2e'], 'node scripts/build-e2e.cjs && playwright test');
   assert.equal(pkg.scripts.build, 'eleventy');
 });
 
@@ -108,4 +108,7 @@ test('CI workflow is minimal and safe: read-only token, no secrets, actions pinn
   assert.ok(uses.length >= 2);
   for (const u of uses) assert.match(u, /^actions\/[a-z-]+@[0-9a-f]{40}$/, u);
   assert.match(yml, /run: npm ci\n\s+- run: npm test/);
+  // Playwright suites (plan §14.2) against local builds, all three engines.
+  assert.match(yml, /run: npx playwright install --with-deps chromium firefox webkit\n\s+- run: npm run test:e2e/);
+  assert.doesNotMatch(yml, /https?:\/\/(?!127\.0\.0\.1)/, 'no deployment or external URL');
 });

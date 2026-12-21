@@ -3,11 +3,14 @@
    Preview from the founder's signed-in browser, without bypass tokens or
    changes to Deployment Protection.
 
-     node scripts/make-preview-check.cjs <reference-commit> > .local/preview-check.js
+     node scripts/make-preview-check.cjs <reference-commit> [framework-commit] > .local/preview-check.js
 
    The script embeds the SHA-256 of every file the reference commit deploys and
    the expected response headers from its vercel.json, then compares them with
-   what the Preview serves (same-origin GET requests only; prints a table). */
+   what the Preview serves (same-origin GET requests only; prints a table).
+   Phase 1 rows (plan §14.4), from the framework commit (default HEAD): every
+   framework module (.js and .mjs) is served as JavaScript with the same
+   security headers, and the dev gallery, fixtures and tool template are absent. */
 'use strict';
 const { execFileSync } = require('node:child_process');
 const crypto = require('node:crypto');
@@ -32,12 +35,21 @@ const urlFor = f => f === 'index.html' ? '/' : f === 'join/index.html' ? '/join/
 const expected = Object.fromEntries(files.map(f => [urlFor(f), crypto.createHash('sha256').update(git('show', `${commit}:${f}`)).digest('hex')]));
 const cfg = JSON.parse(git('show', `${commit}:vercel.json`).toString());
 const headers = Object.fromEntries((cfg.headers.find(r => r.source === '/(.*)') || { headers: [] }).headers.map(h => [h.key.toLowerCase(), h.value]));
+// Framework modules as the framework commit serves them (src/js/** → /js/**).
+const framework = process.argv[3] || 'HEAD';
+const fwSha = git('rev-parse', '--short', framework).toString().trim();
+const modules = git('ls-tree', '-r', '--name-only', framework, '--', 'src/js').toString().split('\n')
+  .filter(f => /\.m?js$/.test(f)).map(f => '/' + f.slice('src/'.length)).sort();
+const ABSENT = ['/dev/', '/dev/tools/', '/dev/tools/fixture-split/', '/dev/tools/fixture-split/tool.js', '/dev/guides/', '/dev/guides/fixture-split-guide/',
+  '/tools/_template/', '/tools/_template/tool.js', '/tools/_template/README.md'];
 
-process.stdout.write(`// Equalize Preview check (reference commit ${sha}). READ-ONLY: same-origin GET requests, no changes.
+process.stdout.write(`// Equalize Preview check (reference commit ${sha}, framework ${fwSha}). READ-ONLY: same-origin GET requests, no changes.
 // Use: sign in to Vercel, open the Preview URL, open DevTools > Console, paste this whole script, press Enter.
 (async () => {
   const EXPECTED = ${JSON.stringify(expected)};
   const HEADERS = ${JSON.stringify(headers)};
+  const MODULES = ${JSON.stringify(modules)};
+  const ABSENT = ${JSON.stringify(ABSENT)};
   const rows = []; const ok = (pass, check) => rows.push({ result: pass ? 'PASS' : 'FAIL', check });
   const get = p => fetch(p, { cache: 'no-store', credentials: 'include' });
   const hex = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -58,6 +70,17 @@ process.stdout.write(`// Equalize Preview check (reference commit ${sha}). READ-
   const text = async p => (await get(p)).text();
   for (const p of ['/join/ABCD2345', '/challenge/ABCD2345', '/v/ig-launch']) ok(/<meta name="robots" content="noindex">/.test(await text(p)), p + ' keeps noindex');
   for (const p of ['/join/ABCD2345', '/challenge/ABCD2345']) ok(!/analytics\\.js|_vercel\\/insights/.test(await text(p)), p + ' loads no analytics');
+  // Phase 1 framework (plan §14.4).
+  const notJs = []; const badHeaders = [];
+  for (const p of MODULES) {
+    const r = await get(p);
+    if (!(r.status === 200 && /^(?:text|application)\\/javascript\\b/.test(r.headers.get('content-type') || ''))) notJs.push(p + ' (' + r.status + ' ' + r.headers.get('content-type') + ')');
+    if (Object.keys(HEADERS).some(k => r.headers.get(k) !== HEADERS[k])) badHeaders.push(p);
+  }
+  ok(MODULES.length > 0 && !notJs.length, MODULES.length + ' framework modules (' + MODULES.filter(p => p.endsWith('.mjs')).length + ' .mjs) served as JavaScript' + (notJs.length ? ': ' + notJs.join(', ') : ''));
+  ok(!badHeaders.length, 'framework modules carry the same security headers' + (badHeaders.length ? ': ' + badHeaders.join(', ') : ''));
+  for (const p of ABSENT) ok((await get(p)).status === 404, p + ' is not served (dev gallery, fixtures and template never deploy)');
+  ok(!/\\/dev\\//.test(await text('/sitemap.xml')), 'sitemap lists no /dev/ page');
   const ins = await get('/_vercel/insights/script.js');
   ok(ins.status === 200 && /javascript/.test(ins.headers.get('content-type') || ''), '/_vercel/insights/script.js returns JavaScript (analytics available on this deployment)');
   console.table(rows);

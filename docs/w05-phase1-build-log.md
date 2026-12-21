@@ -311,3 +311,29 @@ Notes for founder review:
   calculates before it is changed.
 
 Evidence: `npm test` 307/307.
+
+## Step 10 — verification
+
+| File | Content |
+| --- | --- |
+| `scripts/build-e2e.cjs`, `package.json` | `npm run test:e2e` builds the production site (`_site/`) and a dev + Preview site (`_site-dev/`, ignored by Git and Vercel), each from empty output, then runs Playwright. |
+| `scripts/local-preview.cjs` | `EQUALIZE_SITE_ROOT` serves another build folder. For the e2e dev server only (`EQUALIZE_E2E_PLAIN_HTTP=1`), the CSP's `upgrade-insecure-requests` is dropped: WebKit applies it even to plain-HTTP loopback, so no script or style could load. Every other directive and header is served exactly as `vercel.json` sets it, and a smoke test proves that is the only difference. Production, `vercel.json` and review use are unchanged. |
+| `playwright.config.cjs` | Two local servers (production and dev); Chromium, Firefox and WebKit projects; a `lab` project (Chromium) that runs the timing checks last and alone. Locale en-GB, Europe/London. |
+| `tests/e2e/helpers/site.cjs` | Dev URLs, the fixture states (empty, error, result, stale, dialog), hermetic runs (Google Fonts aborted, so system fonts: a stricter reflow test). |
+| `tests/e2e/framework/*.spec.cjs` | axe (every dev page and every fixture state, 320 and 1280 px, WCAG 2.2 AA tags); keyboard (Enter submits, error summary focus and links, add and remove rows, result focus, dialog contains focus, Escape returns it, Tab order); no-JS; runtime privacy (no request after load except same-origin static files, none carrying entered values, storage, cookies, IndexedDB, URL and title unchanged); exports (CSV bytes and filename, formula guard, copy, copy fallback, stale disables all three); print (Chromium PDF page ceilings in A4 and Letter, colour, ink and forced `print-color-adjust: economy`; only the print view shows in print media; page address present; no promotion; text ≥ 7.5 pt; stale notice); contrast (every button variant as `<button>` and `<a>`, default, hover, focus-visible, active and disabled, text ≥ 4.5:1, focus outline ≥ 3:1); reflow (320 to 1280 px, text at 200%, WCAG text-spacing overrides, no clipping, focus never covered or off screen); lab (mobile, CPU 4×: CLS < 0.1, LCP < 2.5 s, the 20-person case < 100 ms warm). |
+| `src/css/content.css` | **Fix found by axe:** a stale result was faded with `opacity: 0.62`, which took its text below 4.5:1. It is now marked by the banner and a dashed warning outline; the text keeps full contrast. |
+| `src/dev/index.njk` | The gallery shows every button variant as `<button>` and as `<a>`, for the contrast suite. |
+| `scripts/make-preview-check.cjs` | Plan §14.4 rows: every framework module (46, 27 of them `.mjs`, listed from the framework commit) served as JavaScript with the same security headers; the dev gallery, fixtures and tool template absent; no `/dev/` in the sitemap. Existing rows unchanged (36 W02 files byte-identical, headers, redirects, noindex, analytics). |
+| `.github/workflows/ci.yml` | A second job runs `npm run test:e2e` in all three engines against local builds (same pinned actions, read-only token, no secrets, no deployment URL). It runs only after a push, which needs founder approval. |
+
+Results: `npm run test:e2e` 152 passed, 13 skipped (Chromium-only suites in
+Firefox and WebKit, and WebKit Tab order: Safari tabs to buttons only with
+Full Keyboard Access), green on two consecutive full runs. `npm test` 307/307.
+
+The Preview check script was dry-run in Chromium against the local production
+build: every new row passed. Three rows fail locally by design: the
+`/index.html` redirect (https cannot connect locally), Vercel analytics (no
+`/_vercel` locally), and 34/36 byte-identical, because this Windows checkout
+has CRLF in `analytics.js` and `v/index.html`. After CRLF→LF normalisation
+both hashes equal the reviewed manifest, and Vercel builds from LF. The real
+check runs only on the protected Preview, from the founder's browser.

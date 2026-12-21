@@ -26,3 +26,12 @@ test('axe runner reports violations and passes clean markup', async ({ page }) =
   await page.setContent('<!DOCTYPE html><html lang="en-GB"><head><title>Bad</title></head><body><main><h1>Bad</h1><img src="data:,"></main></body></html>');
   expect((await axeViolations(page)).some(v => v.startsWith('image-alt'))).toBe(true);
 });
+
+test('dev e2e server: same CSP as production except upgrade-insecure-requests (plain-HTTP loopback)', async ({ request }) => {
+  const { DEV } = require('../helpers/site.cjs');
+  const { withoutUpgrade } = require('../../../scripts/local-preview.cjs');
+  expect(csp.split(';').map(d => d.trim())).toContain('upgrade-insecure-requests');
+  const devCsp = (await request.get(DEV + '/dev/')).headers()['content-security-policy'];
+  expect(devCsp).toBe(withoutUpgrade(csp));
+  expect(devCsp.split('; ').length).toBe(csp.split(';').map(d => d.trim()).filter(Boolean).length - 1);
+});
