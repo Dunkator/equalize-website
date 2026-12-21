@@ -94,3 +94,71 @@ The privacy scanner caught a comment in `dom.js` that named the banned
 HTML-parsing APIs; the comment was reworded and the scanner left strict.
 
 Evidence: `npm test` 131/131.
+
+## Step 6 — Codex core integration, adapters and exports
+
+### Merge of Codex's approved core branch
+
+| Item | Result |
+| --- | --- |
+| Pre-merge ownership check (contract §3) | `075e062`: `scripts/check-ownership.cjs` with `scripts/ownership.json`. `w05-f1..w06/core-integration --owner codex`: all 52 files Codex's. `w05-f1..w05/framework --owner claude`: all 53 files Claude's. |
+| Merge | `25c85aa`, `git merge --no-ff w06/core-integration` (Codex `8b5ccba`). Merge commit only: no rebase, squash or amend of Codex commits. Codex paths (`src/js/core/**`, `tests/core/**`, `docs/w06-*`) are not edited by Claude. |
+| Core versions | Unchanged: `financial-core/1`, `household-core/1`, `batch2-foundations/1`. |
+| Suites after the merge | `npm test` 271/271 (133 framework + 138 core); `npm run test:e2e` 3/3; shallow LF clone (`--depth 1`, `autocrlf=false`) `npm ci && npm test` 271/271 with the parity manifest as the reference source. |
+
+### Adapters and exports
+
+| File | Content |
+| --- | --- |
+| `src/js/adapters/run-core.js` | `runCore(fn, args, { version })`: the envelope passes through when well formed and at the expected version; an exception, wrong version or malformed envelope becomes one generic failure (entries kept, no partial result). `issuesFrom` maps issues to `{ path, message }` for `ui/errors.js`; `warningsFrom` for non-blocking warnings. |
+| `src/js/adapters/core-messages.js` | Shared plain-English copy for every core error code (B5). Lookup: tool `messages.js` (by code, optionally by path pattern) → shared bank → core text → generic. Codes a correct page cannot produce (types, identifiers, internal records) map to the generic message. Also warning copy (`INCOMPLETE_ESTIMATES`, `TIME_GUIDE_EXCEEDED`) and cleaning placement reasons (`MONTH_END_CLAMP`, `PREFERRED_WEEKDAY`). |
+| `src/js/adapters/money.js` | `formatMoney` (core digits + grouping + unit: `£1,234.50`, `JP¥1,234,567`, `KWD 1.250`), `csvAmount` (core digits, ungrouped), `parseAmount`, `currencies()` from `currencyPrecision` (C-1), `currencyUnit`, `currencyName`, `defaultCurrencyFor` (core `defaultCurrency`, GBP fallback, never IP). Units and names are fixed so screen, print and CSV agree on every browser. |
+| `src/js/adapters/batch2.js` | `batch2()`: one `createBatch2Foundations({ financial, household })` per page. |
+| `src/js/ui/identity.js` | `createIdentity()`: ids and zero-based `creationIndex` from the household core's sequence; `allocator(kind)` plugs into `repeatable-rows.js`. Never reset, so ids are never reused. |
+| `src/js/ui/csv.js` | The only CSV writer (plan §11): typed columns (`text`, `enum`, `decimal`, `integer`, `date`, `currency`), formula guard on text cells and headers, numbers and dates validated and written raw, RFC 4180 quoting, CRLF, BOM (P1), generic slug filenames, Blob + revoked object URL, manual-copy fallback. Invalid values throw: a bad file is never produced. |
+| `src/js/ui/copy.js` | Copy summary (the only `clipboard.writeText`), the shared manual-copy fallback and export status messages. |
+| `src/_data/currencies.js` | The currency select's options, from the adapter (so templates never duplicate the allowlist). |
+| `src/js/ui/errors.js`, `controller.js` | The generic message is now one constant (`UNEXPECTED`) shared by the controller and `runCore`. |
+
+### C-2: every core code has copy
+
+`tests/framework/adapters.test.cjs` collects codes from the core sources:
+`fail('CODE', …)`, both `unique()` styles, `coreValue(…, 'CODE')` overrides,
+the household `unique()` default, and `warnings.push({ code })`. It found 66
+error codes and 2 warning codes; every one has shared copy, and the bank has
+no entries for codes no core emits. Every core message (84 texts) is run
+through `messageFor` and checked for jargon ("BigInt", "Expected", "record"
+and similar) and full sentences. A collector self-test proves each pattern.
+
+### C-3: page-weight measurement (decision B3)
+
+Representative page graphs from the real shared modules (all `ui/` modules a
+tool uses, the adapters and the cores), gzip level 9, summed per file:
+
+| Page type | Shared JS (excl. cores) | Including cores | Budget |
+| --- | --- | --- | --- |
+| Money tool | 18.7 KB | 25.9 KB | 40 / 70 KB |
+| Household tool | 17.6 KB | 28.3 KB | 40 / 70 KB |
+| Batch 2 money tool | 19.1 KB | 53.4 KB | 40 / 70 KB |
+
+Cores alone: money 7.3 KB, household 10.7 KB, Batch 2 index 16.5 KB (6.3 KB
+without catalogues). The catalogues are 9.8 KB of the Batch 2 figure
+(shopping 3.8, apartment 2.9, mental load 1.6, shared 1.5).
+
+**Decision under B3: no split now.** A Batch 2 money page is within budget
+with about 16 KB left for `print.js` (step 7) and the tool's own code. A new
+budget test keeps each representative graph at least 12 KB under budget and
+checks that money and household pages never load Batch 2 modules. If the first
+Batch 2 money tool (wave 3) goes over, Codex's split entry points are requested
+then (contract C-3).
+
+### Decisions taken inside the approved design
+
+- **Currency labels** read "British pound (GBP)"; the unit beside amounts is
+  the en-GB symbol (`£`, `US$`, `€`, `CA$`, `A$`, `NZ$`, `₹`, `JP¥`) or the ISO
+  code where en-GB has no symbol (SGD, ZAR, KWD). For founder confirmation.
+- **Negative amounts** display as `-£5.00` (hyphen-minus, read as "minus").
+- **CSV header cells** get the same formula guard as text cells.
+- **CSV fallback** shows the text without the byte-order mark.
+
+Evidence: `npm test` 289/289.

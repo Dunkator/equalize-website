@@ -11,7 +11,7 @@
 
 import { $, $$, focusElement } from './dom.js';
 import { announce } from './announce.js';
-import { showErrors, clearErrors } from './errors.js';
+import { showErrors, clearErrors, UNEXPECTED } from './errors.js';
 import { confirmAction } from './confirm.js';
 import * as guard from './unsaved-guard.js';
 
@@ -84,7 +84,7 @@ export function createController(spec) {
       outcome = spec.calculate();
     } catch (error) {
       // An unexpected failure never shows a partial result; entries are kept (plan §9).
-      outcome = { ok: false, issues: [{ path: '', message: 'Something went wrong. Your entries are still here; please check them and try again.' }] };
+      outcome = { ok: false, issues: [{ path: '', message: UNEXPECTED }] };
       if (typeof console !== 'undefined') console.error(error);
     }
     if (!outcome.ok) {

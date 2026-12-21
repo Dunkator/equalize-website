@@ -76,3 +76,38 @@ test('budgets: every built tool page within plan §13 (gzip)', () => {
     assert.ok(all <= fw.BUDGETS.toolJsWithCores, `${page} JS including cores: ${all} B`);
   }
 });
+
+/* C-3 (decision B3): representative page graphs from the real shared modules,
+   measured before any real tool exists. A Batch 2 money page needs both
+   namespaces plus the Batch 2 index, which re-exports every catalogue; split
+   entry points are due before wave 3 only if this (or the real page's budget
+   test) goes over. Numbers are recorded in docs/w05-phase1-build-log.md. */
+test('C-3: representative money, household and Batch 2 page graphs within the JS budgets', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eq-c3-'));
+  try {
+    fs.cpSync(path.join(SRC, 'js'), path.join(dir, 'js'), { recursive: true });
+    const shared = ['site', 'controller', 'errors', 'dom', 'announce', 'confirm', 'unsaved-guard', 'repeatable-rows',
+      'money-field', 'csv', 'copy', 'today', 'print']
+      .filter(n => fs.existsSync(path.join(SRC, 'js/ui', n + '.js')))
+      .map(n => `import '/js/ui/${n}.js';`).join('\n');
+    const pages = {
+      money: "import '/js/adapters/money.js';",
+      household: "import '/js/ui/identity.js';\nimport '/js/adapters/run-core.js';\nimport '/js/core/household/index.mjs';",
+      batch2: "import '/js/adapters/money.js';\nimport '/js/adapters/batch2.js';"
+    };
+    const size = f => fw.gzipSize(fs.readFileSync(path.join(dir, f)));
+    for (const [name, extra] of Object.entries(pages)) {
+      fs.mkdirSync(path.join(dir, 'tools', name), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'tools', name, 'tool.js'), shared + '\n' + extra + '\n');
+      const graph = fw.moduleGraph(dir, `/tools/${name}/tool.js`);
+      const own = graph.filter(f => !f.startsWith('js/core/')).reduce((n, f) => n + size(f), 0);
+      const all = graph.reduce((n, f) => n + size(f), 0);
+      // Headroom for the tool's own tool.js and messages.js on real pages.
+      assert.ok(own <= fw.BUDGETS.toolJs - 12 * 1024, `${name}: shared JS ${own} B`);
+      assert.ok(all <= fw.BUDGETS.toolJsWithCores - 12 * 1024, `${name}: with cores ${all} B`);
+      if (name !== 'batch2') assert.ok(!graph.some(f => f.startsWith('js/core/batch2/')), `${name} loads Batch 2`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

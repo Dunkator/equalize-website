@@ -5,6 +5,9 @@
 
 import { $, $$, h, clear, icon, focusElement } from './dom.js';
 
+/** Shown when a calculation fails unexpectedly. No partial result; entries are kept (plan §9). */
+export const UNEXPECTED = 'Something went wrong. Your entries are still here; please check them and try again.';
+
 /** Core error path → field id: "tasks[2].title" → "f-tasks-2-title". */
 export function pathToId(path) {
   return 'f-' + String(path).replace(/[.[\]]+/g, '-').replace(/^-+|-+$/g, '');
