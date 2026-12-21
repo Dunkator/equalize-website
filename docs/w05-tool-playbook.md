@@ -2,8 +2,15 @@
 
 21 December 2026. Written from Wave 1: Claude's rent split calculator (the
 reference money tool) and Codex's household chores checklist (the reference
-household tool). Read this before building any of the remaining ten tools.
-It does not authorise building them.
+household tool). Both are founder-approved. **Finalised at the Wave 2
+readiness checkpoint** (`docs/w05-wave2-readiness.md`), after the combined
+integration, D-2 minification, CR-5, CR-6 and the currency-select fix. Read
+this before building any of the remaining ten tools. It does not authorise
+building them.
+
+Team assignments, ports and the dispatch steps are in
+`docs/w07-financial-team-briefs.md` (five money teams, Claude side) and
+`docs/w06-household-agent-briefs.md` (five household teams, Codex side).
 
 It sits on top of, and does not replace:
 
@@ -29,10 +36,18 @@ files, so parallel teams cannot conflict.
 | `src/tools/<slug>/tool-print.css` | Optional. Only what the shared print CSS cannot do. | chores |
 | `tests/e2e/tools/<slug>.spec.cjs` | Integration fixtures and the definition-of-done checks. | rent, chores |
 | `tests/e2e/tools/<slug>.scenarios.cjs` | Named inputs and expected outputs. Shared by the spec and the review-evidence script. | rent |
+| `docs/w07-<slug>.md` (money teams) or `docs/w06-<slug>.md` (household teams) | The team's checkpoint record. | |
 
-Ownership: `scripts/ownership.json` gives Codex only `tests/e2e/tools/<slug>.spec.cjs`.
-Before Wave 2 its patterns should become `tests/e2e/tools/<slug>.*`, so a
-scenarios file belongs to the tool team too (integration item I-6).
+Ownership: every `tests/e2e/tools/<slug>.*` file belongs to the tool team.
+Before each checkpoint, run the ownership check **with your slug**:
+
+```
+node scripts/check-ownership.cjs <base-tag> HEAD --owner <claude|codex> --tool <slug>
+```
+
+It fails if any changed file is outside your tool folder, your e2e files and
+a docs record naming your slug. That includes shared files your owner could
+otherwise edit.
 
 ## 2. Front matter rules that bite
 
@@ -47,11 +62,15 @@ scenarios file belongs to the tool team too (integration item I-6).
   (precedent: CR-2, the chores description, approved 21 December 2026).
 - `tool.kind` drives wording elsewhere. For example, the guide card says "Try it with your
   numbers" only for `calculator`.
-- Page-specific copy for shared sections (the app section, an inline card's
-  wording) currently lives in a page-local data file
-  (`<slug>.11tydata.cjs`, never copied to the site). Front-matter options
-  for both are requested as CR-6 (framework). Use them once they land, and
-  don't copy the chores data file into a new tool.
+- **App section (CR-6):** money tools and guides get the money copy, and every other
+  category gets the approved household copy, automatically. Set
+  `tool.appVariant` or `guide.appVariant` (`money`, `household` or `general`)
+  only to override the default. The validator rejects anything else. Never add a
+  `<slug>.11tydata.cjs` data file for copy. The chores data file predates CR-6
+  and is not a pattern.
+- **Inline tool card (CR-6):** tie the card to the example above it with
+  `{{ inlineToolCard(toolsReleased | toolById("<id>"), { title: "…", text: "…", action: "…" }) }}`.
+  Every key is optional and plain text. Never hand-write the card markup.
 - Print options (`print.options`) are front matter. They appear as
   checkboxes and reach `buildPrint` as `choices`.
 
@@ -122,21 +141,32 @@ scenarios file belongs to the tool team too (integration item I-6).
 - The W04 approved PNGs in `prototypes/w04-print-v2/png/` are the visual
   reference. Compare the print view with them.
 
-## 7. Budgets: the shared framework takes most of the JS
+## 7. Budgets: measured minified, as served
 
-The JS budget excluding cores is 40 KB gzip. A tool's page pays for every
-module it imports:
+The JS budget is 40 KB gzip excluding cores (70 KB including them). Since D-2
+the build minifies every served module (esbuild `transform`, no bundling), and
+budgets measure the minified files. **Keep your comments**: source files are
+the next team's documentation and cost visitors nothing.
 
-| | Gzip bytes |
-| --- | --- |
-| Framework modules a money tool needs | ~27,700 |
-| Rent tool's own modules (largest tool so far) | ~12,900 (about 1,900 of it comments) |
-| Rent total / budget | 40,604 / 40,960 |
+| Page (rehearsal build, gzip) | Excluding cores | Including cores |
+| --- | --- | --- |
+| Rent (largest tool so far; its own modules 9,596 B) | 25,640 / 40,960 | 41,083 / 71,680 |
+| Household chores checklist | 18,281 / 40,960 | 27,798 / 71,680 |
+| Representative Batch 2 money page (C-3 test) | 14,557 | 35,238 (line 59,392) |
 
-So keep tool code under about 12 KB. The Wave 1 review fixes alone took rent 140 B over; the rehearsal test caught it, and shorter file headers paid it back. Import the opt-in modules
-(`print-blocks.js`, `shares.js`) only when used. The rehearsal test measures
-preview pages now, so a team learns early. A build-time minify step would
-restore about a third of the budget (decision D-2 in the Wave 1 checkpoint).
+So there is about 15 KB of headroom for a money tool's own code. Still import
+the opt-in modules (`print-blocks.js`, `shares.js`) only when used. The
+rehearsal test measures preview pages, so a team learns early.
+
+**Batch 2 imports (CR-5):** money tools get the Batch 2 factory through
+`js/adapters/batch2.js`, which loads only `core/batch2/calculations.mjs`.
+Catalogue tools import only their own entry (`shopping.mjs`, `mental-load.mjs`
+or `apartment.mjs`). No page imports `core/batch2/index.mjs`, the
+compatibility aggregate that would load every catalogue.
+
+**Debugging:** `EQUALIZE_NO_MINIFY=1` builds readable modules locally (ignored
+on Vercel). Never record a test run or evidence with it, because the budgets
+assume minified files.
 
 ## 8. Testing
 
@@ -171,27 +201,43 @@ restore about a third of the budget (decision D-2 in the Wave 1 checkpoint).
 - **Playwright PDFs:** after `page.emulateMedia({ media: 'print' })`, reset
   with `media: null`, not `'screen'`. With `'screen'`, later PDFs are
   rendered in screen CSS (7 pages instead of 1).
-- **Two worktrees on one machine:** set `EQUALIZE_E2E_PORT` (default 4174;
-  the dev server uses the next port) so suites do not fight over ports.
+- **Several worktrees on one machine:** set `EQUALIZE_E2E_PORT` to your
+  assigned port (the dev server uses the next one) and
+  `EQUALIZE_EVIDENCE_PORT` to your evidence port. Both must be free. Check
+  before you start, and never stop a process you did not start.
 - **Worker load:** long axe journeys in Firefox can pass alone and time
-  out at 10 workers. Record runs with `--workers=4` (both agents' protocol),
-  and keep any single test well inside 60 s.
+  out at 10 workers. With up to ten teams on one machine:
+  - develop against your own spec only
+    (`npx playwright test tests/e2e/tools/<slug>.spec.cjs` after
+    `node scripts/build-e2e.cjs`);
+  - run the full suite once, at your checkpoint, with `--workers=2`.
+
+  The integrator runs combined suites at `--workers=4`. Keep any single test
+  well inside 60 s.
+- **Money grid:** amount, currency and period go in `<div class="fgrid
+  fgrid--money">`. The currency column sizes itself to the longest label at
+  every width (the reflow spec fails on any truncated select). Never override
+  the grid columns in tool CSS.
 
 ## 9. Before asking for review
 
 1. `npm test` and `npm run test:e2e` green.
-2. `node scripts/check-ownership.cjs <base> HEAD --owner <claude|codex>` clean.
+2. `node scripts/check-ownership.cjs <base-tag> HEAD --owner <claude|codex> --tool <slug>` clean.
 3. **Release rehearsal** (automatic in `npm test`: `tests/framework/rehearsal.test.cjs`).
    Every preview tool and guide must build as released, appear on its hub and in the
    sitemap, and fit the budgets. To look at it yourself:
    `EQUALIZE_DEV=1 EQUALIZE_PREVIEW=1 EQUALIZE_REHEARSE=1` (local only; ignored on Vercel).
-4. **Evidence for the founder:** `node scripts/review-evidence.cjs <slug>`.
+4. **Evidence for the founder:** `node scripts/review-evidence.cjs <slug>`, with
+   `EQUALIZE_EVIDENCE_PORT` set to your evidence port.
    It needs an `EVIDENCE` export in the scenarios file. It writes screenshots at 1280 and
    375 px, all PDFs (A4/Letter × colour/ink) and print-view PNGs to
    `.local/review/<slug>/` (git-ignored), with an index and page counts.
-5. A checkpoint record in `docs/`, with change requests numbered **after
-   the highest CR in either agent's records**. Wave 1 produced a clash:
-   both agents used CR-2.
+5. A checkpoint record (`docs/w07-<slug>.md` or `docs/w06-<slug>.md`). Change
+   requests are numbered by the coordinator, **after the highest CR in
+   either agent's records** (CR-7 is next at the readiness checkpoint). Wave 1
+   produced a clash: both agents used CR-2. A team never edits a shared file to
+   work around a missing feature. It records the request, keeps working and
+   takes the fix from the next common update.
 
 ## 10. Lessons from Wave 1
 
@@ -207,3 +253,10 @@ restore about a third of the budget (decision D-2 in the Wave 1 checkpoint).
 - Measure, then trim: moving rarely used helpers into opt-in modules cut
   2.5 KB from every other page. Trimming comments is a last resort, because
   these files are also the documentation.
+
+- Minify at build time, not by hand: D-2 recovered 37% of rent's JS budget
+  without touching a source comment.
+- A narrow entry beats a bigger budget: CR-5 kept catalogue data off money
+  pages entirely.
+- Measure UI in every engine at every width: the currency select was cut
+  short at all ten widths checked, and a single screenshot width had hidden it.

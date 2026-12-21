@@ -1,5 +1,7 @@
 # W05 Wave 1 — rent split calculator: review checkpoint (Claude)
 
+> **Status update (21 December 2026):** D-1 approved by the founder, D-2 approved and done, D-3 done. CR-5 and CR-6 are done. See [`w05-wave2-readiness.md`](w05-wave2-readiness.md). The rest of this record is the checkpoint as it stood.
+
 21 December 2026. Branch `w05/wave1-rent-split`, from tag `w05-wave1-base`
 (`cc44963`). Local only: nothing pushed, merged or deployed. The trunk
 `w05/framework` is unchanged at the base.
