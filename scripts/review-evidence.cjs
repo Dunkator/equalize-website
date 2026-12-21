@@ -14,7 +14,11 @@
      print-*.pdf    A4 and US Letter, colour and ink-saving (Chromium PDF)
      print-*.png    the print view, as Chromium lays it out for A4
      index.md       what each file is, with PDF page counts
-   Google Fonts load if the network allows, as for a visitor. */
+   Google Fonts load if the network allows, as for a visitor.
+
+   Port: 4191 unless EQUALIZE_EVIDENCE_PORT is set. Parallel teams use their
+   own (docs/w05-tool-playbook.md §9). A port already in use stops the run
+   with a clear message rather than photographing another site. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,7 +32,7 @@ if (!slug || slug.startsWith('-')) { console.error('Usage: node scripts/review-e
 const outArg = process.argv.indexOf('--out');
 const OUT = path.resolve(REPO, outArg > 0 ? process.argv[outArg + 1] : path.join('.local', 'review', slug));
 const SITE = path.join(OUT, '_site');
-const PORT = 4191;
+const PORT = Number(process.env.EQUALIZE_EVIDENCE_PORT) || 4191;
 const BASE = `http://127.0.0.1:${PORT}`;
 const tool = require(path.join(REPO, 'tests', 'e2e', 'tools', `${slug}.scenarios.cjs`));
 const { EVIDENCE } = tool;
@@ -47,14 +51,14 @@ function build() {
   if (run.status !== 0) throw new Error('rehearsal build failed');
 }
 
-function serve() {
+const portInUse = () => new Promise(resolve => http.get(`${BASE}/`, res => { res.resume(); resolve(true); }).on('error', () => resolve(false)));
+
+async function serve() {
   const child = spawn(process.execPath, [path.join(REPO, 'scripts', 'local-preview.cjs'), String(PORT)],
     { cwd: REPO, env: { ...process.env, EQUALIZE_SITE_ROOT: SITE, EQUALIZE_E2E_PLAIN_HTTP: '1' }, stdio: 'ignore' });
   const ready = () => new Promise(resolve => http.get(`${BASE}/robots.txt`, res => { res.resume(); resolve(res.statusCode === 200); }).on('error', () => resolve(false)));
-  return (async () => {
-    for (let i = 0; i < 100; i++) { if (await ready()) return child; await new Promise(r => setTimeout(r, 100)); }
-    child.kill(); throw new Error('server did not start');
-  })();
+  for (let i = 0; i < 100; i++) { if (await ready()) return child; await new Promise(r => setTimeout(r, 100)); }
+  child.kill(); throw new Error('server did not start');
 }
 
 async function open(browser, url, width) {
@@ -129,6 +133,8 @@ async function run(browser) {
 }
 
 (async () => {
+  // Checked before the build, which empties the output folder.
+  if (await portInUse()) throw new Error(`port ${PORT} is already in use: set EQUALIZE_EVIDENCE_PORT to a free port`);
   console.log(`Rehearsal build for ${slug} → ${path.relative(REPO, OUT)}`);
   build();
   const server = await serve();
