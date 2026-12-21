@@ -63,6 +63,27 @@ module.exports = Object.freeze({
         'Share a shopping list and see who’s buying what'
       ]
     },
+    // D-9 (21 Dec 2026): per-tool household variants, approved with the bridge copy.
+    'cleaning-schedule': {
+      heading: 'Share the cleaning with Equalize',
+      points: ['Give each cleaning job a named owner', 'Check which chores are still open', 'Tick off chores as you finish them']
+    },
+    'chore-chart': {
+      heading: 'Keep your chore chart up to date',
+      points: ['Assign a chore to someone in your household', 'Mark finished jobs as done', 'See what still needs doing']
+    },
+    'first-apartment': {
+      heading: 'Get ready for moving day together',
+      points: ['Keep one shared list of things to buy', 'See who’s buying what', 'Assign jobs like unpacking the kitchen']
+    },
+    'shopping-list': {
+      heading: 'Take the list to the shops',
+      points: ['Keep one shopping list for your household', 'See who’s buying what']
+    },
+    'mental-load': {
+      heading: 'Share the planning as well as the doing',
+      points: ['Add a planning job, such as writing the meal plan', 'Agree who will take it on and assign it in the app', 'See when it’s done']
+    },
     money: {
       heading: 'Keep your shared costs in balance, every day',
       points: [
@@ -72,6 +93,24 @@ module.exports = Object.freeze({
       ]
     },
     fine: 'The free tools stay free. Equalize is a separate subscription app with a 7-day free trial for eligible new subscribers.'
+  },
+  // App screenshots beside the app section: genuine screens only, matched to
+  // each tool's purpose (founder, 21 Dec 2026). Tool id first, then category;
+  // guides use their first tool. Anything else shows the dashboard.
+  appPhones: {
+    images: {
+      money: ['money.jpeg', 'Equalize screen showing shared expenses and balances'],
+      chores: ['chores.jpeg', 'Equalize screen showing a scheduled chore and who it is assigned to'],
+      shopping: ['shopping.jpeg', 'Equalize screen showing a shared shopping list'],
+      report: ['monthly-report.jpeg', 'Equalize monthly report showing who settles up with whom'],
+      dashboard: ['dashboard.jpeg', 'Equalize household dashboard screen']
+    },
+    tools: {
+      'expense-split': 'report',
+      'grocery-budget': 'shopping', 'shopping-list': 'shopping', 'first-apartment': 'shopping',
+      'mental-load': 'chores'
+    },
+    categories: { money: 'money', chores: 'chores', shopping: 'shopping' }
   },
   stores: { apple: stores.appleUrl, google: stores.googleUrl },
   // Promise strips (W04 board).

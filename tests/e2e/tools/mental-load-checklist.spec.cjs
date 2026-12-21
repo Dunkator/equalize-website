@@ -90,7 +90,8 @@ test('X01, F14: canonical preview and production isolation, household copy and n
     await open(page, url);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://equalizeapp.com' + url);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
-    await expect(page.locator('#get-equalize')).toContainText('Share the chores');
+    // D-9: the tool shows its own approved app-section variant; the guide keeps the household default.
+    await expect(page.locator('#get-equalize')).toContainText(url === tool ? 'Share the planning as well as the doing' : 'Share the chores');
     await expect(page.locator('main a[href="' + (url === tool ? GUIDE : tool) + '"]')).toHaveCount(0);
     expect((await request.get(url)).status()).toBe(404);
     expect(await (await request.get('/sitemap.xml')).text()).not.toContain(url);
@@ -188,7 +189,7 @@ test('Mobile responsibility summaries keep progress, focus, choices and a curren
   await page.setViewportSize({ width: 320, height: 900 });
   await open(page, tool);
   await expect(page.locator('h1')).toHaveText('Mental load checklist');
-  await expect(page).toHaveTitle('Mental Load Checklist for Household Responsibilities | Equalize');
+  await expect(page).toHaveTitle('Mental Load Checklist for Shared Homes | Equalize');
   await expect(page.locator('#tasks details[open]')).toHaveCount(1);
   await expect(page.locator('#tasks select:visible')).toHaveCount(3);
   const progress = page.locator('#selection');

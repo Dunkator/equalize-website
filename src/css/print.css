@@ -40,6 +40,12 @@
   @bottom-right  { padding-top: 4mm; }
 }
 
+/* CR-18: the endnote repeats the page address for engines without margin
+   boxes. js/ui/print.js sets data-print-footer="margin" only when this page's
+   own footer rule has a parsed, populated @bottom-center box; otherwise
+   (Firefox, Safari, an unreadable stylesheet) the fallback stays visible. */
+html[data-print-footer="margin"] .p-url-fallback { display: none; }
+
 /* ---------- Only the print root prints ---------- */
 body > :not(.print-root) { display: none !important; }
 html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

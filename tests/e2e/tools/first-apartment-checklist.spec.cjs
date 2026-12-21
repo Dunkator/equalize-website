@@ -33,7 +33,8 @@ test('A01, A03, F14: one canonical UK/US preview and guide, absent from producti
     await expect(page.locator('main a[href="' + (url === tool ? guide : tool) + '"]')).toHaveCount(0);
     expect((await request.get(url)).status()).toBe(404);
     expect(await (await request.get('/sitemap.xml')).text()).not.toContain(url);
-    await expect(page.locator('#get-equalize')).toContainText('Share the chores');
+    // D-9: the tool shows its own approved app-section variant; the guide keeps the household default.
+    await expect(page.locator('#get-equalize')).toContainText(url === tool ? 'Get ready for moving day together' : 'Share the chores');
   }
   await open(page, tool);
   await expect(page.locator('h1')).toHaveText('First apartment checklist');

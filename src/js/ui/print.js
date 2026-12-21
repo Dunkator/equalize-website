@@ -212,6 +212,26 @@ export function pageStyle({ running = null, mode = 'colour' } = {}) {
   return css;
 }
 
+/**
+ * CR-18: true only when the tool's own footer stylesheet (<style id=
+ * "print-page-footer">) has a parsed @page rule whose @bottom-center margin box
+ * has content, i.e. the engine prints the running footer and the endnote's
+ * address would repeat it. Unsupported engines and unreadable CSSOM → false.
+ */
+export function hasMarginFooter(doc = document) {
+  try {
+    const sheet = doc.getElementById('print-page-footer')?.sheet;
+    if (!sheet) return false;
+    for (const rule of sheet.cssRules) {
+      for (const box of rule.cssRules || []) {
+        const content = box.name === 'bottom-center' && box.style ? box.style.getPropertyValue('content').trim() : '';
+        if (content && content !== 'none' && content !== 'normal') return true;
+      }
+    }
+  } catch { /* inaccessible CSSOM: keep the fallback */ }
+  return false;
+}
+
 function setPageStyle(options) {
   let style = document.getElementById('print-page-dynamic');
   if (!style) {
@@ -279,6 +299,8 @@ export function createPrint({ build, getState, blankTemplate = false }) {
     clear(root);
     append(root, nodes);
     setPageStyle({ running, mode: choices.mode });
+    if (hasMarginFooter()) document.documentElement.dataset.printFooter = 'margin';
+    else delete document.documentElement.dataset.printFooter;
     return notice;
   }
 

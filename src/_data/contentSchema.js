@@ -27,7 +27,8 @@ module.exports = Object.freeze({
     hubLists: ['tools', 'guides'],
     // CR-6: optional tool.appVariant / guide.appVariant (end-of-page app section).
     // Default: money for the money category, household for every other category.
-    appVariant: ['money', 'household', 'general']
+    // D-9 adds per-tool household variants (src/_data/nav.js appSection).
+    appVariant: ['money', 'household', 'general', 'cleaning-schedule', 'chore-chart', 'first-apartment', 'shopping-list', 'mental-load']
   },
   // Visitor-facing capability tags (W04 §2.3: capabilities, never tool types).
   // `copy` is not shown as a tag.

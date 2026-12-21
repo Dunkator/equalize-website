@@ -109,7 +109,7 @@
 </main>
 {#- CR-6: front matter guide.appVariant, else money for money guides and household for the rest. -#}
 {%- set appVariant = guide.appVariant or ("money" if guide.category == "money" else "household") %}
-{%- set phoneVariant = guide.category %}
+{%- set phoneVariant = nav.appPhones.tools[(guide.tools or [])[0]] or nav.appPhones.categories[guide.category] %}
 {%- set appNewTab = false %}
 {%- set appPlacement = "guide-end" %}
 {% include "partials/app-section.njk" %}

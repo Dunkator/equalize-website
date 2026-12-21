@@ -454,7 +454,7 @@ test.describe('without JavaScript (F13)', () => {
   test.use({ javaScriptEnabled: false });
   test('method, worked examples and FAQs are there; the form is hidden and explained', async ({ page }) => {
     await open(page, URL);
-    await expect(page.locator('h1')).toHaveText('Household Bills Calculator');
+    await expect(page.locator('h1')).toHaveText('Household bills calculator');
     for (const region of ['method', 'example', 'faqs']) await expect(page.locator(`[data-region="${region}"] h2`).first()).toBeVisible();
     await expect(page.locator('[data-region="method"]')).toContainText('annualised cost estimate');
     await expect(page.locator('.notice--noscript')).toBeVisible();

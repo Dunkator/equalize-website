@@ -145,7 +145,9 @@ test('built pages: primitives, icons, print root and assets on a dev build', () 
     assert.match(html, /<template id="print-primitives">/);
     assert.match(html, /data-slot="descriptor">Cleaning schedule</);
     assert.match(html, /<span class="p-cat"><svg[^>]*>.*?<\/svg>Chores &amp; cleaning<\/span>/);
-    assert.match(html, />equalizeapp\.com\/dev\/tools\/fixture-rota\/<br>Entries were processed in your browser\.</);
+    // CR-18: the endnote's address is the fallback for engines without margin boxes.
+    assert.match(html, /<span class="p-url-fallback">equalizeapp\.com\/dev\/tools\/fixture-rota\/<br><\/span>Entries were processed in your browser\.</);
+    assert.match(html, /<style id="print-page-footer">@page\{/);
     assert.match(html, /name="print-format" value="overview" checked> Monthly overview/);
     assert.match(html, /name="print-format" value="detailed"> Detailed schedule/);
     assert.match(html, /<link rel="stylesheet" href="\/css\/print\.css" media="print">/);

@@ -24,7 +24,7 @@
 {%- if tool.printCss %}
   <link rel="stylesheet" href="{{ page.url }}tool-print.css" media="print">
 {%- endif %}
-  <style>{{ tool | printPageStyle(page.url, seo.h1) | safe }}</style>
+  <style id="print-page-footer">{{ tool | printPageStyle(page.url, seo.h1) | safe }}</style>
 {%- endblock %}
 {%- block scripts %}
   <script type="module" src="{{ page.url }}tool.js"></script>
@@ -168,7 +168,7 @@
 </main>
 {#- CR-6: front matter tool.appVariant, else money for money tools and household for the rest. -#}
 {%- set appVariant = tool.appVariant or ("money" if tool.category == "money" else "household") %}
-{%- set phoneVariant = tool.category %}
+{%- set phoneVariant = nav.appPhones.tools[tool.id] or nav.appPhones.categories[tool.category] %}
 {%- set appNewTab = true %}
 {%- set appPlacement = "tool-end" %}
 {% include "partials/app-section.njk" %}

@@ -74,6 +74,41 @@ async function open(browser, url, width) {
   return page;
 }
 
+/* CR-17 (Codex's CR-pending-cleaning-schedule-generator-2): network idle does
+   not mean a lazy image has loaded, decoded or painted, so a full-page capture
+   could show an empty phone frame. Before each full-page capture, every visible
+   lazy image (the app-section phone, below the fold at 1280 x 900) is scrolled
+   into view, must load with a non-zero natural size and decode, then the
+   scroll is restored and two frames pass. Hidden artwork (the phone is not shown
+   on narrow screens) is skipped. Native lazy loading stays in the product. */
+async function imagesReady(page) {
+  const results = await page.evaluate(async () => {
+    const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const shown = img => { const box = img.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(img).visibility !== 'hidden'; };
+    const imgs = [...document.querySelectorAll('img[loading="lazy"]')].filter(shown);
+    const out = [];
+    const x = scrollX, y = scrollY;
+    for (const img of imgs) {
+      img.scrollIntoView({ block: 'center' });
+      const start = performance.now();
+      while (!(img.complete && img.naturalWidth > 0) && performance.now() - start < 10000) await new Promise(r => setTimeout(r, 50));
+      try { await img.decode(); } catch { /* reported below */ }
+      out.push({ src: img.currentSrc || img.src, width: img.naturalWidth, height: img.naturalHeight });
+    }
+    scrollTo(x, y);
+    await frames();
+    return out;
+  });
+  const missing = results.filter(r => !(r.width > 0 && r.height > 0));
+  if (missing.length) throw new Error('images did not load: ' + missing.map(r => r.src).join(', '));
+  return results;
+}
+
+async function fullShot(page, file) {
+  await imagesReady(page);
+  await page.screenshot({ path: path.join(OUT, file), fullPage: true, animations: 'disabled' });
+}
+
 async function calculate(page, scenario) {
   await tool.fill(page, scenario);
   await page.click('#workspace button[type="submit"]');
@@ -85,7 +120,7 @@ async function run(browser) {
     for (const { name, url } of EVIDENCE.pages) {
       const page = await open(browser, url, width);
       const file = `screen-${name}-${width}.png`;
-      await page.screenshot({ path: path.join(OUT, file), fullPage: true });
+      await fullShot(page, file);
       note(file, `${url} at ${width} px`);
       await page.close();
     }
@@ -93,7 +128,7 @@ async function run(browser) {
       const page = await open(browser, tool.URL, width);
       await calculate(page, scenario);
       const file = `screen-${name}-${width}.png`;
-      await page.screenshot({ path: path.join(OUT, file), fullPage: true });
+      await fullShot(page, file);
       note(file, what);
       if (page.errors.length) throw new Error(`${name}: ${page.errors.join('; ')}`);
       await page.close();

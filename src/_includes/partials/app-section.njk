@@ -1,12 +1,13 @@
 {#- End-of-page app section, id="get-equalize" (W04 §2.5, proposal §9.2):
     the target of the header's "Get the app". Never printed.
-    Inputs: appVariant ("money" | "household" | "general"; CR-6: tool and guide
+    Inputs: appVariant ("money" | "household" | "general" or a D-9 tool variant; CR-6: tool and guide
     pages take it from front matter appVariant, else money or household by
     category; hubs use general), appNewTab (tool pages: true, A9),
     appPlacement (data attribute only; tool and hub placements are outside the
     analytics allowlist, and framework pages do not load analytics.js). -#}
 {%- set appCopy = nav.appSection[appVariant] or nav.appSection.general %}
-{%- set phone = { money: ["money.jpeg", "Equalize screen showing shared expenses and balances"], chores: ["chores.jpeg", "Equalize screen showing assigned chores"] }[phoneVariant] or ["dashboard.jpeg", "Equalize household dashboard screen"] %}
+{#- phoneVariant: a key of nav.appPhones.images (genuine app screens matched to the page's tool). -#}
+{%- set phone = nav.appPhones.images[phoneVariant] or nav.appPhones.images.dashboard %}
 <section class="appsec" id="get-equalize" data-region="app" aria-labelledby="get-equalize-title">
   <div class="container appsec__inner">
     <div>
