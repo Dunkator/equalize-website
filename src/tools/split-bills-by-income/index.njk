@@ -1,0 +1,180 @@
+---
+# Income-based bill splitter (W06-P01 C2; W07, Claude). Title, URL and primary intent
+# are the approved values, verbatim; H1 = primary intent (W04 §8). The approved
+# description is 107 characters, under the validator's 110: it is kept verbatim and
+# extended at the end, a proposal for founder approval (docs/w07-split-bills-by-income.md;
+# precedent CR-2). Approved text: "Compare equal and income-based contributions to
+# shared bills using individual or combined household income."
+permalink: /tools/split-bills-by-income/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Income-Based Bill Splitting Calculator | Equalize"
+  description: "Compare equal and income-based contributions to shared bills using individual or combined household income, with free printable results."
+  h1: "Income-based bill splitting calculator"
+  primaryIntent: "income-based bill splitting calculator"
+lede: "See what each person would pay towards your shared bills with an equal split and with a split by income, bill by bill, then print, download or copy the comparison."
+tool:
+  id: bill-split
+  category: money
+  icon: receipt
+  question: "Should we split the bills equally or by income?"
+  capabilities: [print, csv, copy]
+  kind: calculator
+  owner: claude
+  core: money
+  related: [rent-split]       # expense-split (settlement) once registered (validator requires registered ids)
+  guides: [how-to-split-bills-by-income]
+  bridge: bill-split
+  csvFilename: bill-split.csv
+  workspaceLabel: "Income-based bill splitter"
+  printCss: true
+  printName: "income-based bill splitter"
+  print:
+    descriptor: "Free household tools"
+    optionsLegend: "Include on the printout"
+    options:
+      - { id: shares, label: "Each person's share of household income (%)", default: false }
+      - { id: incomes, label: "Each person's income", default: false }
+hub: { order: 15 }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, currencySelect, radioCards, repeatableRows, moreOptions, actionBar, callout, tiles, dataTable, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "The bills") %}
+<div class="fgrid">
+{{ currencySelect("f-currency", currencies) }}
+{{ selectField("f-period", "Bills are", [
+  { value: "monthly", label: "Monthly", selected: true },
+  { value: "weekly", label: "Weekly" },
+  { value: "yearly", label: "Yearly" },
+  { value: "custom", label: "Another period" }
+], hint="One period for every bill. Nothing is converted.") }}
+</div>
+<div data-period-custom hidden>
+{{ field("f-periodLabel", "Describe the period", hint="For example: every quarter. It labels your result; nothing is converted.", maxlength=40) }}
+</div>
+{% call repeatableRows("bills", "Add a bill", min=1, max=100, rowNoun="bill") %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-bills-{i}-label", "Bill name", optional=true, maxlength=60) }}
+{{ moneyField("f-bills-{i}-amount", "Amount") }}
+      </fieldset>
+{% endcall %}
+<div id="bills-empty" hidden>
+{% call callout("note", "No bills yet") %}<p>Enter the amount of at least one bill to compare the two ways of splitting.</p>{% endcall %}
+</div>
+{% endcall %}
+
+{% call step(2, "Incomes") %}
+{{ radioCards("incomeMode", "How do you know your incomes?", [
+  { value: "individual", title: "Each person's income", desc: "Enter everyone's income separately.", checked: true },
+  { value: "combined", title: "A combined total", desc: "Enter the household total and everyone's income but one." }
+]) }}
+<div data-mode-only="combined" hidden>
+<div class="fgrid fgrid--one">
+{{ moneyField("f-combinedIncome", "Combined household income", hint="Everyone's income added together. The last person's income is worked out from this total.") }}
+</div>
+</div>
+{% call moreOptions("Monthly take-home pay") %}
+<p class="hint">Use the same kind of income for everyone. Only the proportions matter, so the period doesn't change the result.</p>
+<div class="fgrid">
+{{ selectField("f-incomePeriod", "Incomes are", [
+  { value: "monthly", label: "Monthly", selected: true },
+  { value: "yearly", label: "Yearly" },
+  { value: "weekly", label: "Weekly" }
+]) }}
+{{ selectField("f-incomeBasis", "Income basis", [
+  { value: "take-home", label: "Take-home pay", selected: true },
+  { value: "gross", label: "Before tax (gross)" }
+]) }}
+</div>
+{% endcall %}
+{% endcall %}
+
+{% call step(3, "Who's sharing") %}
+{% call repeatableRows("members", "Add a person", min=2, max=20) %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-members-{i}-name", "Name", maxlength=40) }}
+        <div class="field-slot" data-income-entered>
+{{ moneyField("f-members-{i}-income", "Income") }}
+        </div>
+        <div class="field-slot" data-income-derived hidden>
+          <div class="field">
+            <label class="field__label" for="f-members-{i}-derived">Income</label>
+            <p class="hint" id="f-members-{i}-derived-hint">Worked out from the combined household income when you compare</p>
+            <input class="input" id="f-members-{i}-derived" type="text" readonly aria-readonly="true" autocomplete="off" spellcheck="false" aria-describedby="f-members-{i}-derived-hint">
+          </div>
+        </div>
+      </fieldset>
+{% endcall %}
+{% endcall %}
+{{ actionBar("Compare the splits") }}
+{% endblock %}
+
+{% block result %}{{ tiles() }}{% endblock %}
+{% block breakdown %}
+{{ dataTable("result-people", "Each person, both ways", [{ key: "name", label: "Person" }, { key: "share", label: "Income share", num: true }, { key: "equal", label: "Equal split", num: true }, { key: "proportional", label: "By income", num: true }, { key: "difference", label: "Difference" }]) }}
+{{ dataTable("result-bills", "Bill by bill", [{ key: "bill", label: "Bill" }, { key: "amount", label: "Amount", num: true }]) }}
+{% endblock %}
+{% block resultMethod %}<div class="result__method" id="result-method"></div>{% endblock %}
+
+{% block method %}
+<h2>How the comparison works</h2>
+<p>The calculator splits every bill two ways, so you can see both side by side. Neither way is the right answer for every household: the best split is the one everyone understands and agrees to.</p>
+<ul>
+<li><strong>Equal split.</strong> Each bill is divided by the number of people.</li>
+<li><strong>By income.</strong> Each bill is divided in proportion to each person's share of everyone's income added together. A person's share is their income ÷ the total income, so their part of a bill is the bill × their income ÷ the total income. Someone with no income pays nothing this way.</li>
+</ul>
+<p>The <strong>difference</strong> is the by-income amount minus the equal amount. A positive difference means paying more than an equal share; a negative one means paying less. The differences always add up to zero, because both ways cover the same bills.</p>
+<p>Use the same kind of income for everyone: take-home pay for all, or pay before tax for all, and the same period. Only the proportions matter, so monthly and yearly figures for the same incomes give the same result.</p>
+<p>If you only know the household's combined income, choose <strong>A combined total</strong> and enter everyone's income except the last person's. Their income is worked out from the total and shown, read-only, once you compare. The combined total on its own isn't enough, because it doesn't say how the income is shared out.</p>
+<p>Every amount is worked out in the smallest unit of the currency, such as pence. Each bill is split on its own: when a bill doesn't divide exactly, the leftover pennies go one at a time to the people whose exact shares had the largest remainders, and a tie goes to the person listed first. Then the bills are added up. So every bill adds up exactly both ways, and the totals can differ by a few pennies from splitting all the bills as one amount.</p>
+{% endblock %}
+
+{% block example %}
+<h2>Worked examples</h2>
+{% call workedExample("Two incomes, one bill") %}
+<p>Alex takes home £3,000 a month and Sam £2,000. Their shared bills come to £1,000.00 a month.</p>
+<ol>
+<li>Equal split: £1,000.00 ÷ 2 = £500.00 each.</li>
+<li>Total income: £3,000 + £2,000 = £5,000. Alex's share is 3,000 ÷ 5,000 = 60% and Sam's is 40%.</li>
+<li>By income: Alex pays 60% × £1,000.00 = £600.00 and Sam pays 40% × £1,000.00 = £400.00.</li>
+<li>Differences: Alex pays £100.00 more than an equal share and Sam £100.00 less. Together they still pay £1,000.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("Knowing only the combined income") %}
+<p>The same household knows its combined take-home pay is £5,000 a month, and that Alex's part is £3,000.</p>
+<ol>
+<li>Sam's income is worked out: £5,000 − £3,000 = £2,000.</li>
+<li>From there the result is exactly the same as above: £600.00 for Alex and £400.00 for Sam by income.</li>
+<li>If the entered incomes came to more than the combined total, for example £5,001 for Alex, there would be nothing left for Sam, so the calculator asks you to check the figures.</li>
+</ol>
+{% endcall %}
+{% call workedExample("Leftover pennies, bill by bill") %}
+<p>Alex, Sam and Jo have the same income. They share a £40.00 water bill and a £35.00 broadband bill.</p>
+<ol>
+<li>Water: £40.00 ÷ 3 = £13.333… each. In whole pence that's £13.33 each, leaving 1p. The tie goes to Alex, who is listed first: Alex £13.34, Sam £13.33, Jo £13.33.</li>
+<li>Broadband: £35.00 ÷ 3 = £11.666… each. In whole pence that's £11.66 each, leaving 2p, which go to Alex and Sam: Alex £11.67, Sam £11.67, Jo £11.66.</li>
+<li>Totals: Alex £25.01, Sam £25.00, Jo £24.99. Together, £75.00.</li>
+<li>Splitting £75.00 once would give £25.00 each. Rounding each bill separately is what lets every bill add up exactly on its own.</li>
+</ol>
+{% endcall %}
+{% endblock %}
+
+{% block faqs %}
+<h2>Questions</h2>
+{% call faqs() %}
+{% call faq("Is splitting bills by income fairer?") %}<p>Not for every household. An equal split is simple and treats everyone the same. A split by income asks more of whoever earns more, so the bills take up a similar part of each person's income. Look at both and choose the one you all agree to.</p>{% endcall %}
+{% call faq("Should we use take-home pay or pay before tax?") %}<p>Either works, as long as everyone uses the same one. Take-home pay is closer to what each person actually has to spend. Agree which you'll use before anyone shares a figure.</p>{% endcall %}
+{% call faq("What if someone's income changes from month to month?") %}<p>Agree on a representative figure for them, such as an average of recent months, and use it until you next review the split. The calculator uses whatever figures you enter.</p>{% endcall %}
+{% call faq("What if someone has no income?") %}<p>Enter 0 for them. When splitting by income, a person with no income is given a share of £0.00 for every bill, and the others cover the bills in proportion to their incomes. At least one person needs an income above zero.</p>{% endcall %}
+{% call faq("Can we just enter our combined household income?") %}<p>Not on its own. The total doesn't say how the income is shared between you, so it can't give individual shares. Choose <strong>A combined total</strong>, enter the total and everyone's income but one, and the last person's income is worked out for you.</p>{% endcall %}
+{% call faq("Our bills are paid at different times. Does the calculator convert them?") %}<p>No. Choose one period for all the bills, such as monthly, and enter every bill for that period. Nothing is converted between weeks, months or years. The incomes can use a different period from the bills, because only their proportions are used.</p>{% endcall %}
+{% call faq("Is anything I type saved or sent?") %}<p>No. The calculation runs in your browser, and nothing you enter is saved or sent to Equalize. Print or download your result before you close the page. Incomes are never included in the CSV download, and are printed only if you choose to include them. Our <a href="/privacy.html">Privacy Policy</a> explains what the website itself collects.</p>{% endcall %}
+{% endcall %}
+<p>Keeping track of shared spending every month? See <a href="/#features">what the Equalize app does</a> for everyday household costs.</p>
+{% endblock %}

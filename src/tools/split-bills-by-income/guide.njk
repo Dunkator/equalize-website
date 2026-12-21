@@ -1,0 +1,87 @@
+---
+# Supporting guide for the income-based bill splitter (commissioned one per tool).
+# Title, URL, H1 and description are PROPOSED copy for founder approval
+# (docs/w07-split-bills-by-income.md), derived from W06-P01 C2.10–C2.11.
+permalink: /guides/how-to-split-bills-by-income/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Splitting Bills by Income: Equal vs Proportional | Equalize"
+  description: "How couples and housemates can split bills in proportion to income: the formula, take-home or gross pay, zero incomes and rounding, with worked examples."
+  h1: "How to split bills by income"
+  primaryIntent: "how to split bills by income"
+lede: "Splitting shared bills equally is simple. Splitting them in proportion to income asks more of whoever earns more. Here is how the proportional method works, worked through with real numbers, so your household can compare the two and agree on one."
+guide:
+  id: how-to-split-bills-by-income
+  category: money
+  tools: [bill-split]
+  related: []                 # how-to-split-rent is registered, but rent is a different decision; settlement guide once registered
+  summary: "Equal and income-based bill splits compared, with the formula, worked examples and how rounding works."
+  keyPoints:
+    - "Shared bills can be split equally or in proportion to each person's income. Neither is right for every household."
+    - "By income, each person's part of a bill is the bill × their income ÷ everyone's income added together."
+    - "Use the same kind of income for everyone, take-home pay or pay before tax, for the same period."
+    - "A combined household income isn't enough on its own: you also need everyone's income but one."
+    - "Splitting each bill separately, to the penny, means every bill adds up exactly under both methods."
+  sources: []
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Two ways to share household bills</h2>
+<p>Energy, council tax, water, broadband: when you share a home, someone has to decide how much of each bill everyone pays. Couples, housemates and families with adult members all face the same question.</p>
+<p>The two most common answers are:</p>
+<ul>
+<li><strong>An equal split:</strong> each bill is divided by the number of people, so everyone pays the same.</li>
+<li><strong>A split by income</strong> (also called a proportional split): each person pays a part of every bill in proportion to what they earn.</li>
+</ul>
+<p>Neither is right for every household. An equal split is quick, needs no personal information and treats everyone the same. A split by income means the bills take up a similar part of each person's income, so whoever earns more pays more. The useful step is to see what each would mean with your own numbers, and then agree on one.</p>
+
+<h2>How splitting bills by income works</h2>
+<p>Add up everyone's income. Each person's share is their income divided by that total. Their part of any bill is the bill multiplied by their share:</p>
+<p><strong>Your part of a bill = the bill × your income ÷ everyone's income added together</strong></p>
+<p>The shares always add up to the whole bill, because together they make up the whole of the household's income.</p>
+<div class="example"><p class="example__label">Worked example</p><p>Alex takes home £2,400 a month and Sam £1,600. Their monthly bills are energy £150.00, council tax £160.00 and broadband £35.00: £345.00 in all.</p><ol><li>Total income: £2,400 + £1,600 = £4,000.</li><li>Alex's share: £2,400 ÷ £4,000 = 60%. Sam's share: £1,600 ÷ £4,000 = 40%.</li><li>Energy: Alex pays 60% of £150.00 = £90.00 and Sam pays £60.00.</li><li>Council tax: Alex £96.00, Sam £64.00. Broadband: Alex £21.00, Sam £14.00.</li><li>Totals: Alex £207.00, Sam £138.00. Together, £345.00.</li></ol></div>
+<p>Set side by side with an equal split, the difference is easy to see:</p>
+<table class="data"><caption>£345.00 of monthly bills shared by Alex and Sam, two ways</caption><thead><tr><th scope="col">Bill</th><th scope="col">Equal: Alex</th><th scope="col">Equal: Sam</th><th scope="col">By income: Alex</th><th scope="col">By income: Sam</th></tr></thead><tbody><tr><th scope="row">Energy</th><td>£75.00</td><td>£75.00</td><td>£90.00</td><td>£60.00</td></tr><tr><th scope="row">Council tax</th><td>£80.00</td><td>£80.00</td><td>£96.00</td><td>£64.00</td></tr><tr><th scope="row">Broadband</th><td>£17.50</td><td>£17.50</td><td>£21.00</td><td>£14.00</td></tr><tr><th scope="row">Total</th><td>£172.50</td><td>£172.50</td><td>£207.00</td><td>£138.00</td></tr></tbody></table>
+<p>By income, Alex pays £34.50 more than an equal share and Sam £34.50 less. The two differences always cancel out, because both methods cover the same bills.</p>
+{{ inlineToolCard(toolsReleased | toolById("bill-split"), { title: "Compare both splits with your own bills", text: "Enter your bills and incomes to see equal and income-based shares side by side, bill by bill." }) }}
+
+<h2>Choosing the income figure</h2>
+<p>The method only works if everyone's figure means the same thing. A few choices keep it consistent:</p>
+<ul>
+<li><strong>Take-home pay or pay before tax.</strong> Either works, as long as everyone uses the same one. Take-home pay is closer to what each person actually has to spend. Agree which you'll use before anyone shares a figure.</li>
+<li><strong>The same period for everyone.</strong> Monthly figures for all, or yearly figures for all. Because only the proportions matter, £2,000 and £1,000 a month give exactly the same split as £24,000 and £12,000 a year.</li>
+<li><strong>Incomes that vary.</strong> If someone's pay changes from month to month, agree on a representative figure for them, such as an average of recent months, and use it until you next review the split.</li>
+<li><strong>Someone with no income.</strong> A person with an income of zero is allocated nothing by income, and the others cover the bills in proportion to their incomes. At least one person needs an income above zero.</li>
+</ul>
+<div class="example"><p class="example__label">Worked example</p><p>The same £345.00 of bills, but Jo moves in and has no income for now. Alex still takes home £2,400 and Sam £1,600.</p><ol><li>Total income: £2,400 + £1,600 + £0 = £4,000, so the shares are 60%, 40% and 0%.</li><li>By income: Alex £207.00, Sam £138.00, Jo £0.00.</li><li>Equal split: £345.00 ÷ 3, worked out bill by bill, comes to Alex £115.01, Sam £115.00 and Jo £114.99.</li></ol><p>Whether Jo should pay something while they have no income is a decision for the household, not the formula.</p></div>
+
+<h2>If you only know your combined income</h2>
+<p>Some couples know their household income as a single figure. That total on its own can't give individual shares, because it doesn't say how the income is divided between you.</p>
+<p>What you can do is take the combined total and everyone's income except one person's. The last income is whatever is left: the total minus the others. With a combined £5,000 a month and Alex's £3,000, Sam's income is £2,000, and the split is the same as if you had entered both incomes.</p>
+<p>If the incomes you know add up to more than the combined total, nothing is left for the last person, and one of the figures needs checking.</p>
+<p>The <a href="/tools/split-bills-by-income/">income-based bill splitting calculator</a> does this for you: choose a combined total, enter everyone's income but one, and the last income is worked out and shown alongside the comparison.</p>
+
+<h2>Why each bill is split separately</h2>
+<p>Bills rarely divide into whole pence. Working in the smallest unit of the currency, pence for pounds, each person's exact share is first rounded down to a whole penny. Any pennies left over go, one at a time, to the people whose exact shares had the largest remainders. When remainders tie, the penny goes to the person listed first. That way every bill adds up exactly, with no penny gained or lost.</p>
+<div class="example"><p class="example__label">Worked example</p><p>Alex, Sam and Jo have the same income and share a £40.00 water bill and a £35.00 broadband bill.</p><ol><li>Water: £13.333… each. In whole pence that's £13.33 each, leaving 1p, which goes to Alex: £13.34, £13.33, £13.33.</li><li>Broadband: £11.666… each, so £11.66 each with 2p left over, for Alex and Sam: £11.67, £11.67, £11.66.</li><li>Totals: Alex £25.01, Sam £25.00, Jo £24.99. Together, £75.00.</li></ol><p>Splitting the £75.00 once would have given £25.00 each. Splitting bill by bill lets every bill add up on its own, which is what you need when bills are paid separately. The cost is that the totals can differ by a few pennies from a single split.</p></div>
+
+<h2>Agreeing a split and reviewing it</h2>
+<p>The method matters less than everyone understanding and accepting it. A few habits help:</p>
+<ul>
+<li><strong>Look at both splits first.</strong> Seeing the equal and income-based figures side by side makes the conversation about real amounts, not principles.</li>
+<li><strong>Agree what counts as a shared bill.</strong> Decide which costs are split, and whether every bill follows the same method.</li>
+<li><strong>Write it down.</strong> Note the method, the income basis and the amounts, so nobody has to remember them later.</li>
+<li><strong>Review it when things change.</strong> A new job, a pay rise, someone moving in or out, or a change in a bill are natural moments to look again.</li>
+</ul>
+{% endblock %}
+{% block faqs %}
+<details><summary>Is splitting bills by income fairer than splitting them equally?</summary><div><p>Not for every household. Splitting by income asks more of whoever earns more, so the bills take up a similar part of everyone's income. Splitting equally treats everyone the same and needs no personal information. The split that works is the one everyone understands and agrees to.</p></div></details>
+<details><summary>Should a couple split bills 50/50 or by income?</summary><div><p>Either can work. If your incomes are similar, an equal split is the simplest. Where incomes differ a lot, a split by income can stop the bills taking a much bigger part of one person's money. Working out both with your own figures is the quickest way to see what the choice means for you.</p></div></details>
+<details><summary>Do we have to share our exact incomes?</summary><div><p>For a split by income, each person's figure is needed, but only the proportions affect the result. You could agree to use rounded figures, as long as everyone rounds the same way. If you'd rather keep incomes private, an equal split needs none.</p></div></details>
+<details><summary>What if one of us has no income?</summary><div><p>By income, a person with no income is allocated nothing, and the others cover the bills in proportion to their incomes. At least one person needs an income above zero. If your household would rather everyone contribute something, an equal split may suit you better.</p></div></details>
+<details><summary>Does the bill period matter?</summary><div><p>Use one period for all the bills, such as monthly, and enter every bill for that period. The incomes can use a different period from the bills, because only their proportions are used, but every income must use the same period as the others.</p></div></details>
+<details><summary>Can rent be split by income too?</summary><div><p>Yes. The same formula works for rent. Some households split rent one way and bills another, for example rent by room size and bills by income. Agree how you'll handle each and write it down.</p></div></details>
+{% endblock %}
