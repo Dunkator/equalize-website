@@ -35,3 +35,30 @@ test('--tool scope: a team owns its tool folder, its e2e files and docs naming i
     'src/tools/shared-expense-splitter/tool.js', 'tests/e2e/framework/axe.spec.cjs', 'tests/e2e/tools/split-bills-by-income/x.cjs']) assert.equal(inTool(f, 'split-bills-by-income'), false, f);
   assert.throws(() => toolPaths('../src'), /invalid tool slug/);
 });
+
+test('a shared file renamed into a tool folder still fails: the deleted source is reported (no rename detection)', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { execFileSync } = require('node:child_process');
+  const { check } = require('../../scripts/check-ownership.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eq-own-'));
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' });
+  try {
+    git('init', '-q');
+    git('config', 'user.email', 'test@example.invalid');
+    git('config', 'user.name', 'test');
+    fs.mkdirSync(path.join(dir, 'src/js/ui'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src/js/ui/shared.js'), 'export const shared = 1;\n'.repeat(20));
+    git('add', '-A');
+    git('commit', '-q', '-m', 'base');
+    const base = git('rev-parse', 'HEAD').trim();
+    fs.mkdirSync(path.join(dir, 'src/tools/cleaning-schedule-generator'), { recursive: true });
+    git('mv', 'src/js/ui/shared.js', 'src/tools/cleaning-schedule-generator/tool.js');
+    git('commit', '-q', '-m', 'rename');
+    const files = check(base, 'HEAD', 'codex', dir, 'cleaning-schedule-generator').map(v => v.file);
+    assert.deepEqual(files, ['src/js/ui/shared.js']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

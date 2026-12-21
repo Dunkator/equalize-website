@@ -4,7 +4,7 @@
      node scripts/check-ownership.cjs <base> <head> --owner <claude|codex> [--tool <slug>]
 
    Lists every file changed between <base> and <head> (git diff --name-only,
-   rename-aware) that is outside the owner's paths in scripts/ownership.json,
+   renames as delete plus add) that is outside the owner's paths in scripts/ownership.json,
    and exits 1 if there is any. Read-only: it never checks out or modifies
    anything. Run it before every checkpoint; the integrator runs it before
    every merge.
@@ -34,8 +34,10 @@ const compiled = rules.map(r => ({ owner: r.owner, res: r.paths.map(globToRegExp
 const ownerOf = file => (compiled.find(r => r.res.some(re => re.test(file))) || { owner: 'claude' }).owner;
 
 function changedFiles(base, head, cwd) {
-  const out = execFileSync('git', ['diff', '--name-only', '-M', `${base}...${head}`], { cwd, encoding: 'utf8' });
-  return out.split('\n').map(s => s.trim()).filter(Boolean);
+  // --no-renames: a rename is reported as the deletion of its source plus the new path, so a shared
+  // file moved into a tool folder still fails (Codex's check, 21 Dec 2026). -z keeps odd names intact.
+  const out = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', `${base}...${head}`], { cwd, encoding: 'utf8' });
+  return out.split('\0').filter(Boolean);
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
