@@ -1,0 +1,148 @@
+---
+permalink: /tools/printable-shopping-list/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Printable Shopping List Generator | Equalize"
+  description: "Build an editable, printable grocery list with searchable suggestions, categories, quantities and a blank template."
+  h1: "Printable Shopping List"
+  primaryIntent: "printable shopping list"
+lede: "Type what you need, pick a few staples or print a blank sheet for the fridge. Tick off your shopping on paper or on your phone."
+tool:
+  id: shopping-list
+  category: shopping
+  icon: shopping
+  question: "What do I need from the shops?"
+  capabilities: [print, blank-template, csv]
+  kind: list
+  owner: codex
+  core: household
+  related: [] # Add grocery-budget and first-apartment when registered.
+  guides: [how-to-organise-a-grocery-list]
+  bridge: chores-checklist
+  workspaceLabel: "Make your shopping list"
+  csvFilename: shopping-list.csv
+  printCss: true
+  printName: "shopping list"
+  exportNote: "Both formats include categories, items and quantities. CSV includes current ticks. Print in portrait on A4 or US Letter."
+  print:
+    options:
+      - { id: ticks, label: "Include current ticks" }
+hub: { order: 100 }
+---
+{% from "components/form.njk" import step, field, selectField, actionBar, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% macro itemFields(prefix) %}
+  <div class="fgrid">
+    {{ field("f-" + prefix + "title", "Item", hint="Up to 100 characters", affects=not prefix) }}
+    {{ field("f-" + prefix + "quantity", "Quantity", hint="Up to 40 characters, e.g. 2 tins", optional=true, affects=not prefix) }}
+  </div>
+  {{ selectField("f-" + prefix + "category", "Category", [], hint="Choose a category.", affects=not prefix) }}
+{% endmacro %}
+
+{% block workspace %}
+{% call step(1, "Add your items") %}
+  {{ itemFields("") }}
+  <div class="field">
+    <div class="rnav">
+      <button type="button" class="btn btn-primary" id="add-item">{% icon "plus" %}Add item</button>
+      <button type="button" class="btn btn-link" id="manage">Manage categories</button>
+    </div>
+  </div>
+  <div class="field">
+    <h3 class="field__label">Quick add</h3>
+    <div id="quick" class="rnav"></div>
+  </div>
+  <details class="more" id="browse">
+    <summary>Search suggestions or add a starter {% icon "plus" %}</summary>
+    <div class="more__body">
+      <p class="hint">Each starter adds eight staples. Anything already on your list keeps its edits and ticks.</p>
+      <div class="field">
+        <div id="starters" class="rnav"></div>
+        {{ field("f-search", "Search all suggestions", type="search", hint="Try courgette or zucchini.", affects=false) }}
+      </div>
+      <div class="rnav">
+        <button type="button" class="btn btn-link" id="previous">Previous</button>
+        <button type="button" class="btn btn-link" id="next">Next</button>
+        <span id="matches" class="hint" role="status"></span>
+      </div>
+      <ul id="suggestions" role="list" class="checks" aria-label="Suggested items"></ul>
+    </div>
+  </details>
+  <details class="more" id="paper">
+    <summary>Print a blank template {% icon "print" %}</summary>
+    <div class="more__body">
+      <p>Print just your category headings and writing lines on A4 or US Letter. Leave this page open to keep your entries.</p>
+      <label class="check"><input type="checkbox" id="blank-ink">Ink-saving</label>
+      <button type="button" class="btn btn-secondary" id="blank">{% icon "print" %}Print blank list or save as PDF</button>
+    </div>
+  </details>
+{% endcall %}
+{% call step(2, "Check your list") %}
+  <div class="tile">
+    <h3 class="tile__label">On your list</h3>
+    <p id="count" class="tile__value"></p>
+    <p id="tip" class="tile__note"></p>
+  </div>
+  <div id="selection" class="faqs"></div>
+{% endcall %}
+{{ actionBar("Build shopping list") }}
+
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <h2 id="editor-title" class="dialog__title">Edit item</h2>
+  <div id="edit-fields">{{ itemFields("edit-") }}</div>
+  <div id="category-fields">
+    {{ selectField("f-group", "Category to change", [], hint="Choose a category.", affects=false) }}
+    {{ field("f-name", "Category name", hint="Up to 60 characters. You can have 20 categories including Other.", affects=false) }}
+    <p class="hint" id="usage"></p>
+  </div>
+  <div class="dialog__actions">
+    <button type="button" class="btn btn-primary" id="save">Save changes</button>
+    <button type="button" class="btn btn-secondary" id="cancel">Cancel</button>
+    <button type="button" class="btn btn-link" id="remove">Remove</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block result %}
+<ul class="tiles" role="list">
+  <li class="tile"><span class="tile__label">In the basket</span><span class="tile__value" id="progress"></span></li>
+  <li class="tile tile--total"><span class="tile__label">Left to buy</span><span class="tile__value" id="left"></span></li>
+</ul>
+{% endblock %}
+{% block breakdown %}
+<div id="shopping" class="fgrid"></div>
+<div class="dialog__actions">
+  <button type="button" class="btn btn-link" id="untick">Clear all ticks</button>
+</div>
+{% endblock %}
+{% block resultMethod %}
+<p class="result__method">Print or download before you refresh or close this page. Your list and ticks are only here while it’s open.</p>
+{% endblock %}
+
+{% block method %}
+<p id="load-notice" class="notice">If the list builder doesn’t appear, check that JavaScript is enabled and reload the page in a current browser.</p>
+<h2>How to make a printable grocery list</h2>
+<p>Check the fridge, freezer and cupboards before you start. Type each missing item or search for it. Enter a quantity in the units you buy, such as “6 loose” or “2 × 400 g”. Choose the category where you’ll look for it in the shop.</p>
+<p>Open a group to change an item or its quantity. Use “Manage categories” to add a heading or change one for the whole list. You can include up to 200 items across 20 categories. Other stays available for anything that doesn’t fit.</p>
+<p>Build the list to see just the groups you need. Items stay in the order you added them within each group. If you prefer to write by hand, print a blank template with all your headings instead.</p>
+{% set guide = (tool | relatedGuides(guidesReleased)) | first %}
+{% if guide %}<p>Planning several meals? See <a href="{{ guide.url }}">how to organise a grocery list</a> to combine ingredients and account for what you have at home.</p>{% endif %}
+{% endblock %}
+{% block example %}
+<h2>One ingredient in two places</h2>
+{% call workedExample("Tomatoes for sandwiches and soup") %}
+<p>Add “Tomatoes” under Produce with “4 loose”. Add “Tomatoes” again under Pantry with “2 tins”. Tick the fresh tomatoes as you put them in your basket. One item is left to buy, even though both entries have the same name.</p>
+{% endcall %}
+{% endblock %}
+{% block faqs %}
+<h2>Shopping list questions</h2>
+{% call faqs() %}
+  {% call faq("Can I print a blank shopping list?") %}<p>Yes. Open “Print a blank template” and choose colour or ink-saving. The template leaves out your items, quantities and ticks. Check any category names you’ve added before sharing it.</p>{% endcall %}
+  {% call faq("What happens if I add a starter twice?") %}<p>Any item you kept from the starter stays as you edited it. Removed items come back with empty boxes. If you typed an item yourself, a suggestion with the same name in the same category won’t add a second copy.</p>{% endcall %}
+  {% call faq("How do I keep my ticks when I print?") %}<p>Choose “Include current ticks” before printing your built list. Leave it off for a fresh copy. A CSV download always includes your latest ticks.</p>{% endcall %}
+  {% call faq("What if someone else is doing the shopping?") %}<p>Save the list as a PDF to give them a copy. Sharing the web address sends them an empty builder. Changes to your list won’t update a copy you’ve already shared.</p>{% endcall %}
+{% endcall %}
+{% endblock %}
