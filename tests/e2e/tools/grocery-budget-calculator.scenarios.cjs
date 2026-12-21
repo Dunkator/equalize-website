@@ -69,11 +69,25 @@ const SCENARIOS = {
   g09: { budget: '350', period: 'custom', actual: '100', dates: { start: '2027-12-22', end: '2028-01-25', asOf: '2028-01-01' },
     expect: { tiles: { left: '£250.00', daily: '£10.00' }, periods: { 'Budget for 22 December 2027 to 25 January 2028 (35 days)': '£350.00' },
       daily: '£10.00 a day for the 25 days left (1 to 25 January 2028).' } },
+  // G09: 25 February to 24 March includes 29 February in 2000 and 2028, not in 2027 or 2100.
+  g09y2000: { budget: '29', period: 'custom', actual: '0', dates: { start: '2000-02-25', end: '2000-03-24', asOf: '2000-02-25' },
+    expect: { tiles: { daily: '£1.00' }, periods: { 'Budget for 25 February to 24 March 2000 (29 days)': '£29.00' } } },
+  g09y2028: { budget: '29', period: 'custom', actual: '0', dates: { start: '2028-02-25', end: '2028-03-24', asOf: '2028-02-25' },
+    expect: { tiles: { daily: '£1.00' }, periods: { 'Budget for 25 February to 24 March 2028 (29 days)': '£29.00' } } },
+  g09y2027: { budget: '28', period: 'custom', actual: '0', dates: { start: '2027-02-25', end: '2027-03-24', asOf: '2027-02-25' },
+    expect: { tiles: { daily: '£1.00' }, periods: { 'Budget for 25 February to 24 March 2027 (28 days)': '£28.00' } } },
+  g09y2100: { budget: '28', period: 'custom', actual: '0', dates: { start: '2100-02-25', end: '2100-03-24', asOf: '2100-02-25' },
+    expect: { tiles: { daily: '£1.00' }, periods: { 'Budget for 25 February to 24 March 2100 (28 days)': '£28.00' } } },
   // G10: percentage allocations across a leap day; a penny over budget.
   g10: { budget: '10', period: 'custom', mode: 'percentage', categories: [{ label: 'Fruit', percent: '33.33' }, { label: 'Bread', percent: '33.33' }],
     actual: '10.01', dates: { start: '2028-02-28', end: '2028-03-01', asOf: '2028-03-01' },
     expect: { tiles: { over: '£0.01', daily: '£0.00', unallocated: '£3.34' }, rows: [['Fruit', '33.33%', '£3.33'], ['Bread', '33.33%', '£3.33'], ['Unallocated', '', '£3.34']],
       daily: '£0.00 a day: nothing is left to spend for the 1 day left (1 March 2028).' } },
+  // G10: before the period all three days are left (still zero a day, as it is overspent); after it, no daily figure.
+  g10before: { budget: '10', period: 'custom', actual: '10.01', dates: { start: '2028-02-28', end: '2028-03-01', asOf: '2028-02-27' },
+    expect: { tiles: { over: '£0.01', daily: '£0.00' }, daily: '£0.00 a day: nothing is left to spend for the 3 days left (28 February to 1 March 2028).' } },
+  g10after: { budget: '10', period: 'custom', actual: '10.01', dates: { start: '2028-02-28', end: '2028-03-01', asOf: '2028-03-02' },
+    expect: { tiles: { over: '£0.01', daily: null }, daily: 'The period ended on 1 March 2028, so there is no daily amount.' } },
   // G12: a week from Friday 25 February 2028: the end is worked out by the core.
   g12week: { budget: '70', period: 'weekly', actual: '0', dates: { start: '2028-02-25', asOf: '2028-02-25' },
     expect: { tiles: { daily: '£10.00' }, daily: '(25 February to 2 March 2028)' } },
