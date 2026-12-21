@@ -21,6 +21,38 @@ const overflow = page => page.evaluate(() => {
   return issues;
 });
 
+/* Closed selects show their whole label at every width (Wave 1 polish: the
+   money grid cut "British pound (GBP)" short on desktop and mobile). The
+   natural width is measured from a hidden, auto-width copy of each select. */
+const truncatedSelects = page => page.evaluate(() => [...document.querySelectorAll('main select')]
+  .filter(sel => sel.checkVisibility())
+  .map(sel => {
+    let need = 0;
+    for (const option of sel.options) {
+      const probe = document.createElement('select');
+      probe.className = sel.className;
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:auto';
+      probe.append(new Option(option.text));
+      document.body.append(probe);
+      need = Math.max(need, probe.getBoundingClientRect().width);
+      probe.remove();
+    }
+    const have = sel.getBoundingClientRect().width;
+    return have + 1 >= need ? null : `#${sel.id} ${Math.round(have)} < ${Math.ceil(need)}`;
+  })
+  .filter(Boolean));
+
+test('selects are never truncated, money grid included, at 320 to 1280 px', async ({ page }) => {
+  await open(page, '/dev/');
+  const found = {};
+  for (const width of [...WIDTHS, 414, 640, 900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const issues = await truncatedSelects(page);
+    if (issues.length) found[width] = issues;
+  }
+  expect(found).toEqual({});
+});
+
 async function load(page, what) {
   if (what === 'fixture result') return splitState(page, 'result', { names: ['Alexandria-Rose', 'Bartholomew'], weights: [2, 1], total: '1,234,567.89' });
   return open(page, what);

@@ -154,7 +154,12 @@ img { height: auto; }
   border-radius: 50%; background: var(--green-strong); color: var(--white); font-size: 0.875rem; font-weight: 700;
 }
 .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-.fgrid--money { grid-template-columns: minmax(0, 1.6fr) minmax(7.5rem, 0.8fr) minmax(0, 1fr); }
+/* Money grid: amount, currency, then an optional third field (period). The
+   currency column is as wide as its longest label (max-content), so the closed
+   select never truncates ("New Zealand dollar (NZD)"); the other fields share
+   the rest. Narrower: the third field moves to its own row (<= 768 px), then
+   everything stacks (<= 480 px). Still a grid, so R2 alignment holds. */
+.fgrid--money { grid-template-columns: minmax(0, 1.25fr) max-content minmax(0, 1fr); }
 .fgrid--one { grid-template-columns: 1fr; }
 /* Stacked groups inside a step (grids, single fields, row lists, More options) keep the grid gap. */
 .wstep > :is(.fgrid, .field, .rows-group, .more) + :is(.fgrid, .field, .rows-group, .more) { margin-top: var(--space-4); }
@@ -445,14 +450,15 @@ table.compare thead th { background: var(--bg); }
   .site-footer__grid > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 768px) {
+  .fgrid--money { grid-template-columns: minmax(0, 1fr) max-content; }
+  .fgrid--money > .field:nth-child(n + 3) { grid-column: 1 / -1; }
   .appsec__inner { grid-template-columns: 1fr; gap: var(--space-5); padding: 36px 0; }
   .appsec__phone { display: none; }
 }
 @media (max-width: 640px) {
   .workspace, .result { padding: 18px; border-radius: var(--radius); }
   .fgrid { grid-template-columns: 1fr; }
-  .fgrid--money { grid-template-columns: minmax(0, 1fr) 7.5rem; }
-  .fgrid--money > .field:nth-child(n + 3) { grid-column: 1 / -1; }
+  .fgrid--money { grid-template-columns: minmax(0, 1fr) max-content; }
   .row-card { grid-template-columns: 1fr; }
   .actions .btn, .bridge .btn, .inline-tool .btn { width: 100%; min-height: 48px; margin-left: 0; }
   .export .btn { flex: 1 1 100%; }
@@ -466,6 +472,9 @@ table.compare thead th { background: var(--bg); }
   table.data.stack td:last-child { border-bottom: 0; }
   table.data.stack td:empty { display: none; }
   table.data.stack [data-label]::before { content: attr(data-label); font-weight: 600; color: var(--text-muted-strong); text-align: left; }
+}
+@media (max-width: 480px) {
+  .fgrid--money { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

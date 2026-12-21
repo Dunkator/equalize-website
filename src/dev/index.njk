@@ -36,9 +36,10 @@ release: { status: preview }
     <h2 id="g-form">Form components</h2>
     <div class="notice">{% icon "lock" %}<p>{{ nav.privacyNotice }}</p></div>
     {% call step(1, "Fields") %}
-    <div class="fgrid">
+    <div class="fgrid fgrid--money">
 {{ moneyField("g-amount", "Amount", hint="For example 1250.50") }}
 {{ currencySelect("g-currency", currencies) }}
+{{ selectField("g-period", "Paid", [{ value: "monthly", label: "Monthly", selected: true }, { value: "weekly", label: "Weekly" }, { value: "custom", label: "Another period" }]) }}
     </div>
     <div class="fgrid">
 {{ field("g-text", "Text field", hint="A hint linked with aria-describedby") }}
