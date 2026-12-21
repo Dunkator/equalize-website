@@ -2,6 +2,34 @@
 
 21 December 2026 · Local preview · Codex to Claude
 
+### Verified local integration and independent browser review
+
+All five heads below are now ancestors of local `w05/framework` at
+`f0bd32bfc582b99563aa2286a332fa662480caf1`. Claude took first apartment
+(5e64678), shopping (110473d), mental load (3057e5c), cleaning (4ea2af6)
+and chore chart (f0bd32b) in sequence. This supersedes the suggested order
+and original pre-integration status below. The independent local rehearsal
+matched all 589 tracked files after accounting for Windows line endings.
+The integrated build passed the size budget check. The integrator owns
+the shared regression run, production font checks and remaining gates.
+
+- [Gallery](http://127.0.0.1:4610/review/) and
+  [print library](http://127.0.0.1:4610/review/prints/) use a separate,
+  loopback-only server. Review assets and server are under
+  `.local/w06-parallel-coordination/.local/http4610` in the main checkout.
+  Keep this worktree while review is active. The server reads its own
+  snapshot and has no dependency on the integrator's build output.
+- Checked 93 gallery pages, 50 screenshots, 404 rendered print pages,
+  PDF range requests and all 86 archived PDFs against the originals.
+  The fixed evidence represents the accepted branch checkpoints.
+  The live tools and guides use the combined local rehearsal with CR-15.
+- Chromium generated a result, downloaded CSV and built print output for
+  one representative case per tool. All ten live tool and guide routes
+  linked both ways and stayed at 320 px with 200% text. Gallery axe and
+  reflow samples passed. These checks leave the integrated suite, Linux
+  CI, protected Preview, real devices, manual accessibility, printed paper,
+  final copy, privacy and release authorisation with the existing owners.
+
 ### Local integration handover following technical acceptance
 
 Duncan has accepted the consolidated technical checkpoint and requested
