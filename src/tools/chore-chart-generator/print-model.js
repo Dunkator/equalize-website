@@ -99,6 +99,7 @@ export function buildPrint(model, choices) {
           p.endnote('Each tick counts once. Minutes cover estimated jobs only. Planning and effort can vary.')));
       doc.dataset.tool = 'chore-chart';
       doc.classList.add('cc-sheet');
+      if (rows.length <= 7 && names.size <= 5 && parts.length === 1) doc.classList.add('cc-roomy');
       if (rows.length > 10 || names.size > 5) doc.classList.add('cc-dense');
       return doc;
     });

@@ -42,3 +42,10 @@
 [data-tool="chore-chart"] .cc-tally b { color: var(--hs); }
 [data-tool="chore-chart"] .cc-tally i { width: 9mm; height: 6mm; border: .75pt solid var(--hl); border-radius: 1mm; }
 [data-tool="chore-chart"] .cc-tally .p-write { flex: 1; }
+
+/* Short, single-sheet weeks leave room to write names, tallies and notes. */
+[data-tool="chore-chart"].cc-roomy table.cc-table tbody th { height: 12mm; font-size: 11pt; }
+[data-tool="chore-chart"].cc-roomy .cc-job:not(.cc-medium, .cc-small) { font-size: 11.5pt; }
+[data-tool="chore-chart"].cc-roomy .cc-tally { padding-block: 2mm; font-size: 9pt; }
+[data-tool="chore-chart"].cc-roomy .cc-tally i { width: 11mm; height: 7mm; }
+[data-tool="chore-chart"].cc-roomy .p-lines { gap: 8.5mm; padding-top: 7.5mm; }
