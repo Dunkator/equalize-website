@@ -1,0 +1,9 @@
+---
+layout: layouts/base.njk
+---
+{#- Hub layout, Phase 1 skeleton. Step 8 renders released items grouped by
+    category (plan §5); until then contentSchema.types.hub.layoutBuilt is false. -#}
+<main id="main" data-layout="hub">
+  <h1>{{ seo.h1 }}</h1>
+{{ content | safe }}
+</main>

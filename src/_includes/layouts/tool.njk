@@ -1,0 +1,10 @@
+---
+layout: layouts/base.njk
+---
+{#- Tool layout, Phase 1 skeleton. Step 4 implements regions A–J (W04 §2.4);
+    until then contentSchema.types.tool.layoutBuilt is false, so no tool can be
+    previewed or released. -#}
+<main id="main" data-layout="tool">
+  <h1>{{ seo.h1 }}</h1>
+{{ content | safe }}
+</main>

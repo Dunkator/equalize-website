@@ -25,7 +25,8 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(REPO, 'vercel.json'), 'utf8'
 const ROOT = path.join(REPO, CONFIG.outputDirectory || '.');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8', '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
   '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png',
   '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json; charset=utf-8'

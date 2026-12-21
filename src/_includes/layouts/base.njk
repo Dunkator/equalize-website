@@ -1,0 +1,21 @@
+{#- Base layout for framework pages (tools, hubs, later guides). Phase 1 skeleton:
+    step 4 adds the header and footer content, styles and regions. Existing pages
+    (home, legal, campaign, referral) do not use it and are unchanged.
+    Head rules (plan §6): en-GB, title, description, canonical = site.url + permalink,
+    noindex unless released; no keywords meta; no inline scripts. -#}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ seo.title }}</title>
+  <meta name="description" content="{{ seo.description }}">
+  <link rel="canonical" href="{{ site.url }}{{ permalink }}">
+{%- if release.status != "released" %}
+  <meta name="robots" content="noindex">
+{%- endif %}
+</head>
+<body>
+{{ content | safe }}
+</body>
+</html>
