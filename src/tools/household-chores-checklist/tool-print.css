@@ -1,0 +1,42 @@
+/* W04 Direction B. Shared print tokens carry the ink-saving overrides. */
+[data-tool="chores-checklist"] .p-personal {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 1.5mm 2mm;
+  margin-bottom: 3mm; font-size: 9.5pt; overflow-wrap: anywhere;
+}
+[data-tool="chores-checklist"] .p-personal b { font-weight: 600; max-width: 88mm; }
+[data-tool="chores-checklist"] .p-personal .p-label:first-child + .p-write { min-width: 52mm; }
+[data-tool="chores-checklist"] .p-personal .p-label:not(:first-child) { margin-left: 5mm; }
+[data-tool="chores-checklist"] .p-personal small { margin-left: auto; font-size: 8.5pt; color: var(--ink-3); }
+
+[data-tool="chores-checklist"] .p-areas,
+[data-tool="chores-checklist"] .p-extra ul { column-count: 2; column-gap: 6mm; }
+[data-tool="chores-checklist"] :is(.p-area, .p-extra) {
+  border: 0.75pt solid var(--hl); border-radius: 3mm; break-inside: avoid; overflow-wrap: anywhere;
+}
+[data-tool="chores-checklist"] .p-area { margin-bottom: 3.2mm; }
+[data-tool="chores-checklist"] .p-area-head {
+  display: flex; align-items: center; gap: 2mm; padding: 1.6mm 3mm 1.6mm 2mm; break-after: avoid;
+  background: var(--ht); border-bottom: 0.75pt solid var(--hl); border-radius: 2.8mm 2.8mm 0 0;
+}
+[data-tool="chores-checklist"] .p-area-head h2 { font-size: 11pt; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+[data-tool="chores-checklist"] .p-area-head small {
+  margin-left: auto; white-space: nowrap; color: var(--hs); font-size: 8pt; font-weight: 600;
+}
+[data-tool="chores-checklist"] .p-sec-ico {
+  width: 6.6mm; height: 6.6mm; background: var(--paper); border-color: var(--hl); color: var(--hs);
+}
+[data-tool="chores-checklist"] .p-sec-ico svg.ico { width: 4.2mm; height: 4.2mm; }
+[data-tool="chores-checklist"] :is(.p-area, .p-extra) ul { padding: 0.9mm 3.2mm 1.1mm 2.6mm; }
+[data-tool="chores-checklist"] :is(.p-task, .p-blank) {
+  display: flex; align-items: center; gap: 2.8mm; min-height: 7mm; padding: 0.7mm 0; break-inside: avoid;
+  font-size: 10.5pt; line-height: 1.25;
+}
+[data-tool="chores-checklist"] .p-area li + li { border-top: 0.75pt solid var(--rule); }
+[data-tool="chores-checklist"] .p-task small { display: block; color: var(--ink-3); font-size: 8.5pt; }
+[data-tool="chores-checklist"] .p-cb { border-color: var(--hs); }
+[data-tool="chores-checklist"] .p-blank i {
+  flex: 1; align-self: flex-end; margin-bottom: 1mm; border-bottom: 0.75pt solid var(--rule-strong);
+}
+[data-tool="chores-checklist"] .p-extra {
+  --ht: var(--wash); --hl: var(--rule-2); --hs: var(--ink-3); margin-top: 2mm;
+}
