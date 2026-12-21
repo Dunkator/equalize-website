@@ -79,11 +79,41 @@ Print: page ceilings A4/Letter × colour/ink; print view content; options; stale
 
 ## 4. Verification
 
-COMMANDS_PLACEHOLDER
+All run in the worktree on 21 December 2026 against the code in commit `511c88c` (this record's commit changes only this file).
+
+| Command | Workers | Result |
+| --- | --- | --- |
+| `npm test` (unit, core, rehearsal, budget and content checks) | — | **330 passed, 0 failed, 0 skipped** |
+| `EQUALIZE_E2E_PORT=4420 npx playwright test tests/e2e/tools/shared-expense-splitter.spec.cjs --workers=2` (Chromium, Firefox, WebKit) | 2 | **153 passed, 18 skipped, 0 failed** (2.2 min). The 18 skips are the Chromium-only print and copy tests (6 × 3, skipped in Firefox and WebKit by design: Playwright prints PDFs and reads the clipboard in Chromium only) |
+| Full suite `npm run test:e2e -- --workers=4`, once, under the machine-wide heavy-run lock | 4 | **504 passed, 45 skipped, 0 failed** (2.2 min), exit 0 |
+| `EQUALIZE_EVIDENCE_PORT=4422 node scripts/review-evidence.cjs shared-expense-splitter`, under the same lock, after the suite | — | exit 0, 40 files |
+| `node scripts/check-ownership.cjs w05-parallel-base-3 HEAD --owner claude --tool shared-expense-splitter` | — | OK: every changed file is in this team's paths |
+| `git diff --check w05-parallel-base-3 HEAD` | — | clean |
+
+The lock (`.local/locks/heavy-run`) was taken only after the previous holder released it, and released by a shell trap; the locks folder was empty afterwards.
+
+Earlier runs that failed, and the fixes (no test was skipped, loosened or deleted):
+
+- Adding an expense threw `identity: INVALID_CHOICE`, because the household core's `allocateIdentity` accepts only task/member/room. Fixed by allocating expense ids with kind `task` (documented in `tool.js`; CR-pending-shared-expense-splitter-2).
+- KWD transfer text: the test's whitespace normalisation turned the no-break space into a plain one. The test now normalises only ordinary whitespace, so the no-break space is still checked.
+- F7 counted the bridge logo as an image in the result. The selector is now scoped to the result containers.
+- The trip printout ran to 2 pages on Letter. Fixed with a compact ledger above 5 expenses and tighter payment rows; with the shares option, "Each share" replaces "Split between". Now 1 page.
+- In the fallback print font, the ↙ glyph rendered as a ✓. The glyphs were removed; the words carry the meaning.
+- The WebKit F15 run timed out adding 200 expenses with 20 people (34 s). New rows are now synced on their own, and the test adds 200 expenses with 2 people, then 20 people. The underlying O(n²) renumbering is in the framework (CR-pending-shared-expense-splitter-3).
 
 ## 5. Budgets (minified, gzip, as served)
 
-BUDGETS_PLACEHOLDER
+Measured from `_site-dev` with the framework's own `budgetIssues`/module-graph helpers (`npm test` budget test passes):
+
+| Measure | Size | Budget |
+| --- | --- | --- |
+| Page JavaScript excluding cores | **23,209 B** | 40,960 B |
+| Page JavaScript including cores | **38,454 B** | 71,680 B |
+| The tool's own modules (tool, text, messages, csv, print-model) | 8,703 B | — |
+| Tool page HTML | 9,186 B | 35 KB |
+| Print CSS (`print.css` + `tool-print.css`) | 6,119 B | 14 KB |
+
+For comparison, the rent splitter: 25,640 / 40,885 / 9,596 B.
 
 ## 6. Print
 
@@ -106,7 +136,16 @@ Options (`print.options`, legend "Include on the printout"):
 There are no private inputs in this tool (no incomes), so no privacy option is
 needed.
 
-PRINT_PLACEHOLDER
+**Evidence:** `.local/review/shared-expense-splitter/` in the worktree (git-ignored), 40 files with `index.md`. It holds screens at 1280 and 375 px (empty, tools hub, guide, results for S1, S3, balanced and trip, the error state) and print PDFs plus PNGs.
+
+| Printout | A4 colour | Letter colour | A4 ink | Letter ink |
+| --- | --- | --- | --- | --- |
+| Trip (W04 example, 8 expenses, 4 people) | 1 | 1 | 1 | 1 |
+| Trip with each person's share | 1 | 1 | 1 | 1 |
+| Already balanced (S4) | 1 | 1 | 1 | 1 |
+| 46 expenses, 5 people (summary page + appendix) | 3 | 3 | 3 | 3 |
+
+The spec also checks the page counts: trip 1, S4 1, trip with shares 1, long 3, long without the ledger 1. I checked the PNGs by eye. The trip printout matches the W04 figures (Kwame→Priya £190.23, Ana→Priya £68.83, Ana→Tom £58.06), and the ink version stays legible without colour fills.
 
 ## 7. Proposed copy for founder approval
 
@@ -151,11 +190,13 @@ participants) and education points:
 - **CR-pending-shared-expense-splitter-4 · requester expense-split · framework CSS (result) · cosmetic, low.**
   *Need:* a sub-heading inside the result body ("3 payments settle everything") has no shared style, so it sits close to the result nav.
   *Proposed:* a `.result__subtitle` (or `h3` in `.result__body`) rule with a top margin. No tool CSS was added (contract §3).
+  *Also seen (same class, not raised separately):* in `screen-errors-expenses-375.png` the error icon beside a money field message draws as a small dot, while the select field error icon draws full size. This is shared field CSS; no tool CSS was added.
 
 ## 9. Deferred links (future related ids)
 
-- `tool.related: []` — future: `rent-split` (registered but released only in preview builds alongside; add once the integrator confirms it is acceptable in `related`), `bill-split` (income-based bill splitter, in flight), and the household bills calculator.
-- `guide.related: []` — future: `how-to-split-rent` and any bills guide.
+- `tool.related: [rent-split]` (registered; C3.12 "rent/income tools"). Future: `bill-split` (income-based bill splitter, in flight in its own team) and `household-bills` once registered. Rent's own `related` still says "expense-split once registered": that is the rent folder, not this team's to edit; the integrator can add it at integration.
+- `guide.related: [how-to-split-rent]`. Future: the bills guides, by id, once registered.
+- Related cards render only for released pages, so they appear in the rehearsal build and on release, not in the dev Preview.
 
 ## 10. Manual gaps
 
