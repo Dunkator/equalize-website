@@ -1,0 +1,42 @@
+/* Settling up (W04-P03 §4.3, Direction B): the payments panel and the balance
+   cards. Shared print tokens only; ink-saving overrides come from print.css.
+   Meaning is always in text (names, "pays", "Receives", amounts); colour,
+   arrows and tints only repeat it, so pages work with backgrounds off. */
+
+/* Payments: a tinted panel, one unbreakable row per payment. */
+[data-tool="expense-split"] .p-pays {
+  border: 0.75pt solid var(--al); border-radius: 3mm; background: var(--at);
+}
+[data-tool="expense-split"] .p-pay {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto; align-items: center; gap: 3.2mm;
+  padding: 2.1mm 4.2mm; break-inside: avoid;
+}
+[data-tool="expense-split"] .p-pay + .p-pay { border-top: 0.75pt solid var(--al); }
+[data-tool="expense-split"] .p-pay .p-who { gap: 2.2mm; font-size: 11.5pt; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+[data-tool="expense-split"] .p-pay .p-badge { width: 7.2mm; height: 7.2mm; font-size: 8pt; }
+[data-tool="expense-split"] .p-pay-verb {
+  display: inline-flex; align-items: center; gap: 2mm; font-size: 8pt; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--as);
+}
+/* the arrow is two borders, so it prints without background graphics */
+[data-tool="expense-split"] .p-pay-arrow { position: relative; display: inline-block; width: 9mm; border-top: 1pt solid var(--as); }
+[data-tool="expense-split"] .p-pay-arrow::after {
+  content: ""; position: absolute; right: 0; top: -1.15mm; width: 1.6mm; height: 1.6mm;
+  border: solid var(--as); border-width: 1pt 1pt 0 0; transform: rotate(45deg);
+}
+[data-tool="expense-split"] .p-pay-amt { font-size: 15pt; font-weight: 800; letter-spacing: -0.02em; text-align: right; white-space: nowrap; }
+[data-tool="expense-split"] .p-pay-tick {
+  display: inline-flex; align-items: center; gap: 1.8mm; padding-left: 3.2mm; border-left: 0.75pt solid var(--al);
+  font-size: 8.5pt; color: var(--ink-3);
+}
+
+/* Where everyone stands: shared person cards with a position label and two facts. */
+[data-tool="expense-split"] .p-bal .p-pamount { margin-top: 0.4mm; font-size: 17pt; }
+[data-tool="expense-split"] .p-bal-pos {
+  margin-top: 1.8mm; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hs);
+}
+[data-tool="expense-split"] .p-bal-facts {
+  margin-top: 2mm; padding-top: 1.6mm; border-top: 0.75pt dashed var(--rule-2); display: grid; gap: 0.5mm; font-size: 8.5pt; color: var(--ink-3);
+}
+[data-tool="expense-split"] .p-bal-facts div { display: flex; justify-content: space-between; gap: 2mm; }
+[data-tool="expense-split"] .p-bal-facts dd { margin: 0; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
