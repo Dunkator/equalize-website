@@ -7,7 +7,7 @@
 
    `layoutBuilt` is false until a type's layout exists. Such a type can only be
    `draft` (the validator fails closed). Flip it in the commit that ships the
-   layout (tool and hub: Phase 1 step 4). Pages do not set front-matter
+   layout (tool and hub: Phase 1 step 4; guide: step 8b). Pages do not set front-matter
    `layout`: they extend layouts/<type>.njk (validated). Guides come before the first public release (founder SEO decision,
    21 Dec 2026); comparisons stay disabled (decision P4). */
 'use strict';
@@ -48,10 +48,10 @@ module.exports = Object.freeze({
       required: ['seo.title', 'seo.description', 'seo.h1', 'seo.primaryIntent', 'hub.id', 'hub.lists']
     },
     guide: {
-      layoutBuilt: false,
+      layoutBuilt: true,
       permalink: new RegExp(`^/guides/${SLUG}/$`),
       idField: 'guide.id',
-      required: ['seo.title', 'seo.description', 'seo.h1', 'seo.primaryIntent', 'guide.id', 'guide.tools']
+      required: ['seo.title', 'seo.description', 'seo.h1', 'seo.primaryIntent', 'guide.id', 'guide.category', 'guide.tools', 'guide.keyPoints']
     },
     comparison: {
       layoutBuilt: false,

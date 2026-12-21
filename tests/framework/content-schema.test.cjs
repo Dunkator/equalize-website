@@ -33,8 +33,8 @@ test('a complete tool registration is valid', () => {
   assert.deepEqual(r.errors, []);
 });
 
-test('the real schema: tool and hub layouts are built (step 4); other types stay draft-only until theirs are', () => {
-  assert.deepEqual(Object.keys(schema.types).filter(t => schema.types[t].layoutBuilt).sort(), ['hub', 'tool']);
+test('the real schema: tool and hub layouts are built (step 4), guides from step 8b; other types stay draft-only', () => {
+  assert.deepEqual(Object.keys(schema.types).filter(t => schema.types[t].layoutBuilt).sort(), ['guide', 'hub', 'tool']);
   assert.deepEqual(validateContent([entry(tool())], opts({ schema })).errors, []);
   const product = { type: 'product', permalink: '/shared-expenses/', release: { status: 'preview' },
     seo: { title: 'Shared expenses | Equalize', description: DESC + ' P.', h1: 'Shared expenses', primaryIntent: 'shared expenses app' }, product: { id: 'shared-expenses' } };
@@ -133,10 +133,32 @@ test('related tools and guides must be registered (they may be unreleased); brid
 test('guides must link to at least one registered tool', () => {
   const guide = { type: 'guide', permalink: '/guides/how-to-split-rent-fairly/', release: { status: 'preview' },
     seo: { title: 'How to Split Rent Fairly | Equalize', description: DESC + ' Guide.', h1: 'How to split rent fairly', primaryIntent: 'how to split rent fairly' },
-    guide: { id: 'how-to-split-rent-fairly', tools: ['rent-split'] } };
+    guide: { id: 'how-to-split-rent-fairly', category: 'money', tools: ['rent-split'], keyPoints: ['One.', 'Two.', 'Three.'] } };
+  const g = over => entry({ ...guide, guide: { ...guide.guide, ...over } }, './src/guides/g.njk');
   assert.deepEqual(validateContent([entry(tool()), entry(guide, './src/guides/g.njk')], opts()).errors, []);
-  assert.deepEqual(codes(validateContent([entry(tool()), entry({ ...guide, guide: { id: 'g', tools: ['nope'] } }, './src/guides/g.njk')], opts())), ['guide-tools']);
-  assert.deepEqual(codes(validateContent([entry(tool()), entry({ ...guide, guide: { id: 'g', tools: [] } }, './src/guides/g.njk')], opts())), ['required']);
+  assert.deepEqual(codes(validateContent([entry(tool()), g({ tools: ['nope'] })], opts())), ['guide-tools']);
+  assert.deepEqual(codes(validateContent([entry(tool()), g({ tools: [] })], opts())), ['required']);
+});
+
+test('guides: category, 3 to 5 key points, related guides, https sources; released guides need a released tool', () => {
+  const guide = { type: 'guide', permalink: '/guides/how-to-split-rent-fairly/', release: { status: 'preview' },
+    seo: { title: 'How to Split Rent Fairly | Equalize', description: DESC + ' Guide.', h1: 'How to split rent fairly', primaryIntent: 'how to split rent fairly' },
+    guide: { id: 'how-to-split-rent-fairly', category: 'money', tools: ['rent-split'], keyPoints: ['One.', 'Two.', 'Three.'] } };
+  const g = (over, top = {}) => entry({ ...guide, ...top, guide: { ...guide.guide, ...over } }, './src/guides/g.njk');
+  const run = (...entries) => codes(validateContent([entry(tool()), ...entries], opts()));
+  assert.deepEqual(run(g({ category: 'pets' })), ['category']);
+  assert.deepEqual(run(g({ keyPoints: ['One.', 'Two.'] })), ['key-points']);
+  assert.deepEqual(run(g({ keyPoints: ['1', '2', '3', '4', '5', '6'] })), ['key-points']);
+  assert.deepEqual(run(g({ keyPoints: ['One.', '', 'Three.'] })), ['key-points']);
+  assert.deepEqual(run(g({ related: ['how-to-split-rent-fairly'] })), ['related']);
+  assert.deepEqual(run(g({ related: ['missing'] })), ['related']);
+  assert.deepEqual(run(g({ sources: [{ title: 'ONS', url: 'https://www.ons.gov.uk/' }] })), []);
+  assert.deepEqual(run(g({ sources: [{ title: 'Plain', url: 'http://example.com/' }] })), ['sources']);
+  assert.deepEqual(run(g({ sources: [{ url: 'https://example.com/' }] })), ['sources']);
+  const released = { release: { status: 'released' }, editorial: { published: '2026-12-01', reviewed: '2026-12-01' } };
+  assert.deepEqual(run(g({}, released)), ['guide-tools'], 'the only tool is a preview');
+  const live = entry(tool({ release: { status: 'released' }, editorial: { published: '2026-12-01', reviewed: '2026-12-01' } }));
+  assert.deepEqual(codes(validateContent([live, g({}, released)], opts())), []);
 });
 
 test('released pages need honest editorial dates', () => {

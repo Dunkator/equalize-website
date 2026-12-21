@@ -240,3 +240,37 @@ founder review: placement and wording ("Last reviewed 21 December 2026",
 small muted text after the FAQs).
 
 Evidence: `npm test` 298/298.
+
+## Step 8b — guide layout
+
+Built to W04 §8 and plan §7 (founder SEO decision: the guide layout and the
+first guides come before the first public release).
+
+| File | Content |
+| --- | --- |
+| `src/_includes/layouts/guide.njk` | Breadcrumb → category eyebrow → H1 → lede → meta line ("By the Equalize team · Last reviewed <time> · N min read") → "On this page" (collapsed `<details>` on mobile, sticky right rail at 1100 px and up, shown only with two or more entries) → Key points (front matter) → body → Questions (only when the `faqs` block has content) → Sources → related tools ("Try the tool") and guides → app section (same tab, placement `guide-end`). Pages fill `body` and optionally `faqs`. |
+| `lib/content/guide.cjs` | `guideBody`: stable, unique H2 ids from their text (author ids kept; layout ids never reused), contents list, reading time at 200 words a minute. `guideIssues`: the build-time substance check. |
+| `eleventy.config.cjs` | Filters `guideBody`, `guidesByIds`, `toolById`; the `guide-regions` transform fails the build when a guide breaks a rule. |
+| `lib/content/validate.cjs`, `src/_data/contentSchema.js` | Guide `layoutBuilt: true`; required `guide.category` and `guide.keyPoints`. Rules: known category; 3 to 5 key points; related guides registered and not itself; sources need a title and an https URL if linked; **a released guide needs at least one released tool** (W04 §3.5). Comparisons stay disabled (P4). |
+| `components/cards.njk` | `inlineToolCard` renders nothing for an unreleased or unknown tool, so a guide can never link to an unreleased page. |
+| `src/css/content.css` | `.guide-meta` and spacing for the guide column (the rest of the guide CSS was built in step 3). |
+| `src/dev/guides/` | Dev guides hub (`/dev/guides/`), a released guide (`fixture-split-guide`: two inline cards, one for a preview tool that renders nothing, a worked example, a comparison table, a repeated heading, FAQs, a source) and a preview guide (`fixture-rota-guide`). `fixture-split` lists its guide. |
+| `tests/framework/guide.test.cjs` | Body processing; substance rules; the built fixtures: anatomy order, contents links resolve to unique ids (rail = mobile list), visible date = Article `dateModified` = sitemap `lastmod`, `datePublished`, inline cards only for released tools, related excludes the preview guide, app section same tab, preview guide noindex with no JSON-LD and absent from hub and sitemap, the tool links back to its guide. |
+
+Substance rules enforced at build (plan §7 rule 4): key points 3 to 5; a
+released guide needs a worked example or comparison table in the body; at most
+two inline tool cards; the visible Last reviewed date; region order. Sources
+for statistics and neutral framing stay on the editorial checklist (they
+cannot be detected reliably).
+
+Checked in Chromium at 1280 and 375 px: rail beside the column on desktop,
+collapsed contents list under the lede on mobile.
+
+Decisions for founder review:
+
+- **Byline** uses `editorial.reviewedBy`, default "Equalize team" (D13).
+- **Related heading** reads "Try the tool" (or "Try the tools and related
+  guides"), matching W04's "useful first" principle.
+- **The contents list** includes Questions and Sources when present.
+
+Evidence: `npm test` 302/302.

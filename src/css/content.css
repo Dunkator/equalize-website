@@ -312,8 +312,9 @@ table.data tfoot td, table.data tfoot th { border-bottom: 0; font-weight: 700; }
 .faqs details { border-bottom: 1px solid var(--border); }
 .faqs summary { padding: var(--space-4) 0; font-weight: 600; cursor: pointer; }
 .faqs details > div { padding-bottom: 14px; }
+.guide-meta { margin-top: var(--space-3); font-size: 0.875rem; color: var(--text-muted-strong); }
 .keypoints { margin: var(--space-5) 0; padding: 18px 22px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
-.keypoints__title { margin-bottom: var(--space-2); font-size: 1rem; }
+.keypoints .keypoints__title { margin: 0 0 var(--space-2); font-size: 1rem; }
 .keypoints ul { margin: 0; padding-left: 20px; color: var(--text-body); }
 .sources { margin-top: var(--space-6); font-size: 0.875rem; color: var(--text-muted-strong); }
 .sources ol { padding-left: 20px; }
@@ -363,6 +364,8 @@ table.compare thead th { background: var(--bg); }
 .inline-tool .btn { margin-left: auto; }
 
 /* ---------- Guide layout ---------- */
+.guide-layout > .edu { padding-top: var(--space-5); }
+.guide-layout > .edu > .keypoints:first-child, .guide-layout > .edu > .toc-mobile:first-child, .guide-layout > .edu > .toc-mobile + .keypoints { margin-top: 0; }
 .guide-layout { display: grid; grid-template-columns: minmax(0, var(--measure)) 240px; gap: 56px; justify-content: space-between; }
 .guide-rail nav { position: sticky; top: 20px; padding-left: var(--space-4); border-left: 2px solid var(--border); }
 .guide-rail__title, .toc-mobile > summary { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted-strong); }

@@ -26,6 +26,7 @@ const { validateContent, formatIssues } = require('./lib/content/validate.cjs');
 const { isBuilt, statusOf } = require('./lib/content/release.cjs');
 const discovery = require('./lib/content/discovery.cjs');
 const { regionIssues } = require('./lib/content/regions.cjs');
+const guideContent = require('./lib/content/guide.cjs');
 const site = require('./src/_data/site.js');
 const bridge = require('./src/_data/bridge.js');
 const icons = require('./src/_data/icons.js');
@@ -100,6 +101,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('relatedTools', (tool, url, tools) => discovery.relatedTools({ url, data: { tool } }, tools, categories));
   eleventyConfig.addFilter('relatedGuides', (tool, guides) => discovery.relatedGuides({ data: { tool } }, guides));
   eleventyConfig.addFilter('guideTools', (guide, tools) => discovery.guideTools({ data: { guide } }, tools));
+  eleventyConfig.addFilter('guidesByIds', (guide, guides, url) => discovery.guidesByIds({ url, data: { guide } }, guides));
+  eleventyConfig.addFilter('toolById', (tools, id) => (tools || []).find(t => t.data.tool.id === id));
+  eleventyConfig.addFilter('guideBody', html => guideContent.guideBody(html));
   eleventyConfig.addFilter('breadcrumbs', (data, url, hubs) => discovery.breadcrumbs(data, url, hubs));
   eleventyConfig.addFilter('jsonLdBlocks', (data, url, hubs) => discovery.jsonLdBlocks(data, url, { site, hubs }));
   eleventyConfig.addFilter('jsonLdText', discovery.jsonLdText);
@@ -122,6 +126,15 @@ module.exports = function (eleventyConfig) {
 
   // The tool layout's region check (plan §4.3): a missing, misordered or (when
   // released) empty education region fails the build.
+  // The guide layout's substance check (W04 §8; plan §7 rule 4).
+  eleventyConfig.addTransform('guide-regions', function (content) {
+    if (!String(this.page.outputPath || '').endsWith('.html') || !content.includes('data-layout="guide"')) return content;
+    const released = /data-layout="guide"[^>]*data-release="released"/.test(content);
+    const issues = guideContent.guideIssues(content, { released });
+    if (issues.length) throw new Error(`Guide regions in ${this.page.inputPath}:\n  ` + issues.join('\n  '));
+    return content;
+  });
+
   eleventyConfig.addTransform('tool-regions', function (content) {
     if (!String(this.page.outputPath || '').endsWith('.html') || !content.includes('data-layout="tool"')) return content;
     const released = /data-layout="tool"[^>]*data-release="released"/.test(content);

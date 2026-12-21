@@ -27,9 +27,11 @@
 
 {#- Inline tool card for guides (W04 proposal §8): at most two per guide. -#}
 {%- macro inlineToolCard(item) -%}
+{%- if item %}
 <aside class="inline-tool acc-{{ item.data.tool.category }}" aria-label="Try the {{ item.data.seo.h1 }}">
   <span class="tcard__icon">{% icon item.data.tool.icon or "check" %}</span>
   <p class="inline-tool__text">{{ item.data.seo.h1 }}<small>{{ item.data.tool.question }}</small></p>
   <a class="btn btn-outline btn-sm" href="{{ item.url }}">Try it with your numbers<span class="sr-only">: {{ item.data.seo.h1 }}</span></a>
 </aside>
+{%- endif %}
 {%- endmacro %}

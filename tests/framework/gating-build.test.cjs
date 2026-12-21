@@ -62,8 +62,10 @@ test('discovery lists released items only: hub, related, footer and sitemap', ()
   assert.match(hub, /<a href="\/dev\/tools\/#money">Money &amp; bills<\/a>/);
   assert.match(hub, /<a href="\/dev\/tools\/#chores">Chores &amp; cleaning<\/a>/);
   assert.doesNotMatch(hub, /#shopping/);
-  // No Guides navigation without a released guide.
-  assert.doesNotMatch(hub, />Guides</);
+  // The Guides footer column lists released guides only (the preview guide never appears).
+  assert.match(hub, /<h2 class="site-footer__heading">Guides<\/h2>/);
+  assert.match(hub, /href="\/dev\/guides\/fixture-split-guide\/"/);
+  assert.doesNotMatch(hub, /fixture-rota-guide/);
 });
 
 test('hub: categories in order with counts; only categories with a released tool render', () => {
@@ -75,8 +77,8 @@ test('hub: categories in order with counts; only categories with a released tool
 
 test('related tools: editorial order filtered to released, topped up deterministically', () => {
   const related = f => [...(regionHtml(html(f), 'related') || '').matchAll(/class="tcard__title"><a href="([^"]+)"/g)].map(m => m[1]);
-  // fixture-split lists [fixture-rota, fixture-preview]; the preview one is dropped.
-  assert.deepEqual(related('dev/tools/fixture-split/index.html'), ['/dev/tools/fixture-rota/']);
+  // fixture-split lists [fixture-rota, fixture-preview]; the preview one is dropped. Its guide follows the tools.
+  assert.deepEqual(related('dev/tools/fixture-split/index.html'), ['/dev/tools/fixture-rota/', '/dev/guides/fixture-split-guide/']);
   assert.deepEqual(related('dev/tools/fixture-rota/index.html'), ['/dev/tools/fixture-split/']);
 });
 

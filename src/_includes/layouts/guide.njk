@@ -1,0 +1,115 @@
+{% extends "layouts/base.njk" %}
+{#- Guide layout (W04 §8; plan §7, step 8b).
+    breadcrumb → category eyebrow → H1 → lede → meta line ("By the Equalize
+    team · Last reviewed <date> · N min read") → On this page (mobile: a
+    collapsed <details> under the lede; ≥ 1100 px: a sticky list in the right
+    rail) → Key points (from front matter, 3 to 5) → body → Questions →
+    Sources → related tools and guides → app section (same tab).
+
+    Pages fill two blocks: `body` (H2/H3 sections and body components) and,
+    optionally, `faqs` (details items; the layout supplies the heading). Body
+    H2s get ids and feed the contents list (lib/content/guide.cjs). Inline tool
+    cards: {{ inlineToolCard(toolsReleased | toolById("rent-split")) }}, at
+    most two; an unreleased tool renders nothing. The 'guide-regions'
+    transform checks the substance rules at build time. -#}
+{#- Defaults for the two page blocks. Declared here so a page may omit "faqs";
+    base.njk never renders them directly (they are captured inside main). -#}
+{%- block body %}{% endblock %}
+{%- block faqs %}{% endblock %}
+{%- block main %}
+{%- from "components/cards.njk" import toolCard, guideCard %}
+{%- set category = categories | categoryById(guide.category) %}
+{%- set bodySource %}{% block body %}{% endblock %}{% endset %}
+{%- set faqsSource %}{% block faqs %}{% endblock %}{% endset %}
+{%- set article = bodySource | guideBody %}
+{%- set hasFaqs = faqsSource | trim | length > 0 %}
+{%- set contents = article.toc %}
+{%- if hasFaqs %}{% set contents = (contents.push({ id: "faqs", text: "Questions" }), contents) %}{% endif %}
+{%- if guide.sources and guide.sources.length %}{% set contents = (contents.push({ id: "sources", text: "Sources" }), contents) %}{% endif %}
+<main id="main" class="container acc-{{ guide.category }}" data-layout="guide" data-guide="{{ guide.id }}" data-release="{{ release.status }}">
+  <div class="page-head">
+{% include "partials/breadcrumb.njk" %}
+    <div data-region="header">
+      <p class="eyebrow">{{ category.name }}</p>
+      <h1 class="page-title">{{ seo.h1 }}</h1>
+      <p class="lede">{{ lede or seo.description }}</p>
+      <p class="guide-meta" id="guide-meta">By the {{ editorial.reviewedBy or "Equalize team" }} · Last reviewed <time datetime="{{ editorial.reviewed | isoDate }}">{{ editorial.reviewed | displayDate }}</time> · {{ article.minutes }} min read</p>
+    </div>
+  </div>
+  <div class="guide-layout">
+    <article class="edu prose">
+{%- if contents.length > 1 %}
+      <details class="toc-mobile">
+        <summary>On this page</summary>
+        <ol>
+{%- for item in contents %}
+          <li><a href="#{{ item.id }}">{{ item.text }}</a></li>
+{%- endfor %}
+        </ol>
+      </details>
+{%- endif %}
+      <section class="keypoints" data-region="keypoints" aria-labelledby="key-points">
+        <h2 class="keypoints__title" id="key-points">Key points</h2>
+        <ul>
+{%- for point in guide.keyPoints %}
+          <li>{{ point }}</li>
+{%- endfor %}
+        </ul>
+      </section>
+      <div data-region="body">
+{{ article.html | safe }}
+      </div>
+{%- if hasFaqs %}
+      <section data-region="faqs" aria-labelledby="faqs">
+        <h2 id="faqs">Questions</h2>
+        <div class="faqs">
+{{ faqsSource | safe }}
+        </div>
+      </section>
+{%- endif %}
+{%- if guide.sources and guide.sources.length %}
+      <section class="sources" data-region="sources" aria-labelledby="sources">
+        <h2 id="sources">Sources</h2>
+        <ol>
+{%- for s in guide.sources %}
+          <li>{% if s.url %}<a href="{{ s.url }}">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}{% if s.publisher %}, {{ s.publisher }}{% endif %}{% if s.date %} ({{ s.date }}){% endif %}.</li>
+{%- endfor %}
+        </ol>
+      </section>
+{%- endif %}
+    </article>
+{%- if contents.length > 1 %}
+    <aside class="guide-rail">
+      <nav aria-labelledby="on-this-page">
+        <p class="guide-rail__title" id="on-this-page">On this page</p>
+        <ol>
+{%- for item in contents %}
+          <li><a href="#{{ item.id }}">{{ item.text }}</a></li>
+{%- endfor %}
+        </ol>
+      </nav>
+    </aside>
+{%- endif %}
+  </div>
+{%- set relatedToolList = guide | guideTools(toolsReleased) %}
+{%- set relatedGuideList = guide | guidesByIds(guidesReleased, page.url) %}
+{%- if relatedToolList.length or relatedGuideList.length %}
+  <section class="related" data-region="related" aria-labelledby="related-title">
+    <h2 id="related-title">{% if relatedToolList.length %}Try the tool{% if relatedToolList.length > 1 %}s{% endif %}{% if relatedGuideList.length %} and related guides{% endif %}{% else %}Related guides{% endif %}</h2>
+    <ul class="cards" role="list">
+{%- for t in relatedToolList %}
+      <li>{{ toolCard(t, contentSchema.capabilityLabels) }}</li>
+{%- endfor %}
+{%- for g in relatedGuideList %}
+      <li>{{ guideCard(g) }}</li>
+{%- endfor %}
+    </ul>
+  </section>
+{%- endif %}
+</main>
+{%- set appVariant = "money" if guide.category == "money" else "general" %}
+{%- set phoneVariant = guide.category %}
+{%- set appNewTab = false %}
+{%- set appPlacement = "guide-end" %}
+{% include "partials/app-section.njk" %}
+{%- endblock %}
