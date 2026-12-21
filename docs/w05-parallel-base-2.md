@@ -1,8 +1,13 @@
 # W05: updated common base with the shared calendar (D-6) (Claude, integrator)
 
-21 December 2026. Tag **`w05-parallel-base-2`** (this record's commit) on
-`w05/framework`. It **supersedes `w05-parallel-base`** (`f58534d`) as the
-common base for all ten tool teams.
+21 December 2026. **The common base for all ten tool teams is tag
+`w05-parallel-base-3`**: the Linux fix commit that adds §5 to this record.
+It supersedes both earlier tags:
+
+- `w05-parallel-base` (`f58534d`);
+- `w05-parallel-base-2` (`5e650d6`). That is the calendar commit, which
+  failed Linux CI on a narrow-screen currency select (§5). The tag stays,
+  because it was pushed.
 
 The founder approved three decisions on 21 December 2026:
 
@@ -151,18 +156,59 @@ Up to ten teams and two integrators share one Windows machine (20 threads,
 
 ## 5. Push, Linux CI and protected Preview (D-5)
 
-Recorded in a follow-up local commit after the push, because the result
-cannot be known before the tag exists.
+**First push** (D-5): `w05/framework` `f6ba85d..5e650d6` (27 commits) and
+tag `w05-parallel-base-2`. `main` is untouched.
+
+| Run | Ref | Node job | e2e job |
+| --- | --- | --- | --- |
+| [50872212062](https://github.com/Dunkator/equalize-website/actions/runs/50872212062) | `w05/framework` at `5e650d6` | **pass** | **fail:** 2 failed, 346 passed, 27 skipped, 3 lab tests did not run |
+| [50872214888](https://github.com/Dunkator/equalize-website/actions/runs/50872214888) | tag `w05-parallel-base-2` | **pass** | **fail**, the same two |
+
+**Cause.** These are the first Linux runs since the currency-select fix
+(`79c8577`, which postdates the previous push at `f6ba85d`). It is not the
+calendar. On Linux the fallback font is wider:
+
+- In Firefox and WebKit, "New Zealand dollar (NZD)" needs 253 and 262 px.
+- At 320 px the stacked money grid gives the select 250 px: 320 minus 16 px
+  page padding each side, minus 18 px panel padding each side, minus the
+  borders.
+
+So `selects are never truncated` failed at 320 px only. Real phones use
+narrower fonts, but the suite tests with wide fallback fonts on purpose
+(the F2 precedent).
+
+**Fix** (this commit, `content.css`). At 360 px and below, page and panel
+padding drop to 12 px, which gives the select 270 px at 320 px.
+
+- Reproduced locally by forcing Verdana, which is about as wide as Linux's
+  DejaVu Sans:
+  - before: Chromium 250 < 256, Firefox 250 < 254;
+  - after: 270 in both.
+- Local after the fix: `npm test` 330/0/0; e2e `--workers=4` 351 passed,
+  0 failed, 27 skipped.
+
+**Second push:** the fix commit and tag `w05-parallel-base-3`. The CI and
+Preview results go to the money-wave checkpoint record
+(`docs/w07-money-wave-checkpoint.md`), because this record is part of the
+tagged commit.
+
+**Protected Preview for `5e650d6`:**
+`https://equalize-website-8ielzbyql-duncan-scott-s-projects.vercel.app`.
+Vercel reported success. A signed-out request gets a 302 to Vercel sign-in,
+so the Preview is protected. The content check is the founder's read-only
+script: `node scripts/make-preview-check.cjs 4f24a43 <commit>` writes it to
+`.local/` (GET requests only).
 
 ## 6. For Codex
 
-- **New common revision:** `w05-parallel-base-2`. The integrator gives the
-  full SHA in the handover message (it is this commit). Base your five
-  household teams on it, not on `w05-parallel-base`. Nothing in your paths
-  changed, so any work already started on the old base merges cleanly.
+- **New common revision:** `w05-parallel-base-3`. The integrator gives the
+  full SHA in the handover message (the commit that adds §5). Base your five
+  household teams on it, not on `w05-parallel-base` or
+  `w05-parallel-base-2`. Nothing in your paths changed, so any work already
+  started on an older base merges cleanly.
 - **The cleaning schedule and chore chart** use the §2 contract. Their
   ownership check:
-  `node scripts/check-ownership.cjs w05-parallel-base-2 HEAD --owner codex --tool <slug>`.
+  `node scripts/check-ownership.cjs w05-parallel-base-3 HEAD --owner codex --tool <slug>`.
 - **Machine resources:** §4 binds your teams too. Please confirm in your
   handover record that your teams follow it.
 - **Cross-review requests** (playbook §11): money reconciliation in each of

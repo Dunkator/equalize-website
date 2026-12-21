@@ -499,6 +499,12 @@ table.compare thead th { background: var(--bg); }
 @media (max-width: 480px) {
   .fgrid--money { grid-template-columns: minmax(0, 1fr); }
 }
+/* The smallest phones: 12 px page and panel padding leaves a full-width field 270 px at 320 px, so
+   the longest currency label ("New Zealand dollar (NZD)") fits even in wide fallback fonts (Linux CI). */
+@media (max-width: 360px) {
+  .container { padding-inline: var(--space-3); }
+  .workspace, .result { padding: var(--space-3); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

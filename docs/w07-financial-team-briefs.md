@@ -14,7 +14,7 @@ The coordinator dispatches both sets the same way.
 ## Before dispatch
 
 **Base.** Every team (money and household) starts from the same immutable
-tag, **`w05-parallel-base-2`**. The integrator gives each team the tag and its
+tag, **`w05-parallel-base-3`**. The integrator gives each team the tag and its
 full SHA. That commit already contains:
 
 - both approved Wave 1 references;
@@ -30,7 +30,7 @@ full SHA. That commit already contains:
 Never base work on any of these:
 
 - a moving branch, including `w05/framework`;
-- `w05-parallel-base` (`f58534d`, the base before the calendar);
+- `w05-parallel-base` (`f58534d`, before the calendar) or `w05-parallel-base-2` (`5e650d6`, failed Linux CI);
 - `w05-wave1-integrated`;
 - `w05-wave2-base` (the readiness checkpoint, superseded as a base);
 - a Wave 1 branch;
@@ -54,7 +54,7 @@ All five are in the `money` category. All are `owner: claude` and
 **Worktree** (the coordinator, after authorisation; PowerShell):
 
 ```powershell
-$tag  = 'w05-parallel-base-2'
+$tag  = 'w05-parallel-base-3'
 $base = '<full SHA from the integrator>'
 $slug = '<assigned slug>'
 if ((git rev-parse --verify "$tag^{commit}") -ne $base) { throw 'Check the common revision' }
@@ -81,7 +81,7 @@ $env:EQUALIZE_EVIDENCE_PORT = '<evidence port>'
   - `docs/w07-<slug>.md`.
 - Before every checkpoint, this must pass:
   ```
-  node scripts/check-ownership.cjs w05-parallel-base-2 HEAD --owner claude --tool <slug>
+  node scripts/check-ownership.cjs w05-parallel-base-3 HEAD --owner claude --tool <slug>
   ```
 - Never edit any of these:
   - a shared file (framework, adapters, CSS, data, layouts, scripts, build,

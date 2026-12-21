@@ -9,7 +9,7 @@ For a fresh Claude session on equalizeapp.com.
 - D-6: the shared calendar.
 
 The calendar is built, and the common base for every tool team is now tag
-**`w05-parallel-base-2`** (the commit that adds this paragraph). Read
+**`w05-parallel-base-3`** (the Linux fix commit after the calendar). Read
 [`w05-parallel-base-2.md`](w05-parallel-base-2.md) first. It holds:
 
 - the calendar contract;
@@ -134,8 +134,8 @@ Details in [`w05-wave2-readiness.md`](w05-wave2-readiness.md) §2:
 
 | # | Item | Recommendation | State |
 | --- | --- | --- | --- |
-| **D-4** | Authorise ten parallel tool teams | Authorise. Five money teams ([`w07-financial-team-briefs.md`](w07-financial-team-briefs.md)) and five household teams ([`w06-household-agent-briefs.md`](w06-household-agent-briefs.md)). | **Approved 21 Dec**; base is now `w05-parallel-base-2` |
-| **D-5** | Push `w05/framework` and `w05-parallel-base` for Linux CI and a protected Preview | Recommended before or with D-4: it proves esbuild and the combined trunk on Linux | **Approved 21 Dec**; pushed with `w05-parallel-base-2` |
+| **D-4** | Authorise ten parallel tool teams | Authorise. Five money teams ([`w07-financial-team-briefs.md`](w07-financial-team-briefs.md)) and five household teams ([`w06-household-agent-briefs.md`](w06-household-agent-briefs.md)). | **Approved 21 Dec**; base is now `w05-parallel-base-3` |
+| **D-5** | Push `w05/framework` and `w05-parallel-base` for Linux CI and a protected Preview | Recommended before or with D-4: it proves esbuild and the combined trunk on Linux | **Approved 21 Dec**; pushed with `w05-parallel-base-2` and `-3` |
 | **D-6** | Shared screen month calendar (cleaning, bill tracker, chore chart weekly grid); deferred in W04 §5 | Approve one shared component, built while teams start (`w05-parallel-base.md` §4) | **Approved and built**: `calendarView`, `js/ui/calendar.js` |
 | CR-5 | Batch 2 entry points | | **Done; approved by the founder** |
 | CR-6 | App variant and card wording | Codex to migrate its two page-local copies (readiness §3) | **Done** |

@@ -3,7 +3,7 @@
 21 December 2026. Written from Wave 1: Claude's rent split calculator (the
 reference money tool) and Codex's household chores checklist (the reference
 household tool). Both are founder-approved. **Final for all ten teams at the
-common base `w05-parallel-base-2`** (`docs/w05-parallel-base-2.md`). That base
+common base `w05-parallel-base-3`** (`docs/w05-parallel-base-2.md`). That base
 includes:
 
 - the combined integration;
@@ -238,8 +238,8 @@ assume minified files.
 1. `npm test` green, and `npm run test:e2e` green (worker count per §11).
 2. Ownership and whitespace clean, with your work committed locally:
    ```
-   git diff --check w05-parallel-base-2 HEAD
-   node scripts/check-ownership.cjs w05-parallel-base-2 HEAD --owner <claude|codex> --tool <slug>
+   git diff --check w05-parallel-base-3 HEAD
+   node scripts/check-ownership.cjs w05-parallel-base-3 HEAD --owner <claude|codex> --tool <slug>
    git status --short       # nothing of yours left uncommitted
    ```
 3. **Release rehearsal** (automatic in `npm test`: `tests/framework/rehearsal.test.cjs`).
@@ -283,12 +283,12 @@ assume minified files.
 ## 11. The ten teams
 
 
-**Common base for every team: tag `w05-parallel-base-2`.** The integrator
+**Common base for every team: tag `w05-parallel-base-3`.** The integrator
 supplies the tag and its full SHA together. Never base work on any of these:
 
 - a moving branch (`w05/framework`);
 - an earlier tag (`w05-wave1-integrated`; `w05-wave2-base`, the readiness
-  checkpoint; or `w05-parallel-base`, the base before the calendar, `f58534d`);
+  checkpoint; `w05-parallel-base`, before the calendar, `f58534d`; or `w05-parallel-base-2`, `5e650d6`, which failed Linux CI);
 - a Wave 1 or CR-5 branch.
 
 | Slug | Owner | Category | Spec and acceptance | Branch and worktree | E2E pair | Evidence | Record |
