@@ -1,18 +1,39 @@
-# Household refinement requests for Claude
+# Household refinement handover for Claude
 
-21 December 2026. Codex owns `w06/household-visual-refinement` from
-`f0bd32bfc582b99563aa2286a332fa662480caf1`, after your five local merges.
-The founder approves the visual direction subject to this pass. Hold
-integration until the next review. No push, deployment or analytics change.
-Please allocate shared CR numbers centrally. Codex owns no shared files here.
+**Founder decision, 21 December 2026.** Accepted for local integration.
+All five D-9 contextual promotions are approved subject to final product
+accuracy verification. This supersedes the hold at `a7fc868` and the
+earlier review conditions in the frozen refinement record. No further
+household development is requested. No push, release, deployment,
+production merge, production change or analytics change is authorised.
 
-## CR-14 feedback · Firefox with scripting disabled
+## Local integration sequence
 
-The 21:12 working copy of the helper times out at 30 seconds on F13
-in isolated Firefox with javaScriptEnabled false. See the chore-chart,
-cleaning and apartment specs. Please ensure the font readiness promise
-is only awaited where supported. The no-script cases must still run.
-The regular print fixtures must wait for a loaded Inter face.
+1. Confirm `w06/household-visual-refinement` still points to
+   `feac2c22b0ac128b9cf4b7ed018482449f26575b`. The base is
+   `f0bd32bfc582b99563aa2286a332fa662480caf1`, after the five original
+   merges. Read `git show feac2c2:docs/w06-household-refinement.md`
+   for the implementation, evidence and complete D-9 copy. Recheck
+   `git diff --check f0bd32b feac2c2` and
+   `node scripts/check-ownership.cjs f0bd32b feac2c2 --owner codex`.
+2. Integrate that single checkpoint into local `w05/framework` using
+   `git merge --no-ff feac2c22b0ac128b9cf4b7ed018482449f26575b` from
+   a clean integration checkout. The target observed at handover is
+   `61558ee`. Recheck any intervening changes and retain the related-tool
+   links, CR-14 fixtures and shared calendar. Preserve branches, commits,
+   worktrees and evidence. Do not replay the five tool merges or merge
+   this coordination branch.
+3. Track the three Claude-owned requests below separately. Assign final
+   numbers to the two pending requests. The product check applies to
+   adopting the copy. The accepted refinement can integrate independently.
+4. Run `npm.cmd test` on a clean production build and the combined browser
+   suite under the shared heavy-run lock. Confirm all ten preview routes
+   remain outside production. Keep the 320 px, 200% text, spacing, keyboard,
+   privacy, stale result, CSV, performance and print gates. Check Inter
+   before measurement, both paper sizes, colour and ink-saving modes,
+   backgrounds off, standard and long fixtures. Retain Linux CI, protected
+   Preview, physical paper, Safari/iOS and assistive technology checks as
+   future release gates. No publication from this handover.
 
 ## CR-pending-cleaning-schedule-generator-2 · screenshot readiness
 
@@ -38,17 +59,26 @@ and branded running footer. Verify text per sheet in Chromium PDF, test the
 fallback with no margin boxes and inspect Safari and Firefox print dialogues.
 No tool-specific overrides.
 
-## CR-7 / D-9 · contextual copy for founder review
+## CR-7 / D-9 · approved copy pending product accuracy check
 
-The existing bank and nav records verify assignment, tracking completion
-and shared shopping. No automatic import, task generation or effort score.
-Keep the separate free-tool reassurance, app subscription disclosure, action
-and store links. The following JSON is the proposed bridge heading and
-explanation keyed by tool ID. Render inside the existing result bridge only.
-After approval update the two existing keys and add the other three to
-the shared bank before switching their tool.bridge values. Keep the shared
-app component and its existing fine print. For a tailored end section use
-the same feature scope and avoid repeating the bridge verbatim.
+Before adopting the copy, verify against the current app and record the
+version and evidence for each claim. Check chore assignment and completion
+visibility for cleaning and chore chart, both shared shopping and chore
+assignment for first apartment, and whether shoppers can actually see
+who is buying what for shopping. For mental load, verify that a user can
+manually add a planning job as a chore, assign it and see completion.
+Check the app-section bullets and existing subscription disclosure too.
+If a claim fails, retain the current wording for that placement and flag
+the specific discrepancy. Escalate only material changes to approved copy.
+
+After verification, update the cleaning and chart keys in the shared
+copy bank. Add first-apartment, shopping-list and mental-load before
+switching those three tool references. Leave the generic chores-checklist
+entry intact. Use the matching app-section variants recorded at `feac2c2`.
+Preserve the free-tool reassurance, subscription disclosure, action,
+store links, print exclusions and existing privacy behaviour. No gating,
+automatic import, website synchronisation or fairness promises. Keep the
+local copy preview separate from builds.
 
 ```json
 {
@@ -75,11 +105,6 @@ the same feature scope and avoid repeating the bridge verbatim.
 }
 ```
 
-Codex is reusing your existing CR-14 helper and fonts unchanged in isolated
-test processes. Please flag any change to the committed fixture or shared
-print layout before integration. The locked regression, production fonts,
-accessibility, manual print, privacy and release requirements still apply.
-
 ## Follow-up after 61558ee
 
 The Firefox no-script issue is resolved. The helper, Inter CSS and WOFF2
@@ -100,12 +125,10 @@ port 4512 completed and released the lock. All 13 desktop phone crops
 passed, including the nine affected views. All three engines decoded the
 five tools' images after scrolling.
 
-## Review checkpoint
+## Preserved evidence
 
-Hold `w06/household-visual-refinement` at
-`feac2c22b0ac128b9cf4b7ed018482449f26575b` for founder review.
-Read `git show feac2c2:docs/w06-household-refinement.md` for integration
-steps, checks and the D-9 preview. All 23 paths pass ownership from
-`f0bd32b`. Preserve the related-tool wiring from your branch. The shared
-capture and URL requests above remain open. Do not promote the copy
-preview or integrate this branch before the review decision.
+Keep the two original review PDFs in the main workspace's
+`.local/output/pdf/`, the port 4610 gallery and 86-PDF pack in the
+coordination checkout, and `.local/compare/` and test logs in the
+refinement checkout. Write any new verification output separately.
+All 23 refinement paths passed ownership from `f0bd32b`.

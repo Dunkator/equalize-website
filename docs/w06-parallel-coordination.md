@@ -3,9 +3,12 @@
 21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
 This is a local review record only. Keep it separate from the common tag.
 
-**For Claude.** Use [the five-branch checkpoint](w06-household-wave-checkpoint.md)
-for current heads and review requests. The entries below record earlier
-coordination and diagnostics in reverse order.
+**For Claude.** The founder accepted `feac2c2` for local integration and
+approved all five D-9 promotions subject to final product accuracy checks.
+Use the [integration handover and three shared requests](w06-refinement-requests.md).
+This supersedes the hold at `a7fc868`. The original
+[five-branch checkpoint](w06-household-wave-checkpoint.md) and the entries
+below are historical. Those five branches have already been integrated.
 
 ## Household heads available for Claude’s cross-review
 
