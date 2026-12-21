@@ -1,0 +1,70 @@
+---
+permalink: /guides/how-to-organise-a-grocery-list/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "How to organise a grocery list | Equalize"
+  description: "Turn meal ideas into a grocery list organised by aisle. Work out what to buy, combine quantities and split a shop between two people."
+  h1: "How to organise a grocery list"
+  primaryIntent: "how to organise a grocery list"
+lede: "A recipe tells you when to add an onion. A shopping list needs to tell you how many onions to buy for the whole week, while you’re standing by the vegetables."
+guide:
+  id: how-to-organise-a-grocery-list
+  category: shopping
+  tools: [shopping-list]
+  summary: "Go from a plan for two dinners to one list you can follow around the shop."
+  keyPoints:
+    - "Combine quantities across meals before checking the cupboards."
+    - "Write each item in the units you’ll pick up at the shelf."
+    - "Group items by where you’ll find them and give each section to one shopper."
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Start with the meals you’ll actually eat at home</h2>
+<p>Check the calendar before you write a menu. If you’re away on Thursday and eating Wednesday’s leftovers on Friday, you might only need to plan three evening meals for the working week. Ask who else is eating at home and on which days.</p>
+<p>Jot down what each meal takes, including small things like a lemon for the dressing. Add breakfast, packed lunches and snacks. Then put the lists side by side. Look for ingredients that come up twice, especially when one recipe gives a weight and another gives a count.</p>
+
+<h2>Combine quantities and check what’s left</h2>
+<p>Walk round the kitchen once with the combined list. Check what’s inside each packet. A box of six eggs with two left in it is easy to count as a full box from the fridge door.</p>
+<div class="example">
+  <p class="example__label">Worked example</p>
+  <p>Two housemates are making a tray of roasted vegetables on Monday and chickpea curry on Tuesday. They check three ingredients before heading out.</p>
+  <ul>
+    <li><strong>Peppers.</strong> The tray needs three and the curry needs one. There’s a pepper in the fridge, so they write “Peppers, 3 loose”.</li>
+    <li><strong>Chickpeas.</strong> Each meal uses one 400 g tin. They find one in the cupboard, so they write “Chickpeas, 1 × 400 g tin”.</li>
+    <li><strong>Rice.</strong> They need 150 g for Tuesday. There’s enough in the open bag, so they leave it off the list.</li>
+  </ul>
+  <p>They put the peppers under Produce and the chickpeas under Pantry. The quantities now tell either housemate exactly what to pick up.</p>
+</div>
+{{ inlineToolCard(toolsReleased | toolById("shopping-list"), {
+  title: "Put the two dinners on one list",
+  text: "Add the peppers and chickpeas with their quantities, then group the rest of your shop.",
+  action: "Make a shopping list"
+}) }}
+
+<h2>Use the shop’s layout</h2>
+<p>Think through the route from the entrance to the till. Where do you pick up bread? If wraps are beside the fresh loaves, keep them together under Bakery. If you buy wraps from a separate aisle, a heading like “World foods” may be more useful.</p>
+<p>Give different forms of the same ingredient separate lines. Frozen peas and a bag of fresh peas sit in different places. You can tick one off and still see the other when you get to the freezers.</p>
+<p>For a second stop, try a heading with the name of the shop. Put “Sourdough, 1 large” under the local bakery’s name so nobody buys it on the supermarket run.</p>
+
+<h2>Hand over a section at a time</h2>
+<p>When two people shop together, agree who will cover each section before you separate. One person can take Produce and Bakery while the other picks up tins and household supplies. If you’re using two paper copies, circle your own sections first.</p>
+<p>Agree what to do if something is missing. For a curry you might accept any colour of pepper. If a particular ingredient matters, include that detail in its name and leave the box empty if you can’t find it.</p>
+<p>Compare unticked lines before you queue. Carry anything you still need over to the next trip. At home, keep a blank sheet near the cupboards so whoever finishes something can write it down straight away.</p>
+{% endblock %}
+{% block faqs %}
+<details>
+  <summary>What categories do I need for a small shop?</summary>
+  <div><p>Start with the places you’ll visit. For soup and toast that might be Produce, Pantry and Bakery. Add Household if you’re picking up things like washing-up liquid too.</p></div>
+</details>
+<details>
+  <summary>How do I include something I only buy occasionally?</summary>
+  <div><p>Keep a short list of things to check, such as foil, tea bags or dishwasher tablets. Look at it before leaving and put only the things running low on your shopping list.</p></div>
+</details>
+<details>
+  <summary>How do I avoid buying something twice?</summary>
+  <div><p>Read each group aloud together. “Passata” and “Sieved tomatoes” could be the same purchase. If so, agree on one name and combine the quantities before dividing up the shop.</p></div>
+</details>
+{% endblock %}
