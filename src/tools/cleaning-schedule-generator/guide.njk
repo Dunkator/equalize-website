@@ -1,0 +1,54 @@
+---
+permalink: /guides/how-to-plan-a-cleaning-routine/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "How to plan a cleaning routine | Equalize"
+  description: "Plan a cleaning routine around the evenings you have free. Use a shared kitchen example to test a busy Monday and make room for monthly jobs."
+  h1: "How to plan a cleaning routine"
+  primaryIntent: "how to plan a cleaning routine"
+lede: "A kitchen can look tidy every morning while the cupboard fronts wait for weeks. Give the occasional jobs a date, then check what else lands on that day."
+guide:
+  id: how-to-plan-a-cleaning-routine
+  category: chores
+  tools: [cleaning-schedule]
+  summary: "Fit occasional cleaning around the jobs you already do each day."
+  keyPoints:
+    - "Start with one room and the moments you already spend there."
+    - "Check a day when a monthly job and a weekly job coincide."
+    - "Try the routine for a week and revise the estimates together."
+---
+{% extends "layouts/guide.njk" %}
+{% from "components/cards.njk" import inlineToolCard %}
+{% block body %}
+<h2>Start with a room you use together</h2>
+<p>Think about the last time you cooked. Which jobs did you finish before sitting down? Which were still waiting when someone came in to make breakfast? Write those down while you can remember how long they took.</p>
+<p>Two flatmates agree to leave the worktops clear each night. They can wipe them while the kettle boils after dinner. Cleaning the hob takes longer, so they want to give it a regular slot. The cupboard fronts tend to get forgotten altogether.</p>
+
+<h2>Put the routine on a real week</h2>
+<p>The flatmates have half an hour to spare on Mondays and Thursdays. On other evenings, they only want the quick wipe. They try these estimates for February 2027.</p>
+<ul>
+  <li>Wipe worktops every day, allowing five minutes.</li>
+  <li>Clean the hob every Monday, allowing 15 minutes.</li>
+  <li>Wipe cupboard fronts on the first of each month, allowing 20 minutes.</li>
+</ul>
+<div class="example">
+  <p class="example__label">Monday 1 February</p>
+  <p>All three jobs fall together. Five minutes plus 15 plus 20 comes to 40 minutes, ten more than they have. They could split the jobs between them or change the cupboard job to Thursday 4 February.</p>
+  <p>With the change, Monday takes 20 minutes and Thursday takes 25. The worktops still get a wipe every evening.</p>
+</div>
+{{ inlineToolCard(toolsReleased | toolById("cleaning-schedule"), {
+  title: "Try the two evenings in your kitchen",
+  text: "Keep the kitchen tasks, remove the other rooms and select Monday and Thursday. Compare the first week with the cupboard job on day 1 and on day 4.",
+  action: "Plan my cleaning routine"
+}) }}
+
+<h2>Check the next month before repeating the plan</h2>
+<p>The fourth of a month won’t always be a Thursday. If you choose a Saturday for a monthly job but only have Mondays and Thursdays free, look at the following Monday. If the month ends first, check the preceding Thursday instead.</p>
+<p>For a completely free evening, check the daily jobs too. To keep Sunday clear, change the worktop task to weekly, make Monday through Saturday available and choose all six days for that task. Give the hob an explicit Monday slot so it stays put.</p>
+
+<h2>Use the first week to improve the estimates</h2>
+<p>Keep a paper copy near the kitchen. Write the actual time beside a job that took longer than expected. Did cleaning the hob include clearing the pans first? Decide whether to add those minutes or put the pans away as part of washing up.</p>
+<p>After a week, compare the notes together. If the same job keeps slipping, try a different day or divide it into smaller jobs. Leave an estimate blank when you’re unsure and allow some spare time on that day.</p>
+{% endblock %}

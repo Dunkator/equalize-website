@@ -1,0 +1,139 @@
+---
+permalink: /tools/cleaning-schedule-generator/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Household Cleaning Schedule Generator | Equalize"
+  description: "Build a printable cleaning schedule by room, with editable daily, weekly and monthly tasks. Choose preferred days and check time estimates."
+  h1: "Household cleaning schedule generator"
+  primaryIntent: "household cleaning schedule"
+lede: "Plan a month of cleaning, from a quick wipe of the worktops to a weekend vacuum. Check which days look busy and print a calendar for the fridge."
+tool:
+  id: cleaning-schedule
+  category: chores
+  icon: sparkle
+  question: "Which cleaning jobs are due each day?"
+  capabilities: [print, csv]
+  kind: generator
+  owner: codex
+  core: household
+  related: [chores-checklist]
+  guides: [how-to-plan-a-cleaning-routine]
+  bridge: cleaning-schedule
+  workspaceLabel: "Plan your month"
+  csvFilename: cleaning-schedule.csv
+  printCss: true
+  printName: "cleaning schedule generator"
+  exportNote: "Print either or both formats in landscape on A4 or US Letter. The detailed schedule includes rooms and individual estimates. CSV includes dates, tasks, rooms, frequency and estimated minutes. Check private labels before sharing."
+  print:
+    descriptor: "Cleaning schedule"
+    formats:
+      - { id: overview, label: "Monthly overview", default: true }
+      - { id: detailed, label: "Detailed schedule" }
+hub: { order: 30 }
+---
+{% extends "layouts/tool.njk" %}
+{% from "components/form.njk" import step, field, selectField, actionBar, tiles, calendarView, agendaList, workedExample, faqs, faq %}
+{% macro days(id, legend, preferred=false) %}
+<fieldset class="field" id="f-{{ id }}">
+  <legend class="group-label">{{ legend }}</legend>
+  <div class="rnav">
+    {% for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+    <label class="check"><input type="checkbox" name="{{ id }}" value="{{ loop.index0 }}"{% if preferred %} checked data-affects-result{% endif %}>{{ day }}</label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endmacro %}
+{% block workspace %}
+{% call step(1, "Choose a month") %}
+  <div class="fgrid">
+    {{ selectField("f-month", "Month", []) }}
+    {{ selectField("f-year", "Year", []) }}
+  </div>
+{% endcall %}
+{% call step(2, "Choose rooms and tasks") %}
+  <div class="field">
+    <p id="count" class="field__label"></p>
+    <p class="hint">Try the starter plan as it stands or open a room to change a task, its frequency or its time. All nine jobs are suggestions.</p>
+    <div id="rooms" class="faqs"></div>
+    <div class="dialog__actions">
+      <button class="btn btn-secondary" type="button" id="f-add">{% icon "plus" %}Add a task</button>
+      <button class="btn btn-secondary" type="button" id="add-room">Add a room</button>
+      <button class="btn btn-link" type="button" id="clear-tasks">Clear all tasks</button>
+    </div>
+  </div>
+{% endcall %}
+{% call step(3, "Set your routine") %}
+  {{ days("preferred", "Days for weekly and monthly jobs", true) }}
+  <p class="hint">Daily routines happen every day, including days you leave unticked. To skip Sundays for a routine, choose Weekly and select the days you want.</p>
+  {{ field("f-guide", "Daily time guide in minutes", optional=true, inputmode="numeric", value="30", hint="Leave blank to switch off. Busy days get a warning. All tasks stay on the schedule.") }}
+{% endcall %}
+{{ actionBar("Generate schedule") }}
+
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <h2 class="dialog__title" id="editor-title"></h2>
+  <div id="room-fields" class="field">
+    {{ field("f-name", "Room name", hint="Give each room a different name, up to 40 characters.", affects=false) }}
+    {{ selectField("f-template", "Start with", [
+      {value:"", label:"Empty room"}, {value:"kitchen", label:"Kitchen tasks"}, {value:"bathroom", label:"Bathroom tasks"}, {value:"living", label:"Living room tasks"}
+    ], affects=false) }}
+  </div>
+  <div id="task-fields" class="field">
+    {{ field("f-title", "Task", hint="Up to 100 characters", affects=false) }}
+    {{ selectField("f-room", "Room", [], affects=false) }}
+    {{ selectField("f-frequency", "How often?", [
+      {value:"daily", label:"Daily"}, {value:"weekly", label:"Weekly"}, {value:"monthly", label:"Monthly"}
+    ], affects=false) }}
+    <div id="weekly">
+      <label class="check"><input id="specific" type="checkbox">Choose my own weekdays</label>
+      <p class="hint" id="auto">Otherwise, the planner takes turns using your preferred days, starting with the first one in the week.</p>
+      {{ days("chosen", "Choose one or more preferred days") }}
+    </div>
+    {{ field("f-day", "Day of the month", hint="Choose a day from 1 to 31.", inputmode="numeric", affects=false) }}
+    {{ field("f-minutes", "Estimated minutes", optional=true, hint="1 to 480 per visit. Leave blank if unsure.", inputmode="numeric", affects=false) }}
+  </div>
+  <div class="dialog__actions">
+    <button class="btn btn-primary" type="button" id="save">Save</button>
+    <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
+    <button class="btn btn-link" type="button" id="remove">Remove</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block result %}
+{{ tiles() }}
+<div id="changes" class="field"></div>
+{% endblock %}
+{% block breakdown %}
+<h3 id="schedule-title"></h3>
+{{ calendarView("result-calendar", "Month calendar") }}
+{{ agendaList("result-agenda", "Cleaning agenda") }}
+{% endblock %}
+{% block method %}
+<p class="notice" id="load-notice">To generate a personal schedule, enable JavaScript and reload this page.</p>
+<h2>How the schedule picks dates</h2>
+<p>Pick up to 20 rooms and 100 tasks. Two bathrooms can have separate routines. Give each a name you’ll recognise, such as “Upstairs bathroom” and “En suite”.</p>
+<ul>
+  <li><strong>Daily</strong> means every date in the month.</li>
+  <li><strong>Weekly</strong> lets you choose one or more preferred days. Leave it on automatic to give each job one day in turn, from Monday to Sunday, in the order you added the tasks. Jobs with their own weekdays skip this queue.</li>
+  <li><strong>Monthly</strong> starts on your chosen date. If the month is shorter, the planner starts at its last day. It then looks for the next preferred day, going back to the last preferred day if there’s none left.</li>
+</ul>
+<p>The daily guide compares your estimate with the time you have. A job with no estimate still appears. Its time won’t count towards the total.</p>
+{% set routine = (tool | relatedGuides(guidesReleased)) | first %}
+{% if routine %}<p>Try the kitchen example in <a href="{{ routine.url }}">how to plan a cleaning routine</a> to make space on a busy evening.</p>{% endif %}
+{% endblock %}
+{% block example %}
+<h2>What happens to a job set for the 31st?</h2>
+{% call workedExample("The last Friday in February") %}
+<p>You want to wipe the cupboard fronts on the 31st and you’ve selected Monday to Friday. February 2027 ends on Sunday 28 February. The last selected day is Friday 26 February, so that’s when the job appears. Change the month to March and the original request still stands. Wednesday 31 March is available.</p>
+{% endcall %}
+{% endblock %}
+{% block faqs %}
+<h2>Questions about your cleaning schedule</h2>
+{% call faqs() %}
+{% call faq("Do I have to follow these frequencies?") %}<p>No. They’re starting points. Open a room, choose a task and change how often it appears, or remove it altogether.</p>{% endcall %}
+{% call faq("How do I make a busy day lighter?") %}<p>Look at the weekly and monthly jobs on that date. Move one to another preferred day and generate the schedule again. The planner never moves a task to meet your time guide.</p>{% endcall %}
+{% call faq("Can I assign jobs to people?") %}<p>Use the schedule for dates and a chore chart to agree who takes each job. You can also set up shared chores in Equalize. This page doesn’t sync with the app.</p>{% endcall %}
+{% call faq("Which version should I print?") %}<p>Use the overview for one tick per day covering all daily routines. Choose the detailed schedule to tick each job individually. Print or save a copy before you refresh or close the page.</p>{% endcall %}
+{% endcall %}
+{% endblock %}
