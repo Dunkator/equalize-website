@@ -491,7 +491,7 @@ test.describe('print (Chromium page.pdf)', () => {
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     const root = page.locator('.print-root');
     for (const t of ['Grocery budget', '£520.00', 'Fruit and veg', '£130.00', 'Unallocated', '£52.00', 'Estimated weekly equivalent', '£120.00',
-      'We use 52 weeks per year to estimate an average month. Your spending in a particular month may differ.', '£212.40', '£307.60', '40.85%', '1 to 31 March 2027']) {
+      'We use 52 weeks per year to estimate an average month. Your spending in a particular month may differ.', '£212.40', '£307.60', '40.85%', '1 to 31 March 2027', 'Per day, 20 days left', '£15.38']) {
       await expect(root).toContainText(t);
     }
     await expect(root).not.toContainText('Saturdays');
@@ -506,6 +506,6 @@ test.describe('print (Chromium page.pdf)', () => {
     await calculate(page, 'g04over');
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     const root = page.locator('.print-root');
-    for (const t of ['Over budget', '£10.00', '114.29%', '1 to 7 January 2027']) await expect(root).toContainText(t);
+    for (const t of ['Over budget', '£10.00', '114.29%', '1 to 7 January 2027', 'nothing is left to spend']) await expect(root).toContainText(t);
   });
 });

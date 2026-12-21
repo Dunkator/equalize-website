@@ -48,14 +48,17 @@ export function buildPrint(model, choices = { options: [] }) {
     factsLabel: 'At a glance', facts
   });
 
-  /* Allocations: table and a share bar (display only; exact amounts in the table) */
-  const allocationRows = model.categories.map(c => [p.who({ hue: c.hue, name: c.label }), ...(pct ? [percentText(c.points, { trim: true })] : []), { lead: money(c.amount) }]);
+  /* Allocations: table and a share bar (display only; exact amounts in the table).
+     Past four categories the table goes compact and drops the initials badges, which
+     set the row height; the share bar labels its own segments. */
+  const compact = n > 4;
+  const allocationRows = model.categories.map(c => [compact ? c.label : p.who({ hue: c.hue, name: c.label }), ...(pct ? [percentText(c.points, { trim: true })] : []), { lead: money(c.amount) }]);
   allocationRows.push(['Unallocated', ...(pct ? [''] : []), { lead: money(model.unallocated) }]);
   const allocation = p.table({
     columns: [{ label: 'Category' }, ...(pct ? [{ label: 'Share', num: true }] : []), { label: 'Amount', num: true }],
     rows: allocationRows,
     total: ['Total budget', ...(pct ? [''] : []), money(model.budget)],
-    compact: n > 4
+    compact
   });
   const segments = [...model.categories.map(c => ({ hue: c.hue, value: Number(c.amount), label: c.label })),
     { hue: UNALLOCATED_HUE, value: Number(model.unallocated), label: 'Unallocated' }];
@@ -89,7 +92,10 @@ export function buildPrint(model, choices = { options: [] }) {
       [over ? 'Over budget' : 'Left to spend', { lead: money(over ? model.overage : model.balance) }],
       ['Budget used', usedPct]];
     if (model.daily && model.daily.amount !== null) rows.push([`Per day, ${dayCount(model.daily.remainingDays)} left`, { lead: money(model.daily.amount) }]);
-    const daily = dailyText(model);
+    // The sentence repeats the per-day row in the ordinary case, so it prints only when it adds
+    // something: the period has ended or not started, or nothing is left to spend.
+    const plainDaily = model.daily && model.daily.amount !== null && model.balance > 0n && model.daily.asOfDate >= model.daily.startDate;
+    const daily = plainDaily ? null : dailyText(model);
     sections.push(pb.duo(
       pb.box({ icon: 'calendar', heading: 'Weekly and monthly' }, ...figures),
       pb.box({ icon: 'receipt', heading: model.daily ? `Spent up to ${longDate(model.daily.asOfDate)}` : 'Spending so far' },
