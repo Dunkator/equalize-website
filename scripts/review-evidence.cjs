@@ -45,7 +45,7 @@ function build() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
   const env = { ...process.env, EQUALIZE_DEV: '1', EQUALIZE_PREVIEW: '1', EQUALIZE_REHEARSE: '1' };
-  for (const k of ['VERCEL', 'VERCEL_ENV', 'CI']) delete env[k];
+  for (const k of ['VERCEL', 'VERCEL_ENV', 'CI', 'EQUALIZE_NO_MINIFY']) delete env[k];
   const run = spawnSync(process.execPath, [path.join(REPO, 'node_modules', '@11ty', 'eleventy', 'cmd.cjs'), '--quiet', `--output=${SITE}`],
     { cwd: REPO, env, stdio: 'inherit' });
   if (run.status !== 0) throw new Error('rehearsal build failed');

@@ -24,7 +24,10 @@ module.exports = Object.freeze({
     owner: ['claude', 'codex'],
     // Core module folders under src/js/core/ (decision B1: `money` is the financial core).
     core: ['money', 'household', 'batch2'],
-    hubLists: ['tools', 'guides']
+    hubLists: ['tools', 'guides'],
+    // CR-6: optional tool.appVariant / guide.appVariant (end-of-page app section).
+    // Default: money for the money category, household for every other category.
+    appVariant: ['money', 'household', 'general']
   },
   // Visitor-facing capability tags (W04 §2.3: capabilities, never tool types).
   // `copy` is not shown as a tag.

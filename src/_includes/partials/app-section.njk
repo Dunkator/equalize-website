@@ -1,6 +1,8 @@
 {#- End-of-page app section, id="get-equalize" (W04 §2.5, proposal §9.2):
     the target of the header's "Get the app". Never printed.
-    Inputs: appVariant ("money" | "general"), appNewTab (tool pages: true, A9),
+    Inputs: appVariant ("money" | "household" | "general"; CR-6: tool and guide
+    pages take it from front matter appVariant, else money or household by
+    category; hubs use general), appNewTab (tool pages: true, A9),
     appPlacement (data attribute only; tool and hub placements are outside the
     analytics allowlist, and framework pages do not load analytics.js). -#}
 {%- set appCopy = nav.appSection[appVariant] or nav.appSection.general %}

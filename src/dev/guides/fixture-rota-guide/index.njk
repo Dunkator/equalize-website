@@ -12,6 +12,8 @@ guide:
   id: fixture-rota-guide
   category: chores
   tools: [fixture-rota]
+  # CR-6 fixture: an explicit app variant overrides the category default (household).
+  appVariant: general
   keyPoints:
     - "Fixed owners keep a job with one person."
     - "Rotation moves each job on every week."
@@ -19,6 +21,9 @@ guide:
 ---
 {% extends "layouts/guide.njk" %}
 {% block body %}
+{% from "components/cards.njk" import inlineToolCard %}
 <h2>Fixed or rotating</h2>
 <p>Choose per job.</p>
+{#- CR-6 fixture: contextual wording; "&" proves the text is escaped. -#}
+{{ inlineToolCard(toolsReleased | toolById("fixture-rota"), { title: "Try it with your weekly jobs", text: "Pick the jobs under “Food & shopping” first.", action: "Build your rota" }) }}
 {% endblock %}

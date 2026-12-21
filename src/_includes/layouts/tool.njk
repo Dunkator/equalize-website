@@ -166,7 +166,8 @@
     </div>
   </dialog>
 </main>
-{%- set appVariant = "money" if tool.category == "money" else "general" %}
+{#- CR-6: front matter tool.appVariant, else money for money tools and household for the rest. -#}
+{%- set appVariant = tool.appVariant or ("money" if tool.category == "money" else "household") %}
 {%- set phoneVariant = tool.category %}
 {%- set appNewTab = true %}
 {%- set appPlacement = "tool-end" %}

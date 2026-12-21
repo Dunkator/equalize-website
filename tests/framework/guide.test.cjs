@@ -103,6 +103,22 @@ test('built guide fixtures: layout, contents, dates, structured data and gating'
     assert.doesNotMatch(hub, /href="\/dev\/guides\/fixture-rota-guide\/"/);
     // The tool links back to its guide.
     assert.match(dev.read('dev/tools/fixture-split/index.html'), /class="tcard__kind">Guide<\/span>\s*<h3 class="tcard__title"><a href="\/dev\/guides\/fixture-split-guide\/">/);
+
+    // CR-6: app section variant. Default money for money pages, household for
+    // every other category; front matter appVariant overrides it.
+    const nav = require(path.join(paths.root, 'src/_data/nav.js'));
+    const appHeading = rel => dev.read(rel).match(/id="get-equalize-title">([^<]+)</)[1].replace(/&#39;/g, "'");
+    assert.equal(appHeading('dev/tools/fixture-split/index.html'), nav.appSection.money.heading);
+    assert.equal(appHeading('dev/guides/fixture-split-guide/index.html'), nav.appSection.money.heading);
+    assert.equal(appHeading('dev/tools/fixture-rota/index.html'), nav.appSection.household.heading);
+    assert.equal(appHeading('dev/guides/fixture-rota-guide/index.html'), nav.appSection.general.heading, 'appVariant: general');
+    assert.match(dev.read('dev/tools/fixture-rota/index.html'), /<span>Assign chores to people in your household<\/span>/);
+    // CR-6: contextual inline card wording, escaped, with the tool's H1 kept in the accessible name.
+    assert.match(preview, /<aside class="inline-tool acc-chores" aria-label="Try the Chore rota fixture">/);
+    assert.match(preview, /<p class="inline-tool__text">Try it with your weekly jobs<small>Pick the jobs under “Food &amp; shopping” first\.<\/small><\/p>/);
+    assert.match(preview, /href="\/dev\/tools\/fixture-rota\/">Build your rota<span class="sr-only">: Chore rota fixture<\/span><\/a>/);
+    // Without wording the card keeps its defaults (H1, question, CR-3 action).
+    assert.match(html, /<p class="inline-tool__text">Shared cost splitter fixture<small>How should we share one cost, equally or by agreed weights\?<\/small><\/p><a class="btn btn-outline btn-sm" href="\/dev\/tools\/fixture-split\/">Try it with your numbers</);
   } finally {
     dev.cleanup();
   }

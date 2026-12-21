@@ -117,6 +117,9 @@ test('category, enums, capabilities and the CSV filename are checked', () => {
   assert.deepEqual(codes(validateContent([entry(tool({ tool: { owner: 'someone' } }))], opts())), ['enum']);
   assert.deepEqual(codes(validateContent([entry(tool({ tool: { capabilities: ['print', 'share'] } }))], opts())), ['enum']);
   assert.deepEqual(codes(validateContent([entry(tool({ tool: { csvFilename: 'Our Household.csv' } }))], opts())), ['required']);
+  // CR-6: the app section variant is optional and must be a known variant.
+  for (const appVariant of schema.enums.appVariant) assert.deepEqual(codes(validateContent([entry(tool({ tool: { appVariant } }))], opts())), []);
+  assert.deepEqual(codes(validateContent([entry(tool({ tool: { appVariant: 'chores' } }))], opts())), ['enum']);
 });
 
 test('related tools and guides must be registered (they may be unreleased); bridge key must exist', () => {
@@ -147,6 +150,8 @@ test('guides: category, 3 to 5 key points, related guides, https sources; releas
   const g = (over, top = {}) => entry({ ...guide, ...top, guide: { ...guide.guide, ...over } }, './src/guides/g.njk');
   const run = (...entries) => codes(validateContent([entry(tool()), ...entries], opts()));
   assert.deepEqual(run(g({ category: 'pets' })), ['category']);
+  assert.deepEqual(run(g({ appVariant: 'household' })), []);
+  assert.deepEqual(run(g({ appVariant: 'shopping' })), ['enum']);
   assert.deepEqual(run(g({ keyPoints: ['One.', 'Two.'] })), ['key-points']);
   assert.deepEqual(run(g({ keyPoints: ['1', '2', '3', '4', '5', '6'] })), ['key-points']);
   assert.deepEqual(run(g({ keyPoints: ['One.', '', 'Three.'] })), ['key-points']);

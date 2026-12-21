@@ -107,7 +107,8 @@
   </section>
 {%- endif %}
 </main>
-{%- set appVariant = "money" if guide.category == "money" else "general" %}
+{#- CR-6: front matter guide.appVariant, else money for money guides and household for the rest. -#}
+{%- set appVariant = guide.appVariant or ("money" if guide.category == "money" else "household") %}
 {%- set phoneVariant = guide.category %}
 {%- set appNewTab = false %}
 {%- set appPlacement = "guide-end" %}

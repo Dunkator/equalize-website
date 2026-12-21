@@ -25,14 +25,23 @@
 </article>
 {%- endmacro %}
 
-{#- Inline tool card for guides (W04 proposal §8): at most two per guide. -#}
-{%- macro inlineToolCard(item) -%}
+{#- Inline tool card for guides (W04 proposal §8): at most two per guide.
+    CR-6: optional contextual wording, so a guide can tie the card to the example
+    just above it without copying the markup:
+      {{ inlineToolCard(toolsReleased | toolById("x"), {
+           title: "Try it with your weekly shop",
+           text: "Choose the jobs you need under “Food & shopping”.",
+           action: "Build your chores checklist" }) }}
+    Each key is optional; the defaults are the tool's H1, its question and the
+    CR-3 action. Plain text only (autoescaped). The accessible name keeps the
+    tool's H1, so the link still says where it goes. -#}
+{%- macro inlineToolCard(item, wording = {}) -%}
 {%- if item %}
 <aside class="inline-tool acc-{{ item.data.tool.category }}" aria-label="Try the {{ item.data.seo.h1 }}">
   <span class="tcard__icon">{% icon item.data.tool.icon or "check" %}</span>
-  <p class="inline-tool__text">{{ item.data.seo.h1 }}<small>{{ item.data.tool.question }}</small></p>
+  <p class="inline-tool__text">{{ wording.title or item.data.seo.h1 }}<small>{{ wording.text or item.data.tool.question }}</small></p>
   {#- CR-3 (Wave 1): "with your numbers" fits calculators only. -#}
-  <a class="btn btn-outline btn-sm" href="{{ item.url }}">{{ "Try it with your numbers" if item.data.tool.kind == "calculator" else "Try the tool" }}<span class="sr-only">: {{ item.data.seo.h1 }}</span></a>
+  <a class="btn btn-outline btn-sm" href="{{ item.url }}">{{ wording.action or ("Try it with your numbers" if item.data.tool.kind == "calculator" else "Try the tool") }}<span class="sr-only">: {{ item.data.seo.h1 }}</span></a>
 </aside>
 {%- endif %}
 {%- endmacro %}

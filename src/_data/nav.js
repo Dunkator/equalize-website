@@ -53,6 +53,16 @@ module.exports = Object.freeze({
         'Assign chores and track completion together'
       ]
     },
+    // CR-6: Codex's approved household-tool copy (docs/w06-wave1-household-approval.md),
+    // the default for every non-money tool and guide.
+    household: {
+      heading: 'Share the chores with Equalize',
+      points: [
+        'Assign chores to people in your household',
+        'See which jobs are done and which still need doing',
+        'Share a shopping list and see who’s buying what'
+      ]
+    },
     money: {
       heading: 'Keep your shared costs in balance, every day',
       points: [
