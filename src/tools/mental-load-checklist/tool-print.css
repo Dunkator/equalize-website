@@ -1,0 +1,21 @@
+/* Colour belongs to the stage status. Labels and outlines survive economy mode. */
+table.p-ml-map, table.p-ml-people { table-layout: fixed; }
+table.p-ml-map col:first-child { width: 37%; }
+table.p-ml-people thead th:first-child { width: 31%; }
+table.p-ml-map thead tr:first-child th { padding: 0 0 2mm; border: 0; background: transparent; }
+.p-ml-key { display: flex; justify-content: space-between; gap: 1mm; }
+.p-ml-key span, .p-ml-stage {
+  background: var(--ht); color: var(--hs); border: .8pt solid var(--hl); border-radius: 2mm;
+}
+.p-ml-key span { padding: 1.3mm 1.6mm; font-size: 8.5pt; text-transform: none; letter-spacing: 0; }
+.p-ml-key b { margin-left: 1mm; }
+table.p-ml-map tbody :is(th, td) { vertical-align: middle; padding: 1.1mm; line-height: 1.28; }
+.p-ml-stage { display: block; text-align: center; padding: 1.6mm 1mm; font-weight: 600; }
+table.p-ml-map .p-ml-stage { font-size: 9.5pt; line-height: 1.2; }
+.p-ml-category, .p-ml-stage small { display: block; font-size: 8pt; font-weight: 500; }
+.p-ml-category { color: var(--ink-3); margin-top: .6mm; }
+table.p-ml-map thead tr:last-child th:not(:first-child) { text-align: center; }
+table.p-ml-people b { color: var(--hs); }
+table.p-ml-people + .p-note { margin-top: 2.5mm; break-before: avoid; }
+.p-ml-key { margin-top: 1.5mm; }
+table.p-ml-map tbody tr:last-child, table.p-ml-people + .p-note { break-after: avoid; }

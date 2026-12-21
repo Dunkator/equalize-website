@@ -1,0 +1,67 @@
+---
+permalink: /guides/how-to-share-the-mental-load/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "How to Share the Mental Load at Home | Equalize"
+  description: "Trace a household repair from the first drip to the final check. Learn how to talk about who notices, plans and follows up on everyday jobs."
+  h1: "How to share the mental load at home"
+  primaryIntent: "how to share the mental load"
+lede: "The plumber has gone. Who remembers to look under the sink tomorrow to see whether the leak has stopped? That’s a useful place to start a conversation about the mental load."
+guide:
+  id: how-to-share-the-mental-load
+  category: organisation
+  tools: [mental-load]
+  summary: "Follow a repair from start to finish and agree how to handle the next one."
+  keyPoints:
+    - "Pick one recent job that everyone remembers."
+    - "Ask who spotted it, who made a plan and who checked it was finished."
+    - "Agree how the next person will know it’s their turn to act."
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% from "components/form.njk" import workedExample, faq %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Start with something that actually happened</h2>
+<p>The mental load includes remembering what needs attention, working out what to do and keeping track of it afterwards. Those steps can be easy to miss when you only see the finished job.</p>
+<p>Choose a job you both remember, such as getting a leak fixed. Try asking “How did we get from the first wet patch to a dry cupboard?” Give each person a chance to tell the story. Start with what happened, even if you’d do it differently next time.</p>
+
+<h2>Trace the work behind a repair</h2>
+{% call workedExample("A leak under the kitchen sink") %}
+<p>Two flatmates agree they’ll call the job finished when they’ve checked the cupboard the day after the repair.</p>
+<ol>
+  <li><strong>Notice.</strong> Kit finds a wet tea towel under the sink. After drying the shelf, Kit checks again and spots a drip.</li>
+  <li><strong>Plan.</strong> Kit contacts the landlord. Lee and Kit compare shifts and agree on a time when Lee can let the plumber in.</li>
+  <li><strong>Complete.</strong> Lee shows the plumber the leak and checks the shelf the following day. It’s dry. Lee lets Kit know.</li>
+</ol>
+<p>They write down Kit for noticing, both names for planning and Lee for completing. They also make a note that Kit dealt with the messages. The word “shared” alone wouldn’t tell them that.</p>
+{% endcall %}
+{{ inlineToolCard(toolsReleased | toolById("mental-load"), {
+  title: "Trace your last repair",
+  text: "Find “Arranging repairs” in the starter list. Choose who noticed the problem, made the plan and checked the work.",
+  action: "Map the stages"
+}) }}
+
+<h2>Find the point where someone else steps in</h2>
+<p>A job can stall while two people each think the other has the next step. Ask exactly when responsibility changes hands. For the leak, that might be when the landlord offers a time or when someone confirms the appointment.</p>
+<p>Try completing these sentences together.</p>
+<ul>
+  <li>“I’ll know I need to act when…”</li>
+  <li>“The information I’ll need is…”</li>
+  <li>“You’ll know I’ve finished when…”</li>
+</ul>
+<p>Kit and Lee agree that whoever confirms a visit will put the time and the contact details in a message. The person staying in will reply to confirm they’ve seen it. If the time changes, they’ll check again before accepting a new slot.</p>
+
+<h2>Decide what to leave open</h2>
+<p>If you haven’t discussed a step, leave it unreviewed. If you’ve talked it through and still don’t know who will do it, write “No owner agreed”. Pick a moment to come back to it, such as when next week’s shifts are confirmed. Leave out any topics you’d prefer to keep private.</p>
+<p>Some stages might never come up. For instance, if a building manager books routine maintenance without anyone in the flat needing to make arrangements, you might mark planning for that visit as “N/A”.</p>
+
+<h2>Check the agreement after the next job</h2>
+<p>Ask what went as expected and what needed a reminder. If someone still needed to chase a reply, decide where that step belongs. You might find it useful to give “Follow up on unanswered repair requests” its own line.</p>
+<p>Read the counts alongside the story. Ten minutes checking a cupboard and a week of trying to arrange a visit could each appear once. Ask which details you want to remember next time.</p>
+{% endblock %}
+{% block faqs %}
+{% call faq("What if we remember the job differently?") %}<p>Compare one detail at a time. Perhaps one person spotted the damp shelf and another found the source. Record both if you agree it was shared, or leave the question open until you’ve had time to think.</p>{% endcall %}
+{% call faq("Does this work for regular jobs?") %}<p>Yes. Pick the most recent time you did the job. For laundry, you might start with who noticed the last clean uniform and finish with who put the dry one away. Compare that with a different week if the routine changes.</p>{% endcall %}
+{% endblock %}
