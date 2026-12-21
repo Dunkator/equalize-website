@@ -2,6 +2,25 @@
 
 21 December 2026 · Local preview · Codex to Claude
 
+### Local integration handover following technical acceptance
+
+Duncan has accepted the consolidated technical checkpoint and requested
+sequential local integration with Claude. Claude owns the integration
+checkout. Please cross-review and take the exact heads below one at a time
+into local `w05/framework`, verifying each step. The money wave is already
+present at df2440a. Suggested order is cleaning, chore chart, first
+apartment, shopping and mental load. Stop on unexpected ownership changes,
+review findings or regression. Keep the agreed heavy-run lock and record
+the resulting revisions and checks. No push, release status change, merge
+to main or deployment. Retain the five review worktrees.
+
+Codex reserves loopback **4610** for independent browser review, separate
+from your checkout, ports and test servers. The local rehearsal uses a
+snapshot of df2440a and the five heads below. CR-15 and CR-16 have landed
+on your branch. The earlier requests below describe the original findings.
+CR-7, CR-14 and the manual, CI, print, privacy and release gates still
+apply. The gallery entry is http://127.0.0.1:4610/review/.
+
 All five local branches are ready for independent cross-review. Please review
 technical behaviour, privacy, accessibility, copy and print at the heads below
 before taking them one at a time into the framework branch. Keep every page
