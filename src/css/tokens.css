@@ -1,0 +1,106 @@
+/* Equalize design tokens (W04 founder decisions §2–3, W04 design proposal §10.2–10.5,
+   W04-P03 §2.2). Custom properties only: no selectors other than :root.
+
+   - Existing values mirror :root in /styles.css, which stays byte-identical until Phase 3.
+   - New tokens (★ in the W04 proposal) follow.
+   - Category accents: subtle; buttons, links and focus stay brand green.
+     Mid tones are decoration only, never text and never the only cue.
+   - The 8-hue household palette (people, areas, frequencies) is for print and
+     result figures, always paired with a printed name, icon, label or shape.
+   Contrast of every text pairing is checked by tests/framework/css.test.cjs. */
+:root {
+  /* Brand (existing) */
+  --green: #52B788;          /* decoration, icons, borders only (2.47:1, never text) */
+  --green-light: #D8F3DC;
+  --green-dark: #3a9970;
+  --green-deeper: #2D6A4F;   /* hover, pressed, focus ring, eyebrow text */
+  --green-strong: #307354;   /* text links, primary buttons, selected states */
+  --green-tint: #EAF7EE;     /* subtle result and summary backgrounds */
+
+  /* Text (existing, plus --text-body) */
+  --text: #1F2937;
+  --text-body: #374151;
+  --text-muted-strong: #4B5563;
+  --text-light: #5F6B7A;
+  --text-muted: #6B7280;
+
+  /* Surfaces and lines */
+  --bg: #F8FAFC;
+  --white: #FFFFFF;
+  --surface-2: #F3F4F6;
+  --border: #E5E7EB;
+  --border-light: #F3F4F6;
+  --border-strong: #8A94A3;  /* form-control boundaries (3.07:1, WCAG 1.4.11) */
+
+  /* Status: always with an icon and a word, never colour alone */
+  --danger: #B42318;
+  --danger-bg: #FEF3F2;
+  --warning: #8A4B00;
+  --warning-bg: #FFF7E6;
+  --warning-line: #F0D9A8;
+  --info: #1D4E89;
+  --info-bg: #EEF4FB;
+
+  /* Disabled controls: text stays >= 4.5:1 (W04 §2.2) */
+  --disabled-text: #4B5563;
+  --disabled-bg: #F3F4F6;
+  --disabled-line: #D1D5DB;
+
+  /* Dark surfaces (footer) */
+  --surface-dark: #1F2937;
+  --on-dark: #FFFFFF;
+  --on-dark-muted: #D1D5DB;
+
+  /* Category accents (W04 §2.3): strong / mid / tint / line */
+  --cat-money-strong: #2D6A4F;  --cat-money-mid: #52B788;  --cat-money-tint: #EDF7F0;  --cat-money-line: #B7E0C7;
+  --cat-chores-strong: #2C5A8C; --cat-chores-mid: #5B8FCB; --cat-chores-tint: #EDF3FA; --cat-chores-line: #BBD0EA;
+  --cat-shopping-strong: #835400; --cat-shopping-mid: #D49A2E; --cat-shopping-tint: #FCF4E4; --cat-shopping-line: #EBD3A2;
+  --cat-organisation-strong: #64489A; --cat-organisation-mid: #9277C7; --cat-organisation-tint: #F3EFFA; --cat-organisation-line: #D2C6EB;
+
+  /* Household palette, 8 hues x 4 roles (W04-P03 §2.2, approved with Direction B):
+     strong (text, icons, tick-box outlines), mid (bars, dots), line (borders), tint (fills). */
+  --hue-1-strong: #2D6A4F; --hue-1-mid: #7DB393; --hue-1-line: #B9D6C3; --hue-1-tint: #ECF5EE; /* sage green */
+  --hue-2-strong: #2C5A8C; --hue-2-mid: #86ABD6; --hue-2-line: #BFD3EA; --hue-2-tint: #ECF3FA; /* powder blue */
+  --hue-3-strong: #9C4A14; --hue-3-mid: #E6A47D; --hue-3-line: #F0CFB8; --hue-3-tint: #FDF1E8; /* warm peach */
+  --hue-4-strong: #62479A; --hue-4-mid: #A996D6; --hue-4-line: #D4CAEC; --hue-4-tint: #F4F1FA; /* soft lavender */
+  --hue-5-strong: #0F6B6B; --hue-5-mid: #70B5B1; --hue-5-line: #B5D9D6; --hue-5-tint: #E8F4F3; /* muted teal */
+  --hue-6-strong: #6F5A00; --hue-6-mid: #DCC35A; --hue-6-line: #E9DC9F; --hue-6-tint: #FBF7E0; /* butter yellow */
+  --hue-7-strong: #9B3558; --hue-7-mid: #DB93AC; --hue-7-line: #EEC8D4; --hue-7-tint: #FBF0F3; /* dusty rose */
+  --hue-8-strong: #475467; --hue-8-mid: #98A2B3; --hue-8-line: #CDD4DC; --hue-8-tint: #F1F3F6; /* slate */
+
+  /* Print ink (W04-P03 §2.2) */
+  --ink: #1F2937;
+  --ink-2: #374151;
+  --ink-3: #4B5563;
+  --ink-4: #5F6B7A;
+  --rule: #D9DEE4;
+  --rule-strong: #8A94A3;
+
+  /* Spacing, 4 px base (W04 §10.4) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+
+  /* Shape and elevation (existing radii) */
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-pill: 100px;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  /* Focus: one style everywhere */
+  --focus-ring: 3px solid var(--green-deeper);
+  --focus-offset: 2px;
+
+  /* Type */
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Layout */
+  --container: 1160px;
+  --container-tool: 880px;
+  --measure: 720px;
+  --header-height: 68px;
+
+  --transition: 180ms ease;
+}
