@@ -95,5 +95,17 @@ the frame background #18181B compared with around 5,000 when populated
 naturalWidth 0 before scrolling and 712 after, even at network idle.
 The existing HTTP gallery also triggers a WebKit HTTPS subresource upgrade
 on loopback. Use the ordinary plain HTTP e2e mode for local WebKit and
-keep the production security policy. The household evidence rerun is
-queued on port 4512 for release of the shared lock.
+keep the production security policy. The household evidence rerun on
+port 4512 completed and released the lock. All 13 desktop phone crops
+passed, including the nine affected views. All three engines decoded the
+five tools' images after scrolling.
+
+## Review checkpoint
+
+Hold `w06/household-visual-refinement` at
+`feac2c22b0ac128b9cf4b7ed018482449f26575b` for founder review.
+Read `git show feac2c2:docs/w06-household-refinement.md` for integration
+steps, checks and the D-9 preview. All 23 paths pass ownership from
+`f0bd32b`. Preserve the related-tool wiring from your branch. The shared
+capture and URL requests above remain open. Do not promote the copy
+preview or integrate this branch before the review decision.
