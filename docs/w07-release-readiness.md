@@ -50,9 +50,10 @@ Codex (CR-8, CR-9, CR-14 notice) are in `docs/w07-household-integration.md`.
 ### 2.1 CI and Preview
 
 - [CI run 50905593077](https://github.com/Dunkator/equalize-website/actions/runs/50905593077) on 61558ee: Node job passed; browser job passed, 1,484 passed and 166 skipped in 28.7 min, no failure annotations.
-- The browser job took 29.4 of its 30 allowed minutes. The next commit splits it into one job per engine plus a separate lab-timing job (same read-only token, pinned actions, no secrets; the workflow guard test updated to match). Its CI result is recorded in the handover.
+- The browser job took 29.4 of its 30 allowed minutes, so 072f1c7 splits it into one job per engine plus a separate lab-timing job (same read-only token, pinned actions, no secrets; guard test updated). CI on 072f1c7 is green on all six jobs: Node; Chromium 4.0 min, Firefox 7.9, WebKit 10.7; lab 0.6. The whole run takes about 11 minutes.
 - Preview for 61558ee: `equalize-website-jshalubyd-duncan-scott-s-projects.vercel.app`. A signed-out request redirects to Vercel SSO, so protection is on.
-- Founder check: open the Preview signed in, paste `.local/preview-check-61558ee.js` (SHA-256 `e15b5987…a6ba8b7cf`) into the console. It is read-only (same-origin GET requests). It compares the six existing pages byte for byte with the production reference 4f24a43, checks headers, confirms every framework module is served as JavaScript and that dev pages are absent. Expect the known 163-byte Vercel feedback element difference only.
+- Preview for 072f1c7 (the same site code; check this one): `equalize-website-1hh6k1xxs-duncan-scott-s-projects.vercel.app`, also protected.
+- Founder check: open the 072f1c7 Preview signed in, paste `.local/preview-check-072f1c7.js` (SHA-256 `17975d8d…b3bdcaee3e`) into the console. It is read-only (same-origin GET requests). It compares the six existing pages byte for byte with the production reference 4f24a43, checks headers, confirms every framework module is served as JavaScript and that dev pages are absent. Expect the known 163-byte Vercel feedback element difference only.
 
 ## 3. Review gallery (local)
 
