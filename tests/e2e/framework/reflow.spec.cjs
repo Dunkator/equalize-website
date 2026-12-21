@@ -70,7 +70,7 @@ for (const width of [320, 1280]) {
         el.focus();
         if (document.activeElement !== el) continue;
         // WebKit scrolls a focused control into view asynchronously: wait for it to settle.
-        for (let t = performance.now(); !inView(el.getBoundingClientRect()) && performance.now() - t < 500;) await frame();
+        for (let t = performance.now(); !inView(el.getBoundingClientRect()) && performance.now() - t < 2000;) await frame();
         await frame();
         const r = el.getBoundingClientRect();
         const name = el.id || el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30) || el.tagName;

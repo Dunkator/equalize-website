@@ -63,7 +63,8 @@ img { height: auto; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   min-height: 44px; padding: 10px 22px; border: 2px solid transparent; border-radius: var(--radius);
-  font: 600 0.9375rem/1.2 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
+  /* Labels wrap only when a button is wider than its container (320 px with WCAG 1.4.12 spacing). */
+  max-width: 100%; font: 600 0.9375rem/1.2 var(--font); text-align: center; text-decoration: none; cursor: pointer;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 .btn-primary { background: var(--green-strong); border-color: var(--green-strong); color: var(--white); }
@@ -283,12 +284,14 @@ table.data tfoot td, table.data tfoot th { border-bottom: 0; font-weight: 700; }
 .copy-fallback { width: 100%; min-height: 8rem; margin-top: var(--space-2); padding: var(--space-3); border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); font: 0.875rem/1.5 ui-monospace, Consolas, monospace; }
 
 /* ---------- App bridge (after a result only) and app section ---------- */
-.bridge { display: flex; gap: var(--space-4); align-items: center; margin-top: 20px; padding: 18px 20px; border: 1px solid var(--green-light); border-radius: var(--radius); background: var(--green-tint); }
+.bridge { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin-top: 20px; padding: 18px 20px; border: 1px solid var(--green-light); border-radius: var(--radius); background: var(--green-tint); }
 .bridge img { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; }
 .bridge__title { margin-bottom: var(--space-1); font-size: 1.0625rem; letter-spacing: -0.01em; }
 .bridge p { font-size: 0.9375rem; color: var(--text-body); }
 .bridge__fine { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--text-muted-strong); }
-.bridge .btn { margin-left: auto; }
+/* The text takes the room; the button keeps its size and drops below when space runs out. */
+.bridge > div, .inline-tool__text { flex: 1 1 16rem; min-width: 0; }
+.bridge .btn { flex-shrink: 0; margin-left: auto; }
 
 .appsec { margin-top: 56px; background: var(--green-tint); border-top: 1px solid var(--green-light); }
 .appsec__inner { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; padding: var(--space-7) 0; }
@@ -365,10 +368,10 @@ table.compare thead th { background: var(--bg); }
 .cat__intro { margin-bottom: 18px; color: var(--text-muted-strong); }
 .related { margin-top: var(--space-6); }
 .related > h2 { margin-bottom: var(--space-4); }
-.inline-tool { display: flex; gap: 14px; align-items: center; margin: 22px 0; padding: var(--space-4) 18px; border: 1.5px solid var(--green); border-radius: var(--radius-lg); background: var(--white); }
+.inline-tool { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 22px 0; padding: var(--space-4) 18px; border: 1.5px solid var(--green); border-radius: var(--radius-lg); background: var(--white); }
 .inline-tool__text { font-weight: 600; color: var(--text); }
 .inline-tool__text small { display: block; font-size: 0.875rem; font-weight: 400; color: var(--text-muted-strong); }
-.inline-tool .btn { margin-left: auto; }
+.inline-tool .btn { flex-shrink: 0; margin-left: auto; }
 
 /* ---------- Guide layout ---------- */
 .guide-layout > .edu { padding-top: var(--space-5); }
@@ -390,7 +393,7 @@ table.compare thead th { background: var(--bg); }
 
 /* ---------- Footer (new pages; generated from released categories) ---------- */
 .site-footer { margin-top: 0; padding: 40px 0 var(--space-5); background: var(--surface-dark); color: var(--on-dark); }
-.site-footer__grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 28px; }
+.site-footer__grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 28px; overflow-wrap: anywhere; }
 .site-footer .site-logo, .site-footer .site-logo:hover { color: var(--on-dark); }
 .site-footer__heading { margin-bottom: 10px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--on-dark-muted); }
 .site-footer ul { display: grid; gap: 7px; list-style: none; margin: 0; padding: 0; font-size: 0.875rem; }
