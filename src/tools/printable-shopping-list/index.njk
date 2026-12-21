@@ -6,7 +6,7 @@ editorial: { reviewed: 2026-12-21 }
 seo:
   title: "Printable Shopping List Generator | Equalize"
   description: "Build an editable, printable grocery list with searchable suggestions, categories, quantities and a blank template."
-  h1: "Printable Shopping List"
+  h1: "Printable shopping list"
   primaryIntent: "printable shopping list"
 lede: "Type what you need, pick a few staples or print a blank sheet for the fridge. Tick off your shopping on paper or on your phone."
 tool:
@@ -51,12 +51,11 @@ hub: { order: 100 }
       <button type="button" class="btn btn-link" id="manage">Manage categories</button>
     </div>
   </div>
-  <div class="field">
-    <h3 class="field__label">Quick add</h3>
-    <div id="quick" class="rnav"></div>
-  </div>
   <details class="more" id="browse">
-    <summary>Search suggestions or add a starter {% icon "plus" %}</summary>
+    <summary>
+      <span><strong id="browse-title">Search groceries</strong><span class="tile__note">Or add a starter list of fresh food or pantry staples</span></span>
+      {% icon "search" %}
+    </summary>
     <div class="more__body">
       <p class="hint">Each starter adds eight staples. Anything already on your list keeps its edits and ticks.</p>
       <div class="field">
@@ -71,6 +70,10 @@ hub: { order: 100 }
       <ul id="suggestions" role="list" class="checks" aria-label="Suggested items"></ul>
     </div>
   </details>
+  <div class="field">
+    <h3 class="field__label">Quick add</h3>
+    <div id="quick" class="rnav"></div>
+  </div>
   <details class="more" id="paper">
     <summary>Print a blank template {% icon "print" %}</summary>
     <div class="more__body">

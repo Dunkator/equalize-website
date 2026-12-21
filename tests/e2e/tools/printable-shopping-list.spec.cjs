@@ -31,11 +31,23 @@ test('S01, X01: narrow catalogue, quick choices, alias and page controls', async
   page.on('request', r => { if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname); });
   await open(page, tool);
   await expect(page.locator('#count')).toHaveText('0 items');
+  await expect(page.locator('h1')).toHaveText('Printable shopping list');
+  await expect(page).toHaveTitle('Printable Shopping List Generator | Equalize');
   expect(scripts.filter(path => path.startsWith('/js/core/batch2/')).sort()).toEqual(
     ['catalogue-validation', 'contract', 'shopping-catalogue', 'shopping'].map(name => '/js/core/batch2/' + name + '.mjs'));
   expect(scripts.some(path => path.includes('/money/'))).toBe(false);
   await expect(page.locator('#quick button')).toHaveCount(9);
-  await page.click('#browse summary');
+  const discovery = page.locator('#browse summary');
+  await expect(discovery).toBeVisible();
+  await expect(discovery).toContainText('Search 207 items');
+  await expect(discovery).toContainText('starter list');
+  await expect(page.locator('#f-search')).toBeHidden();
+  expect(await discovery.evaluate(el => el.getBoundingClientRect().bottom <=
+    document.querySelector('#quick').getBoundingClientRect().top)).toBe(true);
+  await discovery.press('Enter');
+  for (const id of ['f-search', 'fresh-essentials', 'pantry-basics']) {
+    await expect(page.locator('#' + id)).toBeVisible();
+  }
   await expect(page.locator('#matches')).toContainText('207');
   await page.click('#next');
   await expect(page.locator('#suggestions button').first()).toBeFocused();
@@ -48,6 +60,53 @@ test('S01, X01: narrow catalogue, quick choices, alias and page controls', async
   await page.fill('#f-search', 'no-result-for-this');
   await expect(page.locator('#matches')).toContainText('No matches');
   await expect(page.locator('#count')).toHaveText('0 items');
+});
+
+test('weekly shop: compact rows, balanced desktop columns and one continuous mobile reading order', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, tool);
+  await fill(page, SCENARIOS.weekly);
+  await submit(page);
+  const shopping = page.locator('#shopping');
+  await expect(shopping.locator('h3')).toHaveText([
+    'Produce', 'Bakery', 'Dairy, eggs and alternatives', 'Pantry', 'Frozen', 'Household'
+  ]);
+  const dairy = shopping.locator('section').filter({ hasText: 'Dairy, eggs and alternatives' });
+  await expect(dairy.getByRole('checkbox').first()).toHaveAccessibleName(/Eggs/);
+  await expect(dairy.getByRole('checkbox').last()).toHaveAccessibleName(/Milk/);
+  await expect(shopping.getByRole('checkbox', { name: /Fish fingers.*1 box.*Frozen/ })).toHaveCount(1);
+  const order = await shopping.locator('input').evaluateAll(nodes => nodes.map(node => node.value));
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const groups = await shopping.locator('section').evaluateAll(sections => sections.map(section => {
+      const { x, top, bottom } = section.getBoundingClientRect();
+      const list = section.querySelector('ul');
+      const gap = parseFloat(getComputedStyle(list).rowGap);
+      const boxes = [...list.querySelectorAll('label')].map(el => el.getBoundingClientRect());
+      return { x, top, bottom, gap, spaces: boxes.slice(1).map((box, i) => box.top - boxes[i].bottom) };
+    }));
+    // In particular, Eggs and Milk must be separated by the list gap
+    // alone, even with an eight-item category in the neighbouring column.
+    expect(groups[2].spaces).toHaveLength(1);
+    for (const group of groups) {
+      for (const space of group.spaces) {
+        expect(space).toBeLessThanOrEqual(12);
+        expect(Math.abs(space - group.gap)).toBeLessThanOrEqual(1);
+      }
+    }
+    if (width === 1280) {
+      expect(groups[3].x).toBeGreaterThan(groups[0].x);
+      expect(groups[3].top).toBeCloseTo(groups[0].top);
+      expect(Math.abs(groups[2].bottom - groups[5].bottom)).toBeLessThan(150);
+    } else {
+      for (const [i, group] of groups.entries()) {
+        expect(group.x).toBeCloseTo(groups[0].x);
+        // Firefox can report a shared edge a fraction of a device pixel apart.
+        if (i) expect(group.top).toBeGreaterThanOrEqual(groups[i - 1].bottom - 0.01);
+      }
+    }
+    expect(await shopping.locator('input').evaluateAll(nodes => nodes.map(node => node.value))).toEqual(order);
+  }
 });
 
 test('S02, F5–6: applying a starter again after moving and renaming keeps identity, quantity and tick', async ({ page }) => {

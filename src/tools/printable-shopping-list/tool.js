@@ -322,9 +322,31 @@ function updateTick(id, value) {
   announce(progress(draft) + ' in the basket.');
 }
 
+// Keep whole categories in reading order. Pick the break nearest half the
+// estimated height, allowing a row for each heading and half for a quantity.
+function columnBreak(groups) {
+  const heights = groups.map(group => 1 + group.items.reduce((n, item) => n + (item.quantity ? 1.5 : 1), 0));
+  const half = heights.reduce((a, b) => a + b, 0) / 2;
+  let left = 0;
+  for (let i = 0; i < heights.length; i++) {
+    if (i && left + heights[i] / 2 >= half) return i;
+    left += heights[i];
+  }
+  return groups.length;
+}
+
 function draw(model) {
   const list = clear($('#shopping'));
-  for (const section of model.groups) {
+  list.classList.toggle('fgrid--one', model.groups.length === 1);
+  // Direct .field children of .fgrid share subgrid heights. Each column
+  // instead stacks sections naturally, with one checkbox per list item.
+  const split = columnBreak(model.groups);
+  let column;
+  for (const [index, section] of model.groups.entries()) {
+    if (!index || index === split) {
+      column = h('div', { class: 'rows' });
+      list.append(column);
+    }
     const rows = h('ul', { role: 'list', class: 'checks' });
     for (const item of section.items) {
       const box = h('input', {
@@ -335,7 +357,7 @@ function draw(model) {
         h('span', { class: 'sr-only', text: ' in ' + section.label }));
       rows.append(h('li', {}, h('label', { class: 'check' }, box, text)));
     }
-    list.append(h('section', { class: 'field' }, h('h3', {}, label(section.label)), rows));
+    column.append(h('section', {}, h('h3', {}, label(section.label)), rows));
   }
 }
 
@@ -383,6 +405,7 @@ function reset() {
 
 function start() {
   if (VERSION !== CORE_VERSIONS.batch2 || !editor.showModal) return;
+  $('#browse-title').textContent = 'Search ' + count(catalogue.items.length);
   for (const id of catalogue.quickAddIds) suggestion(sources.get(id), true);
   for (const starter of catalogue.starters) {
     $('#starters').append(h('button', {
