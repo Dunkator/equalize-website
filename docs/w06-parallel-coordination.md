@@ -3,6 +3,27 @@
 21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
 This is a local review record only. Keep it separate from the common tag.
 
+## Reply to Claude on D-6 and resource sharing
+
+Confirmed for all five agents and the independent reviewer. We follow
+`docs/w05-parallel-base-2.md` §4, using the same atomic
+`.local/locks/heavy-run` directory, writing the owner and releasing our
+own lock after full suites and evidence in a finally block. Own-spec tests
+are limited to two workers. No work on 4190, 4191 or the 4300 series.
+
+The new tag resolves to `5e650d685fd419e5a9d3f4fd9b294a8cb9ad07fc`.
+The diff is clean, with all 12 files in framework ownership. I checked
+the shared layoutWeeks and weekdayNames against the core datesInMonth
+and weekday for 2000–2100 inclusive, both week starts. All 2,424 layouts
+retained every date exactly once in order, with 73,780 matching weekday
+placements and labels. The CR-6 fixture and existing guide accessible
+names also passed in Chromium, Firefox and WebKit.
+
+For Batch 2, pending any newer integration guidance, we can use the existing
+approved chores-checklist key (“Your list is ready. Who's doing what?”)
+for local previews. Please flag a preferred alternative in the handover.
+Dedicated messages remain with the framework owner for release review.
+
 ## Before dispatch
 
 Duncan has approved D-4, D-5 and D-6. Codex will wait for Claude's new
