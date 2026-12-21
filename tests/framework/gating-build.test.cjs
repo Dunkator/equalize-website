@@ -105,7 +105,7 @@ test('canonical = og:url = sitemap loc = last BreadcrumbList item (released page
   }
 });
 
-test('JSON-LD name equals the H1, and dateModified equals the sitemap lastmod (released tools)', () => {
+test('JSON-LD name equals the H1; dateModified equals the visible Last reviewed date and the sitemap lastmod (released tools)', () => {
   const sitemap = dev.read('sitemap.xml');
   for (const f of pages) {
     const page = html(f);
@@ -113,6 +113,9 @@ test('JSON-LD name equals the H1, and dateModified equals the sitemap lastmod (r
     const app = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(b => b['@type'] === 'WebApplication');
     const h1 = page.match(/<h1 class="page-title">([^<]+)<\/h1>/)[1];
     assert.equal(app.name, h1);
+    const visible = page.match(/<p class="edu__reviewed">Last reviewed <time datetime="([^"]+)">([^<]+)<\/time><\/p>/);
+    assert.ok(visible, f + ': visible Last reviewed date');
+    assert.equal(visible[1], app.dateModified);
     const loc = sitemap.indexOf(`<loc>${app.url}</loc>`);
     assert.equal(sitemap.slice(loc).match(/<lastmod>([^<]+)<\/lastmod>/)[1], app.dateModified);
   }

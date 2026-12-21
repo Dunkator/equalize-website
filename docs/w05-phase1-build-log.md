@@ -215,3 +215,28 @@ Decisions and limits for founder review:
   checked in step 10).
 
 Evidence: `npm test` 298/298.
+
+## Step 8 — discovery and SEO
+
+Most of step 8 was built with the layouts in step 4. This step audited it
+against plan §5–6:
+
+| Item (plan) | Where | Test |
+| --- | --- | --- |
+| Collections `releasedTools`, `releasedGuides`; hub grouped by category order then `hub.order`; empty categories hidden | `lib/content/discovery.cjs`, `layouts/hub.njk` | `discovery.test.cjs`, `gating-build.test.cjs` |
+| Related tools: editorial order, released only, deterministic top-up to `min(2, released − 1)` | `relatedTools` | both |
+| Related guides omitted when empty; footer Guides column only with a released guide | `layouts/tool.njk`, `partials/site-footer.njk` | `gating-build.test.cjs` |
+| Breadcrumbs `Home › Free tools › <h1>`; middle crumb links only when its hub is built | `breadcrumbs` | `discovery.test.cjs` |
+| Canonical = `og:url` = sitemap `loc` = last BreadcrumbList item | `base.njk`, `jsonLdBlocks`, `contentSitemapEntries` | `gating-build.test.cjs` |
+| JSON-LD escaped (`<`, `>`, `&`, U+2028, U+2029), allowlisted types, released pages only, no CSP change | `jsonLdText`, `jsonLdBlocks` | `discovery.test.cjs`, `pages.test.cjs` |
+| Sitemap extension, inactive until release (production `sitemap.xml` byte-identical) | `src/sitemap.njk` | parity, `gating-build.test.cjs` |
+| Descriptive link text | link scanner | `pages.test.cjs` |
+
+**Added:** a visible "Last reviewed <date>" line at the end of the education
+region on tool pages (`<time datetime>` from `editorial.reviewed`), because
+plan §4 and §6 require `dateModified` to equal a visible date. The test now
+checks the visible date = JSON-LD `dateModified` = sitemap `lastmod`. For
+founder review: placement and wording ("Last reviewed 21 December 2026",
+small muted text after the FAQs).
+
+Evidence: `npm test` 298/298.

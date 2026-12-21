@@ -136,6 +136,7 @@
     <section data-region="faqs">
 {% block faqs %}{% endblock %}
     </section>
+    <p class="edu__reviewed">Last reviewed <time datetime="{{ editorial.reviewed | isoDate }}">{{ editorial.reviewed | displayDate }}</time></p>
   </div>
 {%- set relatedToolList = tool | relatedTools(page.url, toolsReleased) %}
 {%- set relatedGuideList = tool | relatedGuides(guidesReleased) %}
