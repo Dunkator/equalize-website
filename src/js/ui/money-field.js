@@ -20,8 +20,10 @@ import { announce } from './announce.js';
  */
 export function bindCurrency({ select, symbolFor, nameFor, onCleared, root = select.form }) {
   let current = select.value;
+  const initial = current; // the locale default the tool chose before binding
   const amounts = () => $$('input[data-money]', root);
-  const units = () => $$('[data-currency-unit]', root);
+  // Row templates too, so rows added later show the current symbol (Wave 1).
+  const units = () => [...$$('[data-currency-unit]', root), ...$$('template', root).flatMap(t => [...t.content.querySelectorAll('[data-currency-unit]')])];
   const name = code => (nameFor ? nameFor(code) : ([...select.options].find(o => o.value === code) || {}).textContent || code);
 
   const paint = () => { for (const u of units()) u.textContent = symbolFor(select.value); };
@@ -51,8 +53,9 @@ export function bindCurrency({ select, symbolFor, nameFor, onCleared, root = sel
 
   return Object.freeze({
     get currency() { return select.value; },
-    /** Restore after Start over (form.reset() restores the select; repaint units). */
-    reset() { current = select.value; paint(); },
+    /** After Start over: form.reset() restores the HTML default, so put back
+        the locale default chosen before binding (en-US keeps USD), and repaint. */
+    reset() { select.value = current = initial; paint(); },
     repaint: paint
   });
 }

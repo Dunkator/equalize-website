@@ -1,8 +1,4 @@
-// Error copy for the rent split calculator (plan §8 "Messages"; Wave 1
-// refinement R3: every message names the person or bedroom it is about).
-// tool.js passes the affected row's visible name as issue.subject ("Alex",
-// "person 2", "Bedroom 1"). Lookup: this file (by code, then by path) → the
-// shared bank (js/adapters/core-messages.js) → the core's text → generic.
+// Error copy (R3: names the person or bedroom, issue.subject). Falls back to the shared bank.
 
 import { messageFor } from '/js/adapters/core-messages.js';
 

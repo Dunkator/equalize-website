@@ -1,7 +1,4 @@
-// CSV column spec (plan §11; W06-P01 C1.7): person, method, contribution and
-// currency (the approved columns), then the period and the assumptions behind
-// each row. Raw incomes are never exported: only each person's income share.
-// Typed values only; js/ui/csv.js guards text against spreadsheet formulas.
+// CSV columns (W06-P01 C1.7). Raw incomes are never exported; text is guarded by js/ui/csv.js.
 
 import { csvAmount } from '/js/adapters/money.js';
 import { formatShare } from '/js/adapters/shares.js';

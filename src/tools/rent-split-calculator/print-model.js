@@ -1,15 +1,11 @@
-// Print layout for the rent split (W04 §3.6, W04-P03 §4.1, approved): summary
-// card, person cards with a share bar, breakdown table, method and agreement
-// boxes, endnote. Five or more people: the breakdown starts page 2. Raw incomes
-// are printed only when "Each person's income" is ticked (W04 §3.7).
-// Text only, from the result model; no calculation.
+// Rent printout (W04-P03 §4.1). Incomes only when ticked; 5+ people: breakdown on page 2. No calculation.
 
 import { p, initials } from '/js/ui/print.js';
 import { pb } from '/js/ui/print-blocks.js';
 import { today } from '/js/ui/today.js';
 import { formatMoney } from '/js/adapters/money.js';
 import { formatShare } from '/js/adapters/shares.js';
-import { METHOD_PHRASE, BASIS, INCOME_PERIOD, periodText, sizeText, joinNames, leftoverText } from './text.js';
+import { METHOD_PHRASE, BASIS, INCOME_PERIOD, UNITS, SIZE_LABEL, periodText, sizeText, joinNames, leftoverText } from './text.js';
 
 const displayDate = iso => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
 
@@ -29,9 +25,9 @@ export function buildPrint(model, choices = { options: [] }) {
       label: 'Total rent', figure: money(model.total), unit: period.per,
       note: `${people}, ${model.rooms.length} bedroom${model.rooms.length === 1 ? '' : 's'}`, factsLabel: 'How it\u2019s split',
       facts: [
-        { icon: 'ruler', lead: 'By room size:', text: 'bigger bedrooms pay more' },
+        UNITS[model.roomUnit] ? { icon: 'ruler', lead: 'By room size:', text: 'bigger bedrooms pay more' } : { icon: 'ruler', lead: 'By agreed weight:', text: 'higher weights pay more' },
         { icon: 'home', lead: `${model.commonPercent}% shared space`, text: `(${money(model.commonTotal)}), split equally` },
-        { icon: 'scale', lead: `${100 - model.commonPercent}% by bedroom`, text: `(${money(model.privateTotal)}), across ${sizeText(model.totalSize, model.roomUnit, model.sizeDigits)}` }
+        { icon: 'scale', lead: `${100 - model.commonPercent}% by bedroom`, text: `(${money(model.privateTotal)}), across ${UNITS[model.roomUnit] ? sizeText(model.totalSize, model.roomUnit, model.sizeDigits) : `a total weight of ${sizeText(model.totalSize, model.roomUnit, model.sizeDigits).replace(/^weight /, '')}`}` }
       ]
     });
   } else if (model.method === 'income') {
@@ -68,7 +64,7 @@ export function buildPrint(model, choices = { options: [] }) {
   let table;
   if (model.method === 'room') {
     table = p.table({
-      columns: [{ label: 'Person' }, { label: 'Bedroom' }, { label: 'Size', num: true }, { label: 'Shared space', num: true }, { label: 'Bedroom part', num: true }, { label: 'Pays', num: true }],
+      columns: [{ label: 'Person' }, { label: 'Bedroom' }, { label: SIZE_LABEL(model.roomUnit), num: true }, { label: 'Shared space', num: true }, { label: 'Bedroom part', num: true }, { label: 'Pays', num: true }],
       rows: model.people.map(person => [p.who(person), person.roomName, sizeText(person.roomSize, model.roomUnit, model.sizeDigits), money(person.common), money(person.private), { lead: money(person.amount) }]),
       total: ['Total', '', '', money(model.commonTotal), money(model.privateTotal), money(model.total)]
     });
@@ -98,11 +94,15 @@ export function buildPrint(model, choices = { options: [] }) {
     method.push(`Each person pays in proportion to their share of everyone's ${INCOME_PERIOD[model.incomePeriod].toLowerCase()} ${BASIS[model.incomeBasis]} added together.`);
     method.push('Percentages are rounded for display; the amounts are exact.');
   } else {
-    method.push(`${model.commonPercent}% of the rent covers shared space and is split equally. The rest is split by bedroom size.`);
+    method.push(`${model.commonPercent}% of the rent covers shared space and is split equally. The rest is split by bedroom ${UNITS[model.roomUnit] ? 'size' : 'agreed weight'}.`);
     const shared = model.rooms.filter(room => room.occupants.length > 1);
     if (shared.length) method.push(`People sharing a bedroom split its part equally (${shared.map(room => `${joinNames(room.occupants)} in ${room.name}`).join('; ')}).`);
     const left = leftoverText(model.people, x => x.common, model.currency, 'The shared-space part');
     if (left) method.push(left);
+    for (const room of shared) {
+      const inRoom = leftoverText(model.people.filter(person => person.roomId === room.id), x => x.private, model.currency, `${room.name}'s part`);
+      if (inRoom) method.push(inRoom);
+    }
   }
   method.push(nearest);
 

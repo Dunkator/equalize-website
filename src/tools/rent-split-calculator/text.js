@@ -35,8 +35,15 @@ export function joinNames(names) {
 }
 
 /** The rounding sentence: currency-agnostic ("£0.01", "JP¥1", "KWD 0.001"). */
-export const roundingText = model =>
-  `Amounts are worked out to the nearest ${formatMoney(1n, model.currency)}. Any leftover amount goes to the people whose exact shares had the largest remainders (a tie goes to the person listed first), so the shares add up to exactly ${formatMoney(model.total, model.currency)}.`;
+export const roundingText = model => model.method === 'room'
+  ? `Amounts are worked out to the nearest ${formatMoney(1n, model.currency)}. In the shared-space part, any leftover goes to the people whose exact shares had the largest remainders; in the bedroom part, first to the bedrooms with the largest remainders, then within a shared bedroom to the person listed first. Ties go to whoever or whichever is listed first, so the shares add up to exactly ${formatMoney(model.total, model.currency)}.`
+  : `Amounts are worked out to the nearest ${formatMoney(1n, model.currency)}. Any leftover amount goes to the people whose exact shares had the largest remainders (a tie goes to the person listed first), so the shares add up to exactly ${formatMoney(model.total, model.currency)}.`;
+
+/** Column heading and phrase for what bedrooms are measured by. */
+export const SIZE_LABEL = unit => (UNITS[unit] ? 'Size' : 'Weight');
+export const measuredText = (total, unit, digits) => (UNITS[unit]
+  ? `by size (${sizeText(total, unit, digits)} in all)`
+  : `by agreed weight (a total weight of ${formatHundredths(total, digits)})`);
 
 /**
  * R4 in the result: who received leftover units in an EQUAL split, read from the

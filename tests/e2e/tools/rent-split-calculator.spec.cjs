@@ -238,6 +238,54 @@ test.describe('form behaviour', () => {
   });
 });
 
+test.describe('independent review fixes (Wave 1)', () => {
+  test.describe('an en-US visitor', () => {
+    test.use({ locale: 'en-US' });
+    test('USD by default, on people added later, after a currency change, and after Start over', async ({ page }) => {
+      await openTool(page);
+      await expect(page.locator('#f-currency')).toHaveValue('USD');
+      await page.check('input[name="method"][value="income"]');
+      await page.click('[data-rows="members"] [data-row-add]');
+      const unit = i => page.locator('[data-rows="members"] [data-row]').nth(i).locator('[data-currency-unit]');
+      await expect(unit(2)).toHaveText(await unit(0).innerText());
+      await page.selectOption('#f-currency', 'EUR');
+      await page.click('[data-rows="members"] [data-row-add]');
+      await expect(unit(3)).toHaveText('€');
+      await page.fill('#f-amount', '1200');
+      await page.click('[data-action="reset"]');
+      await confirmIfAsked(page);
+      await expect(page.locator('#f-currency')).toHaveValue('USD');
+    });
+  });
+
+  test('an error inside closed More options opens it, and its summary link reaches the field', async ({ page }) => {
+    await openTool(page);
+    await fill(page, { ...SCENARIOS.r5, common: '150' });
+    const more = page.locator('details.more', { has: page.locator('#f-commonPercent') });
+    await more.locator('summary').click();
+    await expect(more).not.toHaveAttribute('open', '');
+    await submit(page);
+    await expect(more).toHaveAttribute('open', '');
+    await page.click('#error-summary a[href="#f-commonPercent"]');
+    await expect(page.locator('#f-commonPercent')).toBeFocused();
+  });
+
+  test('agreed weights read as weights, not sizes', async ({ page }) => {
+    await calculate(page, 'r6a');
+    await expect(page.locator('#result-table thead')).toContainText('Weight');
+    await expect(page.locator('#result-table thead')).not.toContainText('Size');
+    await expect(page.locator('#result-method')).toContainText('by agreed weight (a total weight of 3)');
+  });
+
+  test('a shared bedroom\'s leftover penny is named', async ({ page }) => {
+    // £1,200.02: the bedroom part is £600.01, so Bedroom B gets £360.01 (largest remainder),
+    // which Sam (listed first) and Jo split as £180.01 and £180.00.
+    await calculate(page, { ...SCENARIOS.r5, amount: '1200.02' });
+    await expect(page.locator('#result-method')).toContainText("Bedroom B's part didn't divide exactly, so £0.01 was left over. Sam pays £0.01 more");
+    await expect(page.locator('#result-table tbody tr').nth(1)).toContainText('£180.01');
+  });
+});
+
 test.describe('accessibility and layout', () => {
   for (const width of [320, 1280]) {
     test(`axe: empty, error and result states at ${width} px`, async ({ page }) => {

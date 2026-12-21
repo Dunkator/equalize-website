@@ -1,9 +1,4 @@
-// Rent split calculator (W06-P01 C1; Wave 1). The framework wiring of
-// src/tools/_template/tool.js:
-//   read the form → plain input (money as decimal strings) → client checks →
-//   splitRent through runCore → issues (named after the person or bedroom, R3)
-//   or a model → render (text only) + CSV rows + copy text + print nodes.
-// Never calculates: every amount, share and remainder comes from the money core.
+// Rent split calculator (W06-P01 C1). Pattern: docs/w05-tool-playbook.md. Every amount comes from the money core.
 
 import '/js/ui/site.js';
 import { $, $$, h, append, clear } from '/js/ui/dom.js';
@@ -22,7 +17,7 @@ import { parseMoney, splitRent } from '/js/core/money/index.mjs';
 import { messages } from './messages.js';
 import { buildPrint } from './print-model.js';
 import { csvColumns, csvRows } from './csv.js';
-import { METHOD_PHRASE, BASIS, INCOME_PERIOD, UNITS, periodText, sizeText, joinNames, roundingText, leftoverText } from './text.js';
+import { METHOD_PHRASE, BASIS, INCOME_PERIOD, UNITS, SIZE_LABEL, periodText, sizeText, measuredText, joinNames, roundingText, leftoverText } from './text.js';
 
 const version = CORE_VERSIONS.financial;
 const form = $('#workspace');
@@ -316,7 +311,7 @@ function render(model) {
     h('span', { class: 'tile__note', text: `${period.per} \u00b7 ${currencyName(model.currency)}` })));
 
   const table = $('#result-table');
-  const columns = COLUMNS[model.method];
+  const columns = model.method === 'room' ? COLUMNS.room.map(([label, num]) => [label === 'Size' ? SIZE_LABEL(model.roomUnit) : label, num]) : COLUMNS[model.method];
   clear(table.tHead.rows[0]).append(...columns.map(([label, num]) => h('th', { scope: 'col', class: num ? 'num' : null, text: label })));
   const cell = (i, text) => h('td', { class: columns[i][1] ? 'num' : null, dataset: { label: columns[i][0] }, text });
   const body = clear(table.tBodies[0]);
@@ -337,16 +332,17 @@ function render(model) {
   } else if (model.method === 'income') {
     lines.push(`Each person pays in proportion to their share of everyone's ${INCOME_PERIOD[model.incomePeriod].toLowerCase()} ${BASIS[model.incomeBasis]} added together. Someone with no income pays nothing. Percentages are rounded for display; the amounts are exact.`);
   } else {
-    lines.push(`${model.commonPercent}% of the rent (${money(model.commonTotal)}) is for shared space and is split equally between ${model.people.length} people. The other ${money(model.privateTotal)} is split between bedrooms by size (${sizeText(model.totalSize, model.roomUnit, model.sizeDigits)} in all).`);
+    lines.push(`${model.commonPercent}% of the rent (${money(model.commonTotal)}) is for shared space and is split equally between ${model.people.length} people. The other ${money(model.privateTotal)} is split between bedrooms ${measuredText(model.totalSize, model.roomUnit, model.sizeDigits)}.`);
     for (const room of model.rooms.filter(r => r.occupants.length > 1)) {
       lines.push(`${joinNames(room.occupants)} share ${room.name}, so they split its ${money(room.privateTotal)} equally.`);
+      const inRoom = leftoverText(model.people.filter(person => person.roomId === room.id), x => x.private, model.currency, `${room.name}'s part`);
+      if (inRoom) lines.push(inRoom);
     }
     const left = leftoverText(model.people, x => x.common, model.currency, 'The shared-space part');
     if (left) lines.push(left);
   }
   lines.push(roundingText(model));
   clear($('#result-method')).append(...lines.map(text => h('p', { text })));
-  printer.rebuild();
 }
 
 /* ---------- Exports ---------- */

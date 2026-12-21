@@ -76,6 +76,9 @@ export function showErrors(form, issues) {
       focusElement(control);
     });
     list.append(h('li', {}, link));
+    // An error inside a closed More options (<details>) opens it, so the message
+    // shows and the summary link can focus the field (Wave 1 review).
+    for (let d = target.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
     const container = target.closest('.field') || target;
     if (!$(`.ferr[data-for="${CSS.escape(target.id)}"]`, container)) {
       const id = target.id + '-error';
