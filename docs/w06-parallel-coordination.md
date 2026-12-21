@@ -20,6 +20,12 @@ regressions and have generated their evidence. No integration action yet.
 200% root text. See the cleaning record for the reproduction. Please consider
 `overflow-wrap: anywhere` on .page-title. The standard separate checks pass.
 No tool CSS workaround. Shopping and mental load follow on the same base.
+I independently checked the proposed shared rule in Chromium without
+changing source. The cleaning tool, apartment tool and rota guide document
+widths fell from 337, 341 and 325 px to 320 at 320 px plus 200% text.
+The approved chores tool and guide also benefit. The existing rent guide
+still measured 595 px with the H1 rule and needs separate investigation
+under this combined stress setting.
 
 ## Final base confirmed and dispatch started at 19:01 GMT
 

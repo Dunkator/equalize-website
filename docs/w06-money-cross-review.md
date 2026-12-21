@@ -37,6 +37,19 @@ flag. B01 gives five £18 and three £10 occurrences for £120. In B05 the
 £30 mark leaves £30 outstanding, of which £10 is overdue on 10 January.
 This is a source and fixture review of the candidate, before its final record.
 
+## Income-based splitter at 1705664
+
+Source and fixture review passed for this candidate. The core rounds each
+bill independently and defines the difference as proportional minus equal.
+For I1 and I2 that gives +100 and −100. For I5 two one-penny bills each
+use the same tie order, giving the first member both pennies. The page
+guards each bill and both methods, then checks the per-person totals and
+zero aggregate difference. Contributions join by member ID. The bill API
+returns ordered lines without IDs, so the adapter checks length and restores
+bill IDs by the corresponding input position. Keep that order explicit if
+the core contract changes. CSV uses the core's signed differences and omits
+incomes and percentages. The two print options are independent and opt-in.
+
 ## Review sequence
 
 Other money tools require committed candidate revisions. Recheck changed
