@@ -65,8 +65,24 @@ share £30. Spending £80 against £70 leaves a £10 deficit, 114.29% used
 and zero available per day. The change from d9e563f adds date fixtures
 only, including the leap year 2000 and non-leap year 2100.
 
-## Review sequence
+## Shared expense splitter at 511c88c
 
-Other money tools require committed candidate revisions. Recheck changed
-financial code if a candidate moves after review. This record is separate
-from the five household branch assessments.
+No reconciliation defect found. The display adapter joins people by ID.
+It checks the expense allocations, paid and share totals, individual
+balances and the effect of replaying all transfers. Balance and payment
+CSVs preserve the signs and payment order. A settled ledger has a
+header-only payments export.
+
+I checked all ten SCENARIOS against the common settlement core. Across
+65 expenses I independently credited each payer and debited each participant
+by the integer quotient plus one minor unit in creation order for each
+unit of remainder. Every balance matched. All 17 suggested payments went
+from a negative to a positive balance and settled the ten ledgers exactly.
+The four-person trip gives +259.06, +58.06, −126.89 and −190.23 in GBP.
+The 46-expense fixture settled in four payments. S4 and S5 need none.
+
+## Follow-up
+
+These five checks apply to the stated revisions. Recheck changed financial
+code if a candidate moves after review. This record is separate from the
+five household branch assessments.

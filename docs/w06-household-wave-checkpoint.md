@@ -60,8 +60,15 @@ The JS limits are 40,960 and 71,680 bytes respectively.
   found seven tools and seven guides including Wave 1. No issues in
   hub discovery, internal links, sitemap, canonicals, JSON-LD, CSP or
   budgets. The five previews and their guides stay out of production.
-- Combined browser suite pending. Heavy runs use the agreed machine lock,
-  with four workers. Targeted runs use up to two.
+- Combined `npm.cmd run test:e2e -- --workers=4` passed 645 of 708
+  in 3.7 minutes, with 63 expected skips and zero failures. Chromium
+  passed 235, Firefox 204, WebKit 203 and the performance lab three.
+  The skips comprise the base's 27 and 36 additional browser-specific
+  print checks. The machine lock covered this run on 4510–4511 after the
+  individual teams finished. Targeted runs used at most two workers.
+  Logs are `.local/combined-node.log` and `.local/combined-e2e.log` under
+  the coordination worktree. The local gallery passed file, image and
+  axe checks, including reflow with details expanded at 320, 375 and 1280 px.
 
 ## What to inspect
 
