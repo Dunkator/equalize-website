@@ -1,0 +1,44 @@
+/* Direction B. Every sheet is a landscape document with its own context. */
+[data-tool="chore-chart"] .p-mast { margin-bottom: 2.5mm; }
+[data-tool="chore-chart"] .p-mast-main { margin-top: 2.5mm; }
+[data-tool="chore-chart"] .p-title span { margin-left: 1mm; color: var(--ink-3); font-weight: 400; font-size: 19pt; }
+[data-tool="chore-chart"] .p-endnote { margin-top: 2.2mm; padding-top: 1.6mm; }
+[data-tool="chore-chart"] .cc-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4mm 2mm; }
+[data-tool="chore-chart"] .cc-many { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+[data-tool="chore-chart"] .cc-key li { border: .75pt solid var(--hl); border-left: 3pt solid var(--hs); border-radius: 2mm; background: var(--ht);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4mm 2.5mm; padding: 1.3mm 2mm; overflow-wrap: anywhere; line-height: 1.1; }
+[data-tool="chore-chart"] .cc-key strong { color: var(--hs); font-size: 11pt; }
+[data-tool="chore-chart"] .cc-key span { font-size: 8.5pt; color: var(--ink-3); }
+[data-tool="chore-chart"] .cc-many li { display: grid; padding: .9mm 1.5mm; }
+[data-tool="chore-chart"] .cc-many strong { font-size: 9pt; }
+[data-tool="chore-chart"] .cc-many span { font-size: 8pt; }
+
+[data-tool="chore-chart"] table.cc-table { table-layout: fixed; line-height: 1.07; }
+[data-tool="chore-chart"] table.cc-table :is(th,td) { padding: .45mm .6mm; vertical-align: middle; }
+[data-tool="chore-chart"] table.cc-table col:first-child { width: 22%; }
+[data-tool="chore-chart"] table.cc-table th:first-child { padding-left: 0; }
+[data-tool="chore-chart"] table.cc-table thead th { padding: 1mm; background: transparent; border-bottom: 1.1pt solid var(--ink); text-align: center; }
+[data-tool="chore-chart"] table.cc-table thead th:first-child { text-align: left; }
+[data-tool="chore-chart"] .cc-table thead b { display: block; font-size: 15pt; color: var(--ink); }
+[data-tool="chore-chart"] table.cc-table td.cc-symbols { font-size: 8pt; color: var(--ink-3); padding: 2mm 0 1mm; border: none; }
+[data-tool="chore-chart"] table.cc-table tbody th { height: 10.2mm; font-size: 10pt; font-weight: 700; }
+[data-tool="chore-chart"] .cc-table small { display: block; font-weight: 400; font-size: 8pt; color: var(--ink-3); }
+[data-tool="chore-chart"] .cc-job { display: flex; align-items: center; justify-content: space-between; gap: .5mm;
+  border: .75pt solid var(--hl); border-radius: 2mm; padding: .8mm 1mm; color: var(--hs); background: var(--ht);
+  font-size: 10.5pt; font-weight: 700; }
+[data-tool="chore-chart"] .cc-job small { color: inherit; font-size: 7.5pt; font-weight: 500; }
+[data-tool="chore-chart"] .cc-job .p-cb { border-color: var(--hs); }
+[data-tool="chore-chart"] .cc-job.cc-medium { font-size: 9.5pt; }
+[data-tool="chore-chart"] .cc-job.cc-small { font-size: 9pt; }
+[data-tool="chore-chart"].cc-dense table.cc-table tbody th { height: 8.2mm; font-size: 9pt; }
+[data-tool="chore-chart"].cc-dense .cc-table small { font-size: 7.5pt; }
+[data-tool="chore-chart"].cc-dense .cc-job { padding: .35mm .8mm; }
+[data-tool="chore-chart"].cc-dense .cc-job .p-cb { width: 5.8mm; height: 5.8mm; }
+[data-tool="chore-chart"].cc-dense .cc-table thead b { font-size: 12pt; }
+
+[data-tool="chore-chart"] .cc-tally { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5mm 3mm; padding: 1.6mm 2mm;
+  border: .75pt solid var(--rule-2); border-radius: 2.5mm; margin-top: 2.4mm; font-size: 8.5pt; }
+[data-tool="chore-chart"] .cc-tally span { display: flex; align-items: center; gap: 1.2mm; }
+[data-tool="chore-chart"] .cc-tally b { color: var(--hs); }
+[data-tool="chore-chart"] .cc-tally i { width: 9mm; height: 6mm; border: .75pt solid var(--hl); border-radius: 1mm; }
+[data-tool="chore-chart"] .cc-tally .p-write { flex: 1; }
