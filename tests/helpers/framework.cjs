@@ -86,14 +86,15 @@ const gzipSize = buf => zlib.gzipSync(buf, { level: 9 }).length;
 const KB = 1024;
 const BUDGETS = Object.freeze({ toolHtml: 35 * KB, screenCss: 18 * KB, printCss: 14 * KB, toolJs: 40 * KB, toolJsWithCores: 70 * KB });
 
-/** Follows static `import ... from '...'` / `export ... from '...'` / `import '...'` from an entry module (site-root paths or relative). */
+/** Follows static `import ... from '...'` / `export ... from '...'` / `import '...'` from an entry module (site-root paths or relative).
+    Works on source and on minified output (D-2), where `from` follows `}` or `*` with no space. */
 function moduleGraph(siteDir, entryUrl) {
   const seen = new Set();
   const visit = url => {
     if (seen.has(url)) return;
     seen.add(url);
     const src = fs.readFileSync(path.join(siteDir, url), 'utf8');
-    for (const m of src.matchAll(/(?:^|[;\n])\s*(?:import|export)\s*(?:[^'";]*?\sfrom\s*)?['"]([^'"]+)['"]/g)) {
+    for (const m of src.matchAll(/(?:^|[;\n])\s*(?:import|export)\s*(?:[^'";]*?\bfrom\s*)?['"]([^'"]+)['"]/g)) {
       const spec = m[1];
       if (!/^(?:\.{1,2}\/|\/)/.test(spec)) throw new Error(`bare or remote import "${spec}" in ${url}`);
       visit(spec.startsWith('/') ? spec.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(url), spec)));

@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const paths = require('../helpers/paths.cjs');
 const fw = require('../helpers/framework.cjs');
+const { minifyTree } = require('../../lib/build/minify.cjs');
 
 const SRC = path.join(paths.root, 'src');
 function sourceFiles(dir) {
@@ -51,6 +52,10 @@ test('budget helper self-test: module graph follows static imports and rejects b
     write('js/core/money/c.mjs', 'export const c = 3;\n');
     assert.deepEqual(fw.moduleGraph(dir, '/tools/t/tool.js').sort(),
       ['js/core/money/c.mjs', 'js/core/money/index.mjs', 'js/ui/a.js', 'js/ui/b.js', 'tools/t/tool.js']);
+    // Minified output (D-2): no spaces around braces, stars or `from`.
+    write('tools/m/tool.js', 'const n=1;import{a as r}from"/js/ui/a.js";import"../../js/core/money/index.mjs";export*from"/js/ui/b.js";\n');
+    assert.deepEqual(fw.moduleGraph(dir, '/tools/m/tool.js').sort(),
+      ['js/core/money/c.mjs', 'js/core/money/index.mjs', 'js/ui/a.js', 'js/ui/b.js', 'tools/m/tool.js']);
     write('tools/u/tool.js', "import x from 'lodash';\n");
     assert.throws(() => fw.moduleGraph(dir, '/tools/u/tool.js'), /bare or remote import "lodash"/);
   } finally {
@@ -67,13 +72,12 @@ test('budgets: every built tool page within plan §13 (gzip)', () => {
    re-exports every catalogue; split entry points are due before wave 3 if the
    Batch 2 graph goes over its headroom. Numbers: docs/w05-phase1-build-log.md.
 
-   Wave 1 (21 Dec 2026): the Batch 2 graph went over by about 0.4 KB (it had
-   about 0.3 KB spare at the base), so C-3 is TRIGGERED and requested from Codex
-   as CR-5 (docs/w05-wave1-checkpoint.md). Until the split lands, the Batch 2
-   check reports as a visible TODO instead of failing the run; money and
-   household pages stay hard checks, and every real page keeps the hard budget
-   in "budgets: every built tool page" above. Remove the todo with CR-5. */
-const C3_TODO = 'CR-5: Codex to split the Batch 2 entry points (C-3) before wave 3';
+   Wave 1 (21 Dec 2026): unminified, the Batch 2 graph went over by about
+   0.4 KB, so C-3 was triggered and requested from Codex as CR-5. With
+   build-time minification (D-2) the graphs are measured as served: Batch 2
+   is 44,561 B with cores against the 59,392 B line, so C-3 is no longer
+   triggered and this is a hard check again (docs/w05-cr5-coordination.md).
+   If a future graph crosses the line, the split comes back as a change request. */
 
 function representativeGraph(name, extra) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eq-c3-'));
@@ -86,6 +90,7 @@ function representativeGraph(name, extra) {
     const size = f => fw.gzipSize(fs.readFileSync(path.join(dir, f)));
     fs.mkdirSync(path.join(dir, 'tools', name), { recursive: true });
     fs.writeFileSync(path.join(dir, 'tools', name, 'tool.js'), shared + '\n' + extra + '\n');
+    minifyTree(dir); // measured as served (D-2)
     const graph = fw.moduleGraph(dir, `/tools/${name}/tool.js`);
     return {
       graph,
@@ -115,6 +120,6 @@ test('C-3: representative money and household page graphs within the JS budgets,
   }
 });
 
-test('C-3: representative Batch 2 page graph within the JS budgets', { todo: C3_TODO }, () => {
+test('C-3: representative Batch 2 page graph within the JS budgets (minified, D-2)', () => {
   withinHeadroom('batch2', representativeGraph('batch2', "import '/js/adapters/money.js';\nimport '/js/adapters/batch2.js';"));
 });

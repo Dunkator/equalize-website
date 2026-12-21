@@ -16,7 +16,9 @@
    - src/dev/ (gallery, fixtures) is built only with EQUALIZE_DEV=1, never on Vercel;
    - discovery (hubs, related, breadcrumbs, footer, canonical, JSON-LD, sitemap)
      is derived from front matter by lib/content/discovery.cjs;
-   - every built tool page is checked for its regions (lib/content/regions.cjs). */
+   - every built tool page is checked for its regions (lib/content/regions.cjs);
+   - served ES modules (/js/, /tools/, /dev/) are minified after the build
+     (decision D-2, lib/build/minify.cjs); source files keep their comments. */
 'use strict';
 
 const build = require('./src/_data/build.js');
@@ -30,6 +32,7 @@ const guideContent = require('./lib/content/guide.cjs');
 const site = require('./src/_data/site.js');
 const bridge = require('./src/_data/bridge.js');
 const icons = require('./src/_data/icons.js');
+const { minifyTree } = require('./lib/build/minify.cjs');
 
 const PASSTHROUGH = [
   // App links: must stay byte-identical and at these exact paths.
@@ -62,6 +65,12 @@ module.exports = function (eleventyConfig) {
   for (const slug of builtToolFolders('src/tools', build)) eleventyConfig.addPassthroughCopy(toolPassthrough(slug));
   eleventyConfig.addWatchTarget('data/');
   eleventyConfig.addWatchTarget('lib/');
+
+  // D-2: minify the copied modules in place, once everything is written. A
+  // syntax error fails the build. Not done with EQUALIZE_NO_MINIFY=1 (local only).
+  // `directories.output` honours --output (the e2e and evidence builds use it);
+  // `dir.output` would always say _site.
+  if (build.minify) eleventyConfig.on('eleventy.after', ({ directories }) => { minifyTree(directories.output); });
 
   if (build.dev) eleventyConfig.addPassthroughCopy(DEV_PASSTHROUGH);
   else eleventyConfig.ignores.add('src/dev/**');

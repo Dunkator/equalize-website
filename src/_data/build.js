@@ -11,6 +11,9 @@
      cards, the footer, the sitemap and the release-level checks can be seen and
      tested before a release commit. Never true on Vercel, so a Preview or a
      production deployment can never be a rehearsal.
+   - minify: served ES modules are minified after every build (decision D-2,
+     lib/build/minify.cjs). EQUALIZE_NO_MINIFY=1 turns it off for local
+     debugging only. It is ignored on Vercel, and the budgets assume minified files.
    - production: everything else, including local builds by default.
    Releases reach production by merging to `main` (decision P3), which builds
    in production mode; Previews are never promoted. */
@@ -21,7 +24,8 @@ function buildMode(env = process.env) {
   const preview = onVercel ? env.VERCEL_ENV === 'preview' : env.EQUALIZE_PREVIEW === '1';
   const dev = !onVercel && env.EQUALIZE_DEV === '1';
   const rehearse = !onVercel && env.EQUALIZE_REHEARSE === '1';
-  return { production: !preview, preview, dev, rehearse, onVercel };
+  const minify = onVercel || env.EQUALIZE_NO_MINIFY !== '1';
+  return { production: !preview, preview, dev, rehearse, minify, onVercel };
 }
 
 // `buildMode` is exported for tests (evaluating other environments).

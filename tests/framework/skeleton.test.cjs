@@ -12,13 +12,16 @@ const categories = require('../../src/_data/categories.js');
 const config = require('../../eleventy.config.cjs');
 
 test('build mode: production by default; Preview only from Vercel or a local opt-in; dev never on Vercel', () => {
-  assert.deepEqual(buildMode({}), { production: true, preview: false, dev: false, rehearse: false, onVercel: false });
+  assert.deepEqual(buildMode({}), { production: true, preview: false, dev: false, rehearse: false, minify: true, onVercel: false });
   assert.equal(buildMode({ EQUALIZE_PREVIEW: '1' }).preview, true);
   assert.equal(buildMode({ EQUALIZE_DEV: '1' }).dev, true);
   assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'preview' }).preview, true);
   // A stray variable on Vercel can never put preview or dev pages into production.
   assert.deepEqual(buildMode({ VERCEL: '1', VERCEL_ENV: 'production', EQUALIZE_PREVIEW: '1', EQUALIZE_DEV: '1', EQUALIZE_REHEARSE: '1' }),
-    { production: true, preview: false, dev: false, rehearse: false, onVercel: true });
+    { production: true, preview: false, dev: false, rehearse: false, minify: true, onVercel: true });
+  // D-2: minification can be turned off for local debugging only, never on Vercel.
+  assert.equal(buildMode({ EQUALIZE_NO_MINIFY: '1' }).minify, false);
+  assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'production', EQUALIZE_NO_MINIFY: '1' }).minify, true);
   assert.equal(buildMode({ EQUALIZE_REHEARSE: '1' }).rehearse, true);
   assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'preview', EQUALIZE_REHEARSE: '1' }).rehearse, false);
   assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'development' }).preview, false);
@@ -124,13 +127,20 @@ test('dev dependencies are exactly the approved, pinned set (A11); no runtime de
   const pkg = JSON.parse(fs.readFileSync(path.join(paths.root, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(paths.root, 'package-lock.json'), 'utf8'));
   assert.equal(pkg.dependencies, undefined);
-  assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@11ty/eleventy', '@axe-core/playwright', '@playwright/test']);
+  // esbuild added by decision D-2 (build-time minification), approved 21 December 2026.
+  assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@11ty/eleventy', '@axe-core/playwright', '@playwright/test', 'esbuild']);
   for (const [name, version] of Object.entries(pkg.devDependencies)) {
     assert.match(version, /^\d+\.\d+\.\d+$/, name + ' pinned exactly');
     assert.equal(lock.packages['node_modules/' + name].version, version, name + ' lockfile');
   }
-  // Installs must not run package scripts (e.g. browser downloads on Vercel).
-  assert.deepEqual(Object.entries(lock.packages).filter(([, v]) => v.hasInstallScript).map(([k]) => k), []);
+  // Installs must not run package scripts (e.g. browser downloads on Vercel). The
+  // project .npmrc enforces it for every install (npm ci locally, in CI and on
+  // Vercel); esbuild is the only package that declares one, and it is optional
+  // (the platform binary arrives as an optional dependency).
+  assert.match(fs.readFileSync(path.join(paths.root, '.npmrc'), 'utf8'), /^ignore-scripts=true$/m);
+  assert.deepEqual(Object.entries(lock.packages).filter(([, v]) => v.hasInstallScript).map(([k]) => k), ['node_modules/esbuild']);
+  // Linux (CI, Vercel) and Windows (local) binaries are both locked.
+  for (const platform of ['linux-x64', 'win32-x64']) assert.ok(lock.packages['node_modules/@esbuild/' + platform], platform);
 });
 
 test('CI workflow is minimal and safe: read-only token, no secrets, actions pinned to commit SHAs (P6)', () => {
