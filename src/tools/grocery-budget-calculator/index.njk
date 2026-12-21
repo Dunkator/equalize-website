@@ -1,0 +1,171 @@
+---
+# Grocery budget calculator (W06-P04 C1; Wave 2, Claude). URL, H1, title and
+# description are the approved values, verbatim (P04 C1.6). Core:
+# calculateGroceryBudget from the Batch 2 factory (js/adapters/batch2.js).
+permalink: /tools/grocery-budget-calculator/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Grocery Budget Calculator | Equalize"
+  description: "Plan a grocery budget you choose, allocate it by category and see weekly, monthly and remaining daily amounts."
+  h1: "Grocery Budget Calculator"
+  primaryIntent: "grocery budget calculator"
+lede: "Choose a grocery budget for a week, a fortnight, a month or your own dates. Split it into categories if you like, and see what's left to spend each day."
+tool:
+  id: grocery-budget
+  category: money
+  icon: cart
+  question: "How far will our grocery budget go?"
+  capabilities: [print, csv, copy]
+  kind: calculator
+  owner: claude
+  core: batch2
+  related: []                 # printable-shopping-list, household-bills, first-apartment once registered (validator requires registered ids)
+  guides: [how-to-set-a-grocery-budget]
+  # Interim: the copy bank has no grocery entry yet (bridge.js: Batch 2 copy needs
+  # founder approval). CR-pending-grocery-budget-calculator-1 proposes one.
+  bridge: expense-split
+  csvFilename: grocery-budget.csv
+  workspaceLabel: "Grocery budget calculator"
+  exportNote: "Downloads, copied text and the printout leave out your planning note unless you tick it below. Download or print your result before closing this page."
+  print:
+    descriptor: "Free household tools"
+    optionsLegend: "Include on the printout"
+    options:
+      - { id: note, label: "Your planning note", default: false }
+      - { id: log, label: "A blank spending log to fill in", default: false }
+hub: { order: 40 }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, unitField, currencySelect, radioCards, repeatableRows, moreOptions, actionBar, tiles, dataTable, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Your budget") %}
+<div class="fgrid fgrid--money">
+{{ moneyField("f-budget", "Grocery budget", hint="The amount you choose to spend, for example 100 or 1,250.00") }}
+{{ currencySelect("f-currency", currencies) }}
+{{ selectField("f-period", "It covers", [
+  { value: "monthly", label: "A calendar month", selected: true },
+  { value: "weekly", label: "A week" },
+  { value: "biweekly", label: "A fortnight" },
+  { value: "custom", label: "Dates I choose" }
+], affects=false) }}
+</div>
+{#- The date fields live here for "Dates I choose" and move into step 3 for the other periods (tool.js). -#}
+<div data-dates-slot="custom"></div>
+{% endcall %}
+
+{% call step(2, "Categories") %}
+<p class="hint">Optional. Split the budget into categories you choose, such as produce, pantry and frozen food. Anything you don't allocate stays unallocated.</p>
+<div data-mode-choice hidden>
+{{ radioCards("mode", "Allocate by", [
+  { value: "amount", title: "Amounts", desc: "Set an amount for each category.", checked: true },
+  { value: "percentage", title: "Percentages", desc: "Give each category a percentage of the budget." }
+], affects=false) }}
+</div>
+{% call repeatableRows("categories", "Add a category", min=0, max=12, rowNoun="category") %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-categories-{i}-label", "Category") }}
+        <div class="field-slot" data-mode-only="amount">
+{{ moneyField("f-categories-{i}-amount", "Amount") }}
+        </div>
+        <div class="field-slot" data-mode-only="percentage" hidden>
+{{ unitField("f-categories-{i}-percent", "Share", "%", hint="Up to 2 decimal places") }}
+        </div>
+      </fieldset>
+{% endcall %}
+{% endcall %}
+
+{% call step(3, "Spending so far") %}
+<div class="fgrid">
+{{ moneyField("f-actualSpent", "Spent so far", optional=true, hint="Leave blank to plan only. Enter 0 if you haven't spent anything yet.") }}
+{{ field("f-dateRange-asOfDate", "Spent up to", type="date", hint="The days left are counted from this date, which starts as today.", min="2000-01-01", max="2100-12-31") }}
+</div>
+{% call moreOptions("Period dates, for a daily amount") %}
+<div data-dates-slot="standard">
+<div data-dates>
+<div class="fgrid">
+{{ field("f-dateRange-startDate", "Start date", type="date", hint="The first day of the month.", min="2000-01-01", max="2100-12-31") }}
+{{ field("f-dateRange-endDate", "End date", type="date", hint="The last day of the same month.", min="2000-01-01", max="2100-12-31") }}
+</div>
+<p class="hint" id="dates-preview" hidden></p>
+</div>
+</div>
+{% endcall %}
+{% endcall %}
+
+{% call step(4, "About your household") %}
+{% call moreOptions("Household size and a note") %}
+<div class="fgrid">
+{{ field("f-householdSize", "People sharing the budget", optional=true, inputmode="numeric", hint="From 1 to 20, for an average amount per person.") }}
+</div>
+{{ field("f-note", "Planning note", optional=true, hint="Up to 240 characters on one line. Left out of downloads, copied text and the printout unless you choose to print it.") }}
+{% endcall %}
+{% endcall %}
+{{ actionBar("Calculate") }}
+{% endblock %}
+
+{% block result %}{{ tiles() }}
+<div id="result-usage"></div>{% endblock %}
+{% block breakdown %}
+{{ dataTable("result-table", "How the budget is allocated", [{ key: "category", label: "Category" }, { key: "share", label: "Share", num: true }, { key: "amount", label: "Amount", num: true }]) }}
+{{ dataTable("result-periods", "Period equivalents", [{ key: "period", label: "Period" }, { key: "amount", label: "Amount", num: true }]) }}
+{% endblock %}
+{% block resultMethod %}<div class="result__method" id="result-method"></div>{% endblock %}
+
+{% block method %}
+<h2>How the grocery budget calculator works</h2>
+<p>Start with the amount you choose to spend and the period it covers: a calendar month, a week, a fortnight or dates you pick, such as payday to the day before your next payday. That's enough for a first result. Categories, what you've spent so far and dates are optional.</p>
+<ul>
+<li><strong>Categories.</strong> Give each category an amount or a percentage of the budget. Whatever you don't allocate is shown as unallocated, so the categories and the unallocated amount always add up to the budget exactly.</li>
+<li><strong>Weekly and monthly figures.</strong> The calculator converts your budget to a weekly and a monthly figure using 52 weeks a year, the same planning convention for every period. A monthly budget for a calendar month keeps the amount you entered as its monthly figure.</li>
+<li><strong>Spending so far.</strong> Enter one total for the period and the calculator compares it with the whole budget, including any unallocated part. Leaving it blank plans only; entering 0 means you have spent nothing yet.</li>
+<li><strong>A daily amount.</strong> With the period's dates and what you have spent up to a given day, it divides what is left by the days remaining, counting that day and the last day of the period.</li>
+</ul>
+<p>Every amount is worked out in the smallest unit of the currency, such as pence. With percentages, the budget is shared out in whole pence and any leftover pennies go to the largest remainders, with a tie going to the category listed first and the unallocated part last. The weekly, monthly, per-person and daily figures are each rounded to the nearest penny once, from the exact amounts.</p>
+<p>The calculator doesn't suggest how much to spend or compare your budget with anyone else's. The amount is yours to choose.</p>
+{% endblock %}
+
+{% block example %}
+<h2>Worked examples</h2>
+{% call workedExample("A weekly budget with two categories") %}
+<p>£100.00 a week for four people, with £30.00 for produce and £25.00 for pantry food.</p>
+<ol>
+<li>Allocated: £30.00 + £25.00 = £55.00. Unallocated: £100.00 − £55.00 = £45.00.</li>
+<li>Estimated monthly equivalent: £100.00 × 52 ÷ 12 = £433.333…, which is £433.33.</li>
+<li>Per person: £100.00 ÷ 4 = £25.00 a week, on average.</li>
+</ol>
+{% endcall %}
+{% call workedExample("Payday to payday") %}
+<p>£350.00 from 22 December 2027 to 25 January 2028, the day before the next payday. Counting both days, that's 35 days.</p>
+<ol>
+<li>Estimated weekly equivalent: £350.00 × 7 ÷ 35 = £70.00.</li>
+<li>Estimated monthly equivalent: £350.00 × 7 × 52 ÷ (35 × 12) = £303.333…, which is £303.33.</li>
+<li>By 1 January, £100.00 has been spent, leaving £250.00. From 1 to 25 January there are 25 days left, so that's £10.00 a day.</li>
+</ol>
+{% endcall %}
+{% call workedExample("A daily amount that doesn't divide exactly") %}
+<p>£10.00 from 29 April to 1 May 2027, three days. By 30 April, £1.01 has been spent.</p>
+<ol>
+<li>Left to spend: £10.00 − £1.01 = £8.99, with two days left (30 April and 1 May).</li>
+<li>£8.99 ÷ 2 = £4.495, which rounds to £4.50 a day.</li>
+<li>Two days at £4.50 would be £9.00, a penny more than is left, so the result shows the exact £8.99 beside the daily amount.</li>
+</ol>
+{% endcall %}
+{% endblock %}
+
+{% block faqs %}
+<h2>Questions</h2>
+{% call faqs() %}
+{% call faq("How much should we spend on groceries?") %}<p>That's for you to decide. The calculator doesn't suggest an amount or compare your budget with other households. Start with what you can afford for the period, then adjust it as you see how your spending goes.</p>{% endcall %}
+{% call faq("Why is the monthly figure called an estimate?") %}<p>We use 52 weeks per year to estimate an average month. Your spending in a particular month may differ. A calendar month has 28 to 31 days, so a weekly budget doesn't fit into months exactly. If you choose a calendar month, the amount you enter is your monthly budget and isn't converted.</p>{% endcall %}
+{% call faq("Do I have to use categories?") %}<p>No. A budget and a period are enough. If you add categories, you can use amounts or percentages, and anything you don't allocate is shown as unallocated.</p>{% endcall %}
+{% call faq("What's the difference between leaving spending blank and entering 0?") %}<p>Blank means you're only planning, so there's no comparison with spending. Entering 0 means you've spent nothing so far: the calculator shows the whole budget left and, with dates, a daily amount for the rest of the period.</p>{% endcall %}
+{% call faq("How are the days counted?") %}<p>Both the first and the last day of the period count. The days left run from the later of the start date and the date you've spent up to, through the last day. Before the period starts, every day is left. After it ends, none are, so there's no daily amount.</p>{% endcall %}
+{% call faq("What if we've already spent more than the budget?") %}<p>The result shows how much you're over budget and the full percentage used, such as 114.29%. The daily amount for the rest of the period is then zero.</p>{% endcall %}
+{% call faq("Is anything I type saved or sent?") %}<p>No. The calculation runs in your browser, and nothing you enter is saved or sent to Equalize. Print or download your result before you close the page. Our <a href="/privacy.html">Privacy Policy</a> explains what the website itself collects.</p>{% endcall %}
+{% endcall %}
+<p>Sharing the shopping and other household costs? See <a href="/#features">what the Equalize app does</a> for everyday shared spending.</p>
+{% endblock %}
