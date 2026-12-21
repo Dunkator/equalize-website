@@ -3,7 +3,7 @@
 21 December 2026. Written from Wave 1: Claude's rent split calculator (the
 reference money tool) and Codex's household chores checklist (the reference
 household tool). Both are founder-approved. **Final for all ten teams at the
-common base `w05-parallel-base`** (`docs/w05-parallel-base.md`). That base
+common base `w05-parallel-base-2`** (`docs/w05-parallel-base-2.md`). That base
 includes:
 
 - the combined integration;
@@ -11,10 +11,11 @@ includes:
 - Codex's CR-5 (approved);
 - CR-6;
 - the currency-select fix;
-- Codex's household briefs (§11–§12).
+- Codex's household briefs (§11–§12);
+- the shared screen month calendar (D-6, §11).
 
-Read this before building any of the remaining ten tools. It does not
-authorise building them.
+Read this before building any of the remaining ten tools. The founder
+authorised the ten teams (D-4) on 21 December 2026.
 
 The ten teams, their ports and the dispatch rules are in §11. Each team also
 gets its own brief:
@@ -237,8 +238,8 @@ assume minified files.
 1. `npm test` green, and `npm run test:e2e` green (worker count per §11).
 2. Ownership and whitespace clean, with your work committed locally:
    ```
-   git diff --check w05-parallel-base HEAD
-   node scripts/check-ownership.cjs w05-parallel-base HEAD --owner <claude|codex> --tool <slug>
+   git diff --check w05-parallel-base-2 HEAD
+   node scripts/check-ownership.cjs w05-parallel-base-2 HEAD --owner <claude|codex> --tool <slug>
    git status --short       # nothing of yours left uncommitted
    ```
 3. **Release rehearsal** (automatic in `npm test`: `tests/framework/rehearsal.test.cjs`).
@@ -282,12 +283,12 @@ assume minified files.
 ## 11. The ten teams
 
 
-**Common base for every team: tag `w05-parallel-base`.** The integrator
+**Common base for every team: tag `w05-parallel-base-2`.** The integrator
 supplies the tag and its full SHA together. Never base work on any of these:
 
 - a moving branch (`w05/framework`);
-- an earlier tag (`w05-wave1-integrated`, or `w05-wave2-base`, which is the
-  readiness checkpoint and is superseded as a base);
+- an earlier tag (`w05-wave1-integrated`; `w05-wave2-base`, the readiness
+  checkpoint; or `w05-parallel-base`, the base before the calendar, `f58534d`);
 - a Wave 1 or CR-5 branch.
 
 | Slug | Owner | Category | Spec and acceptance | Branch and worktree | E2E pair | Evidence | Record |
@@ -354,17 +355,28 @@ one.
 - bill tracker (P04 C2);
 - chore chart (weekly grid).
 
-The W04 founder decisions (§5) deferred calendar grid views, and the agenda
-list is the approved primary view. The framework provides:
+The agenda list is the approved primary view (W04 founder decisions §5).
+The founder approved one shared screen calendar (D-6). The framework
+provides:
 
-- the agenda list (`agendaList`, `.agenda`);
+- the agenda list (`agendaList`, `.agenda`), always rendered, complete, and
+  holding every control;
+- **the screen month calendar** (`calendarView` macro and opt-in
+  `js/ui/calendar.js`). It is display only, in a disclosure that is open on
+  wide screens and closed below 48rem, placed directly before the agenda;
 - the responsive data table in a labelled, focusable scroll region
-  (`dataTable`);
+  (`dataTable`), for the chore chart's task-by-day view;
 - the print month grid (`p.month`) and landscape pages (`p.doc({ landscape: true })`).
+  Feed `p.month` from the same `layoutWeeks` cells.
 
-A shared **screen** month calendar waits for a founder decision (D-6 in
-`docs/w05-parallel-base.md`). Until then, build the agenda first, and put any
-weekly grid in a `dataTable` region. Do not write tool CSS for a calendar.
+The integration contract (rules, API, verified behaviour) is
+`docs/w05-parallel-base-2.md` §2. Dates and weekdays come from the cores.
+The calendar does no date arithmetic. Do not write tool CSS for a calendar;
+raise a change request instead.
+
+**Machine resources** (all ten teams and both integrators): full suites,
+evidence runs and combined suites take the machine-wide heavy-run lock.
+Own-spec runs use at most two workers. See `docs/w05-parallel-base-2.md` §4.
 
 ## 12. Household tools (from Codex's briefs)
 

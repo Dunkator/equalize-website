@@ -1,11 +1,29 @@
-# W05 — Session handover (21 December 2026, final common base for the tool teams)
+# W05 — Session handover (21 December 2026, updated common base with the calendar)
 
 For a fresh Claude session on equalizeapp.com.
 
+**Update, later on 21 December 2026.** The founder approved three decisions:
+
+- D-4: the ten teams;
+- D-5: push the trunk and tag;
+- D-6: the shared calendar.
+
+The calendar is built, and the common base for every tool team is now tag
+**`w05-parallel-base-2`** (the commit that adds this paragraph). Read
+[`w05-parallel-base-2.md`](w05-parallel-base-2.md) first. It holds:
+
+- the calendar contract;
+- the machine-resource lock;
+- the push and CI record.
+
+The five money teams work in `.local/<slug>` on `w07/<slug>`. Their
+progress and the integration state are in the consolidated checkpoint
+record, `docs/w07-money-wave-checkpoint.md`, when it exists. The text below
+describes the previous base and remains accurate history.
+
 **Wave 1 is integrated, the pre-Wave-2 framework work is done, Codex's CR-5
 is approved and integrated, and the playbook covers all ten teams.** The
-common base for every tool team is tag **`w05-parallel-base`** (the commit
-that adds this version of this file).
+previous common base was tag **`w05-parallel-base`** (`f58534d`).
 
 Read this, then [`w05-parallel-base.md`](w05-parallel-base.md), then
 [`w05-wave2-readiness.md`](w05-wave2-readiness.md) for the detail. The
@@ -116,9 +134,9 @@ Details in [`w05-wave2-readiness.md`](w05-wave2-readiness.md) §2:
 
 | # | Item | Recommendation | State |
 | --- | --- | --- | --- |
-| **D-4** | Authorise ten parallel tool teams from `w05-parallel-base` | Authorise. Five money teams ([`w07-financial-team-briefs.md`](w07-financial-team-briefs.md)) and five household teams ([`w06-household-agent-briefs.md`](w06-household-agent-briefs.md)). | Founder |
-| **D-5** | Push `w05/framework` and `w05-parallel-base` for Linux CI and a protected Preview | Recommended before or with D-4: it proves esbuild and the combined trunk on Linux | Founder |
-| **D-6** | Shared screen month calendar (cleaning, bill tracker, chore chart weekly grid); deferred in W04 §5 | Approve one shared component, built while teams start (`w05-parallel-base.md` §4) | Founder |
+| **D-4** | Authorise ten parallel tool teams | Authorise. Five money teams ([`w07-financial-team-briefs.md`](w07-financial-team-briefs.md)) and five household teams ([`w06-household-agent-briefs.md`](w06-household-agent-briefs.md)). | **Approved 21 Dec**; base is now `w05-parallel-base-2` |
+| **D-5** | Push `w05/framework` and `w05-parallel-base` for Linux CI and a protected Preview | Recommended before or with D-4: it proves esbuild and the combined trunk on Linux | **Approved 21 Dec**; pushed with `w05-parallel-base-2` |
+| **D-6** | Shared screen month calendar (cleaning, bill tracker, chore chart weekly grid); deferred in W04 §5 | Approve one shared component, built while teams start (`w05-parallel-base.md` §4) | **Approved and built**: `calendarView`, `js/ui/calendar.js` |
 | CR-5 | Batch 2 entry points | | **Done; approved by the founder** |
 | CR-6 | App variant and card wording | Codex to migrate its two page-local copies (readiness §3) | **Done** |
 | Ownership widening | `tests/e2e/tools/<slug>.*` for Codex | | Done; for Codex's cross-review |

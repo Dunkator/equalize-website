@@ -28,7 +28,27 @@ tool:
 hub: { order: 10 }
 ---
 {% extends "layouts/tool.njk" %}
-{% block workspace %}<p class="hint">Static fixture: no workspace behaviour.</p>{% endblock %}
+{% from "components/form.njk" import selectField, agendaList, calendarView %}
+{#- Calendar fixture (D-6): sample entries shown in the agenda (primary) and the screen calendar. -#}
+{% block workspace %}
+<p class="hint">Calendar fixture: sample entries from the household core's dates. No calculation and no exports.</p>
+<div class="fgrid">
+{{ selectField("f-month", "Month", [
+  { value: "2027-03", label: "March 2027 (starts on a Monday)", selected: true },
+  { value: "2027-02", label: "February 2027 (four weeks)" },
+  { value: "2026-08", label: "August 2026 (six weeks)" },
+  { value: "2028-02", label: "February 2028 (leap year)" }
+], affects = false) }}
+{{ selectField("f-week-start", "Week starts on", [
+  { value: "0", label: "Monday", selected: true },
+  { value: "6", label: "Sunday" }
+], affects = false) }}
+</div>
+{% endblock %}
+{% block breakdown %}
+{{ calendarView("result-calendar", "Sample month") }}
+{{ agendaList("result-agenda", "Sample schedule") }}
+{% endblock %}
 {% block method %}<h2>How the rota works</h2><p>Each chore rotates to the next person every week, in the order you entered people.</p>{% endblock %}
 {% block example %}<h2>Worked example</h2><div class="example"><p class="example__label">Example</p><ol><li>Two people, two chores, two weeks.</li><li>Week 1: Alex cooks, Sam cleans. Week 2: they swap.</li></ol></div>{% endblock %}
 {% block faqs %}<h2>Questions</h2><div class="faqs"><details><summary>Can a chore stay with one person?</summary><div><p>Yes. Mark it as fixed and it never rotates.</p></div></details></div>{% endblock %}

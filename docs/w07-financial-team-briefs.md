@@ -1,9 +1,8 @@
 # Five financial tool briefs for parallel development
 
-**Planning only. 21 December 2026, Claude (framework owner and integrator).**
+**21 December 2026, Claude (framework owner and integrator).** The founder
+authorised the teams (D-4) on 21 December 2026.
 
-- No team has been started.
-- Wait for separate founder authorisation.
 - Give each team the shared brief and its one assignment below.
 - Each team delivers one locally committed `preview` tool for integration
   review, then stops.
@@ -15,7 +14,7 @@ The coordinator dispatches both sets the same way.
 ## Before dispatch
 
 **Base.** Every team (money and household) starts from the same immutable
-tag, **`w05-parallel-base`**. The integrator gives each team the tag and its
+tag, **`w05-parallel-base-2`**. The integrator gives each team the tag and its
 full SHA. That commit already contains:
 
 - both approved Wave 1 references;
@@ -24,11 +23,14 @@ full SHA. That commit already contains:
 - CR-6;
 - the currency-select fix;
 - the ownership changes;
-- the final playbook, with Codex's household briefs incorporated.
+- the final playbook, with Codex's household briefs incorporated;
+- the shared screen month calendar (D-6; contract in
+  [`w05-parallel-base-2.md`](w05-parallel-base-2.md) §2).
 
 Never base work on any of these:
 
 - a moving branch, including `w05/framework`;
+- `w05-parallel-base` (`f58534d`, the base before the calendar);
 - `w05-wave1-integrated`;
 - `w05-wave2-base` (the readiness checkpoint, superseded as a base);
 - a Wave 1 branch;
@@ -52,7 +54,7 @@ All five are in the `money` category. All are `owner: claude` and
 **Worktree** (the coordinator, after authorisation; PowerShell):
 
 ```powershell
-$tag  = 'w05-parallel-base'
+$tag  = 'w05-parallel-base-2'
 $base = '<full SHA from the integrator>'
 $slug = '<assigned slug>'
 if ((git rev-parse --verify "$tag^{commit}") -ne $base) { throw 'Check the common revision' }
@@ -79,7 +81,7 @@ $env:EQUALIZE_EVIDENCE_PORT = '<evidence port>'
   - `docs/w07-<slug>.md`.
 - Before every checkpoint, this must pass:
   ```
-  node scripts/check-ownership.cjs w05-parallel-base HEAD --owner claude --tool <slug>
+  node scripts/check-ownership.cjs w05-parallel-base-2 HEAD --owner claude --tool <slug>
   ```
 - Never edit any of these:
   - a shared file (framework, adapters, CSS, data, layouts, scripts, build,
@@ -273,9 +275,9 @@ Print:
 - readable continuation on dense dates (B07);
 - the A4 and Letter ceilings.
 
-A calendar grid is a new screen component. Request it from the framework
-owner early as a change request rather than writing tool CSS (contract §3:
-no per-tool screen CSS). The spec allows the agenda first.
+The calendar grid is the shared `calendarView` component (D-6). Follow its
+contract in [`w05-parallel-base-2.md`](w05-parallel-base-2.md) §2: the agenda is
+always shown and complete, paid toggles live only in the agenda, and there is no tool CSS.
 
 ## Integration (after each team's checkpoint)
 

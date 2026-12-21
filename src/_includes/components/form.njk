@@ -2,7 +2,7 @@
     Import what you need:
       {% from "components/form.njk" import step, field, selectField, moneyField, currencySelect,
          radioCards, checkboxList, repeatableRows, moreOptions, actionBar,
-         tiles, dataTable, transferList, agendaList, callout, workedExample, faqs, faq %}
+         tiles, dataTable, transferList, agendaList, calendarView, callout, workedExample, faqs, faq %}
 
     Conventions:
     - Field ids follow the core error paths: path "members[1].income" → id
@@ -175,6 +175,24 @@
 
 {%- macro agendaList(id = "result-agenda", label = "Schedule") -%}
 <ol class="agenda" id="{{ id }}" aria-label="{{ label }}"></ol>
+{%- endmacro %}
+
+{#- Screen month calendar (D-6): a display-only companion to agendaList, never a replacement.
+    A native disclosure around a labelled, focusable scroll region; js/ui/calendar.js fills it
+    (renderCalendar) and opens it on wide screens (revealCalendar). Keep the agenda on the page,
+    complete and visible, with every control; the calendar repeats its entries as text. -#}
+{%- macro calendarView(id = "result-calendar", caption = "Month calendar", summary = "Month calendar") -%}
+<details class="calview" id="{{ id }}-view" data-calendar-view>
+  <summary>{{ summary }}</summary>
+  <div class="table-wrap calview__wrap" role="region" aria-labelledby="{{ id }}-caption" tabindex="0">
+    <table class="cal" id="{{ id }}">
+      <caption id="{{ id }}-caption">{{ caption }}</caption>
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="calview__note">Every entry in this calendar is also in the list.</p>
+</details>
 {%- endmacro %}
 
 {#- Callout: icon plus a label word, never colour alone. kind: tip | note | warning. -#}

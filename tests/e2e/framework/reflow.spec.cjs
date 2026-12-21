@@ -58,7 +58,7 @@ async function load(page, what) {
   return open(page, what);
 }
 
-for (const what of ['/dev/', 'fixture result', '/dev/guides/fixture-split-guide/']) {
+for (const what of ['/dev/', 'fixture result', '/dev/tools/fixture-rota/', '/dev/guides/fixture-split-guide/']) {
   test(`no horizontal overflow or clipping: ${what}`, async ({ page }) => {
     await load(page, what);
     const found = {};
