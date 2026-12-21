@@ -1,0 +1,154 @@
+---
+# Monthly bill tracker (W06-P04 C2; W07, Claude). Title, H1, description and URL
+# are the approved values, verbatim (P04 C2 §7). Stays preview: no publication date.
+permalink: /tools/monthly-bill-tracker/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Monthly Bill Tracker & Printable Bills Calendar | Equalize"
+  # Approved sentence verbatim (104 characters) plus a proposed extension to reach the 110 minimum, for founder approval (precedent CR-2).
+  description: "Build a monthly bills calendar with recurring due dates, temporary paid status and a printable schedule. Free, no account needed."
+  h1: "Monthly Bill Tracker"
+  primaryIntent: "monthly bill tracker"
+lede: "Add your recurring bills to see what falls due each month, tick payments off as you pay them, and print a bills calendar or agenda."
+tool:
+  id: bill-tracker
+  category: money
+  icon: calendar
+  question: "Which bills are due this month, and what is left to pay?"
+  capabilities: [print, csv, copy]
+  kind: tracker
+  owner: claude
+  core: batch2
+  related: []                 # household-bills, bill-split and first-apartment once registered (validator requires registered ids)
+  guides: [how-to-track-monthly-bills]
+  bridge: bill-split          # interim: no approved bill tracker copy yet (CR-pending-monthly-bill-tracker-1)
+  csvFilename: bill-schedule.csv
+  workspaceLabel: "Monthly bill tracker"
+  printName: "monthly bill tracker"
+  exportNote: "Paid ticks are kept on this page only. Print or download your schedule before closing it."
+  print:
+    descriptor: "Free household tools"
+    formatsLegend: "What to print"
+    formats:
+      - { id: calendar, label: "Month calendar (landscape)", default: true }
+      - { id: agenda, label: "Agenda list with totals" }
+hub: { order: 50 }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, currencySelect, repeatableRows, actionBar, tiles, agendaList, calendarView, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Your bills") %}
+<div class="fgrid">
+{{ currencySelect("f-currency", currencies) }}
+</div>
+{% call repeatableRows("bills", "Add a bill", min=1, max=100, rowNoun="bill") %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-bills-{i}-label", "Bill name", optional=true) }}
+{{ moneyField("f-bills-{i}-amount", "Amount") }}
+{{ selectField("f-bills-{i}-cadence", "How often", [
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every 2 weeks" },
+  { value: "monthly", label: "Monthly", selected: true },
+  { value: "quarterly", label: "Every 3 months" },
+  { value: "yearly", label: "Yearly" }
+]) }}
+{{ field("f-bills-{i}-firstDueDate", "First due date", type="date", hint="Later payments repeat from this date.", min="2000-01-01", max="2100-12-31") }}
+      </fieldset>
+{% endcall %}
+{% endcall %}
+
+{% call step(2, "The month to show") %}
+<div class="fgrid">
+{{ selectField("f-month", "Month", [
+  { value: "01", label: "January" }, { value: "02", label: "February" }, { value: "03", label: "March" },
+  { value: "04", label: "April" }, { value: "05", label: "May" }, { value: "06", label: "June" },
+  { value: "07", label: "July" }, { value: "08", label: "August" }, { value: "09", label: "September" },
+  { value: "10", label: "October" }, { value: "11", label: "November" }, { value: "12", label: "December" }
+]) }}
+{{ field("f-year", "Year", inputmode="numeric", hint="From 2000 to 2100.") }}
+</div>
+<div class="fgrid">
+{{ selectField("f-weekStart", "Weeks start on", [
+  { value: "0", label: "Monday" },
+  { value: "6", label: "Sunday" }
+], hint="Only changes how the calendar is laid out.", affects=false) }}
+</div>
+{% endcall %}
+{{ actionBar("Build the schedule") }}
+{% endblock %}
+
+{% block result %}
+{{ tiles() }}
+<p id="result-overdue" hidden></p>
+{% endblock %}
+{% block breakdown %}
+<nav class="rnav" aria-label="Other months">
+  <button class="btn btn-link" type="button" data-month-step="-1">Previous month</button>
+  <button class="btn btn-link" type="button" data-month-step="1">Next month</button>
+</nav>
+<p class="hint">Tick each payment in the list once it has been paid. Ticks stay on this page only.</p>
+{{ calendarView("result-calendar", "Month calendar", "Month calendar") }}
+{{ agendaList("result-agenda", "Payments by date") }}
+{% endblock %}
+{% block resultMethod %}<div class="result__method" id="result-method"></div>{% endblock %}
+
+{% block method %}
+<h2>How the bill tracker works</h2>
+<p>Add each bill that repeats: what it is, how much it costs, how often it is due and the date it is first due. Then choose a month and build the schedule.</p>
+<ul>
+<li><strong>Repeating dates.</strong> Weekly bills repeat every 7 days and bills due every 2 weeks every 14 days, counted from the first due date. Monthly, every-3-months and yearly bills fall on the same day of the month as the first due date.</li>
+<li><strong>Short months.</strong> When a month has no such day, for example the 31st in April, the payment is shown on the month's last day and marked "Moved from the 31st". The next month goes back to the usual day.</li>
+<li><strong>No weekend moves.</strong> Payments are never moved for weekends or public holidays. Check with each provider if a payment date falls on one.</li>
+<li><strong>Totals.</strong> The month's scheduled total adds up every payment due in it. Tick a payment once it has been paid and it moves from outstanding to paid.</li>
+<li><strong>Overdue and next due.</strong> A payment not ticked and due before today is overdue. The next payment due is the earliest unticked one from today onwards, even if it falls in a later month.</li>
+</ul>
+<p>Paid ticks are kept in this page only, and each belongs to one payment: its bill, date, amount and currency. If you change a bill's amount, its dates or the currency and build again, the ticks it no longer matches are cleared, and changing it back doesn't restore them. Refreshing or closing the page clears every tick.</p>
+{% endblock %}
+
+{% block example %}
+<h2>Worked examples</h2>
+{% call workedExample("A month with five weekly payments") %}
+<p>A £18.00 weekly bill and a £10.00 bill every 2 weeks, both first due on Friday 1 January 2027.</p>
+<ol>
+<li>January 2027 has five Fridays: the 1st, 8th, 15th, 22nd and 29th. The weekly bill is due on all five: 5 × £18.00 = £90.00.</li>
+<li>The bill every 2 weeks is due on the 1st, 15th and 29th: 3 × £10.00 = £30.00.</li>
+<li>January's scheduled total is £120.00, from eight payments.</li>
+<li>February 2027 has four Fridays, so the same bills come to £72.00 + £20.00 = £92.00.</li>
+</ol>
+{% endcall %}
+{% call workedExample("A bill due on the 31st") %}
+<p>A monthly bill first due on 31 January 2027.</p>
+<ol>
+<li>February 2027 has 28 days, so February's payment is shown on the 28th, marked "Moved from the 31st".</li>
+<li>March goes back to the 31st. April has 30 days, so April's payment is on the 30th.</li>
+<li>In February 2028, a leap year, the payment is on the 29th.</li>
+</ol>
+{% endcall %}
+{% call workedExample("Ticking off payments") %}
+<p>In January 2027: £30.00 due on the 1st, £10.00 on the 3rd and £20.00 on the 20th. Today is 10 January and the £30.00 payment is ticked as paid.</p>
+<ol>
+<li>Scheduled: £30.00 + £10.00 + £20.00 = £60.00.</li>
+<li>Paid: £30.00. Outstanding: £10.00 + £20.00 = £30.00.</li>
+<li>The £10.00 payment on the 3rd isn't ticked and its date has passed, so it is overdue.</li>
+<li>The next payment due is £20.00 on the 20th. Once that is ticked too, the next one is in February.</li>
+</ol>
+{% endcall %}
+{% endblock %}
+
+{% block faqs %}
+<h2>Questions</h2>
+{% call faqs() %}
+{% call faq("Why do some months have five weekly payments?") %}<p>A weekly bill is due every 7 days, and most months are a few days longer than four weeks. So a weekly bill is due five times in some months and four in others, and a bill every 2 weeks is due three times in some months. The tracker shows the payments that actually fall in the month you choose.</p>{% endcall %}
+{% call faq("What happens to a bill due on the 29th, 30th or 31st?") %}<p>In a month without that day, the payment is shown on the last day of the month and marked as moved, for example "Moved from the 31st". The month after goes back to the usual day. A yearly bill first due on 29 February is shown on 28 February in other years.</p>{% endcall %}
+{% call faq("Does a payment move if it falls on a weekend or public holiday?") %}<p>No. The tracker shows each payment on its scheduled date. Providers handle weekends and holidays in different ways, so check with them if it matters.</p>{% endcall %}
+{% call faq("Are my paid ticks saved?") %}<p>No. Ticks are kept in this page only while it is open, and refreshing or closing the page clears them. They are also cleared for a bill whose amount, dates or currency you change. To keep a record, print or download the schedule.</p>{% endcall %}
+{% call faq("Can I see a different month?") %}<p>Yes. Choose another month and build the schedule again, or use the previous and next month links under your result. Your ticks for other months are kept while the page is open.</p>{% endcall %}
+{% call faq("Can it remind me or connect to my bank?") %}<p>No. The tracker doesn't send reminders, connect to bank accounts or make payments. It shows a schedule from the bills you enter.</p>{% endcall %}
+{% call faq("Is anything I type saved or sent?") %}<p>No. The schedule is worked out in your browser, and nothing you enter is saved or sent to Equalize. Print or download your schedule before you close the page. Our <a href="/privacy.html">Privacy Policy</a> explains what the website itself collects.</p>{% endcall %}
+{% endcall %}
+<p>Sharing bills with others? See <a href="/#features">what the Equalize app does</a> for shared household spending.</p>
+{% endblock %}
