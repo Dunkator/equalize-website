@@ -96,7 +96,7 @@ eleventy.config.cjs ── validateContent() ── fails the build on schema/in
 layouts (base → hub | tool | [guide | comparison | product: later])
       │  component macros (Nunjucks)        static, crawlable HTML (education, FAQs, links)
       ▼
-_site/  +  js/ui/*  +  tools/<slug>/tool.js  ──imports──▶  js/core/{financial,household,batch2}  (Codex)
+_site/  +  js/ui/*  +  tools/<slug>/tool.js  ──imports──▶  js/core/{money,household,batch2}  (Codex)
                                   │
                                   └── adapters: envelope → fields / result model / print model / CSV rows
 ```
@@ -152,7 +152,7 @@ src/
                  confirm, unsaved-guard, money-field, csv, copy, print, print-mode, identity, today,
                  dom (safe text rendering), tool-events (disabled)
     adapters/  ★ shared adapter base (Claude): envelope handling, path→field mapping, money formatting
-    core/      ★ financial/ household/ batch2/  (Codex: moved from the prototypes, not copied)
+    core/      ★ money/ household/ batch2/  (Codex: moved from the prototypes, not copied; `money` per decision B1)
   tools/
     index.njk             ★ /tools/ hub (P2)
     _template/            ★ copy-me folder (never built: permalink false)
