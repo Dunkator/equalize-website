@@ -194,8 +194,8 @@ const EVIDENCE = {
   errors: [
     { name: 'errors-categories', what: 'Validation: missing budget, blank and duplicate category names, missing amount (R3)', scenario: {
       budget: '', categories: [{ label: 'Produce', amount: '30' }, { label: 'produce', amount: '' }, { label: '', amount: '5' }] } },
-    { name: 'errors-dates', what: 'Validation: reversed custom dates and spending without an as-of date (G11)', scenario: {
-      budget: '100', period: 'custom', actual: '10', dates: { start: '2027-03-01', end: '2027-02-28', asOf: '' } } }
+    { name: 'errors-dates', what: 'Validation: reversed custom dates, reported on the end date (G11)', scenario: {
+      budget: '100', period: 'custom', actual: '10', dates: { start: '2027-03-01', end: '2027-02-28', asOf: '2027-03-01' } } }
   ],
   print: [
     { name: 'weekly', scenario: 'g01', what: 'Weekly budget, two categories (G01)' },
