@@ -28,9 +28,30 @@ test('preview is noindex, uses canonical URLs and stays out of production discov
     await open(page, url);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://equalizeapp.com' + url);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+    const counterpart = url === tool ? guide : tool;
+    await expect(page.locator('main a[href="' + counterpart + '"]')).toHaveCount(0);
     expect((await request.get(url)).status()).toBe(404);
     expect(await (await request.get('/sitemap.xml')).text()).not.toContain(url);
   }
+});
+
+test('the starter is prominent and both app sections lead with household benefits', async ({ page }) => {
+  for (const url of [tool, guide]) {
+    await open(page, url);
+    const app = page.locator('#get-equalize');
+    await expect(app.getByRole('heading')).toContainText('Share the chores');
+    await expect(app.getByRole('listitem').first()).toContainText('Assign chores');
+    await expect(app.locator('.appsec__fine')).toContainText('separate subscription');
+    await expect(app.locator('[data-store]')).toHaveCount(2);
+    if (url === tool) {
+      await expect(page.locator('#essentials')).toHaveClass(/\bbtn-primary\b/);
+      await expect(page.locator('#add-task')).not.toHaveClass(/\bbtn-primary\b/);
+      await expect(page.locator('#workspace button[type=submit]')).toHaveText('Build checklist');
+      await expect(page.locator('[data-region=bridge]')).toBeHidden();
+    }
+  }
+  await open(page, '/dev/tools/fixture-split/');
+  await expect(page.locator('#get-equalize')).not.toContainText('Share the chores');
 });
 
 test('K1, F5: essentials union keeps edits, no-op saves and unchanged presets keep ticks', async ({ page }) => {

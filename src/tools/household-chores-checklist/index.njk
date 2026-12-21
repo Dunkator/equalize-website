@@ -38,9 +38,9 @@ hub: { order: 20 }
 {% block workspace %}
 {% call step(1, "Choose a starting point") %}
   <div class="field">
-    <p class="hint">Start with the essentials, browse below or add your own tasks. You can change any task.</p>
+    <p class="hint">For a quick start, add the 12 essentials. You can edit or remove any task.</p>
     <div class="dialog__actions">
-      <button class="btn btn-outline" id="essentials" type="button">{% icon "list" %}Add 12 essentials</button>
+      <button class="btn btn-primary" id="essentials" type="button">{% icon "list" %}Add 12 essentials</button>
       <button class="btn btn-secondary" id="add-task" type="button">{% icon "plus" %}Add your own task</button>
       <button class="btn btn-link" id="all" type="button">Add all 49 suggestions</button>
     </div>
@@ -127,6 +127,10 @@ hub: { order: 20 }
 <p class="notice" id="load-notice">If the builder doesn’t appear, check that JavaScript is enabled and reload the page in a current browser.</p>
 <h2>What belongs on a household chores list?</h2>
 <p>Think through a typical week. Include the work that gets a job started and finished. For laundry that could mean checking the washing basket, washing and drying the clothes, then putting them away. Add occasional jobs such as booking a repair, too.</p>
+{% set choresGuide = (tool | relatedGuides(guidesReleased)) | first %}
+{% if choresGuide %}
+<p>Not sure where one job ends? Our guide to <a href="{{ choresGuide.url }}">making a household chores list</a> shows how to split the weekly shop into steps, from planning meals to putting groceries away.</p>
+{% endif %}
 <p>The 12 essentials give you a starting point. They include “Clean bathroom” as one task. The 49 suggestions break bathroom cleaning into smaller jobs. If you use both, remove any overlap you don’t need.</p>
 <p>Choose up to 200 tasks. Use a category for a type of work, such as laundry, and a room for where it happens. Tasks without a room stay together under “No room”. You can change the grouping without losing ticks.</p>
 {% endblock %}

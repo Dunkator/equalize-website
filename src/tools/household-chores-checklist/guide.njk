@@ -19,7 +19,6 @@ guide:
     - "Give a step its own tick if someone else could take it on or it happens later."
     - "Keep occasional jobs separate from the list you use every day."
 ---
-{% from "components/cards.njk" import inlineToolCard %}
 {% extends "layouts/guide.njk" %}
 {% block body %}
 <h2>Retrace a day at home</h2>
@@ -44,7 +43,14 @@ guide:
   </ol>
   <p>Now one flatmate can send the list to the other to pick up groceries on the way home. They keep the cupboard check as a note because whoever writes the list does both jobs in one go.</p>
 </div>
-{{ inlineToolCard(toolsReleased | toolById(guide.tools[0])) }}
+{% set checklist = toolsReleased | toolById(guide.tools[0]) %}
+{% if checklist %}
+<aside class="inline-tool acc-{{ checklist.data.tool.category }}" aria-label="{{ checklist.data.seo.h1 }}">
+  <span class="tcard__icon">{% icon checklist.data.tool.icon %}</span>
+  <p class="inline-tool__text">Try it with your weekly shop<small>Choose the jobs you need under “Food &amp; shopping” and add a note about what to check.</small></p>
+  <a class="btn btn-outline btn-sm" href="{{ checklist.url }}">Build your chores checklist</a>
+</aside>
+{% endif %}
 
 <h2>Separate routines from occasional jobs</h2>
 <p>Keep a short list for the next few days. Group jobs by room if you like to finish one space at a time. For work that crosses rooms, such as laundry, a category can be easier to follow.</p>
