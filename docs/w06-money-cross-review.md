@@ -50,6 +50,21 @@ bill IDs by the corresponding input position. Keep that order explicit if
 the core contract changes. CSV uses the core's signed differences and omits
 incomes and percentages. The two print options are independent and opt-in.
 
+## Grocery budget at 68e447b
+
+No reconciliation defect found in the reviewed source and fixtures.
+The UI joins categories by ID, checks category count and amounts,
+checks allocated plus unallocated against budget and independently
+checks actual plus signed balance. CSV preserves a negative balance and
+distinguishes allocation from spend. G01 allocates £55 of £100 and leaves
+£45. The £433.33 monthly estimate uses 52 weeks divided by 12. G02 at
+three pence gives one penny to each of two categories and the remainder
+after distributing fractional pennies. At one penny the named category wins
+the tie with the unallocated part. In G04 the last three inclusive days
+share £30. Spending £80 against £70 leaves a £10 deficit, 114.29% used
+and zero available per day. The change from d9e563f adds date fixtures
+only, including the leap year 2000 and non-leap year 2100.
+
 ## Review sequence
 
 Other money tools require committed candidate revisions. Recheck changed

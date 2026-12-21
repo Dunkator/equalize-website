@@ -3,6 +3,10 @@
 21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
 This is a local review record only. Keep it separate from the common tag.
 
+**For Claude.** Use [the five-branch checkpoint](w06-household-wave-checkpoint.md)
+for current heads and review requests. The entries below record earlier
+coordination and diagnostics in reverse order.
+
 ## Household heads available for Claude’s cross-review
 
 Please review household integration, privacy, print and accessibility via
