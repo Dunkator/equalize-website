@@ -1,0 +1,65 @@
+---
+permalink: /guides/what-to-buy-first-for-a-new-flat/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "What to buy first for a new flat | Equalize"
+  description: "Work out what to buy first for a new flat. Use a first breakfast to spot gaps in the kitchen, avoid doubling up and decide what can wait."
+  h1: "What to buy first for a new flat"
+  primaryIntent: "what to buy first for a new flat"
+lede: "You can unpack a kettle, two mugs and a full box of tea and still have no way to make toast. Walk through your first evening and morning before you spend money."
+guide:
+  id: what-to-buy-first-for-a-new-flat
+  category: organisation
+  tools: [first-apartment]
+  summary: "Check what comes with the flat and plan your first breakfast before buying kitchen equipment."
+  keyPoints:
+    - "Confirm which things will stay after the previous occupants leave."
+    - "Choose one simple meal and list what you need to make, eat and clear it away."
+    - "Agree who will bring each shared item before anyone places an order."
+---
+{% extends "layouts/guide.njk" %}
+{% from "components/cards.njk" import inlineToolCard %}
+{% block body %}
+<h2>Check what will be waiting for you</h2>
+<p>The kitchen in a viewing photo has a microwave on the worktop. Will it still be there when you move in? Check the inventory or ask the person handing over the keys. If the answer is uncertain, keep “Check microwave” on your list as a task.</p>
+<p>Do the same in the bedroom. Check the mattress size before buying sheets and find out whether you need a duvet and pillows. If the bed arrives after you do, sort out somewhere to sleep for the nights in between.</p>
+
+<h2>Pack for the hours before you unpack</h2>
+<p>Put your first-night things in a bag you’ll carry in yourself. Include a towel, toiletries, toilet paper, a phone charger and a change of clothes. Keep bedding easy to reach. If shops will be closed, decide what you’ll eat and how you’ll get a drink before you leave.</p>
+<p>Then think about the next morning. It’s easy to remember the coffee and forget what you’ll make it in.</p>
+<div class="example">
+  <p class="example__label">Worked example</p>
+  <p>Two flatmates plan to have porridge and tea. The flat has a hob and a kettle. One person has a pan and two mugs. The other has bowls and a tea towel.</p>
+  <ol>
+    <li><strong>Make breakfast.</strong> Check the pan works on the hob. Add oats, milk and tea bags to the food shop.</li>
+    <li><strong>Eat it.</strong> They have bowls but neither has spoons. They’ll bring two from home and choose a cutlery set later.</li>
+    <li><strong>Clear up.</strong> They need washing-up liquid and a sponge. One person buys both and packs them with the tea towel.</li>
+  </ol>
+  <p>They leave the toaster decision until they know how much space is left on the worktop. The pan goes in the first box because they’ll need it in the morning.</p>
+</div>
+{{ inlineToolCard(toolsReleased | toolById("first-apartment"), {
+  title: "Pack your breakfast box",
+  text: "Move the pan to First night, add a note about the hob and mark the mugs you already own.",
+  action: "Build your move-in checklist"
+}) }}
+
+<h2>Decide what can wait a week</h2>
+<p>Leave a sheet of paper in the kitchen. Each time you reach for something you don’t have, write down the job you wanted to do. If you keep using the same pan for two parts of dinner, a second pan might be useful. If the missing gadget was for a single recipe, try borrowing one.</p>
+<p>At the end of the week, check the list together. Measure the space for bigger purchases, agree who will buy shared items and cross off anything that turned up in a box.</p>
+{% endblock %}
+{% block faqs %}
+<details>
+  <summary>What should I buy before I get the keys?</summary>
+  <div><p>Start with gaps in your first-night bag. If you’ve confirmed the bed size and have no suitable bedding, that’s a reason to buy some now. Leave storage boxes until you can measure the cupboards.</p></div>
+</details>
+<details>
+  <summary>How do we avoid buying the same thing twice?</summary>
+  <div><p>Compare what each person can bring before making a shopping list. Put one person in charge of each remaining purchase and agree where it will go when you arrive.</p></div>
+</details>
+<details>
+  <summary>Does a furnished flat include kitchen equipment?</summary>
+  <div><p>Check the inventory for small appliances, pans, crockery and cutlery. Ask about anything you need that isn’t listed, even if you saw it during a viewing.</p></div>
+</details>
+{% endblock %}
