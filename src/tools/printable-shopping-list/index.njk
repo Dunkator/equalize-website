@@ -114,7 +114,9 @@ hub: { order: 100 }
 {% endblock %}
 {% block breakdown %}
 <div id="shopping" class="fgrid"></div>
-<button type="button" class="btn btn-link" id="untick">Clear all ticks</button>
+<div class="dialog__actions">
+  <button type="button" class="btn btn-link" id="untick">Clear all ticks</button>
+</div>
 {% endblock %}
 {% block resultMethod %}
 <p class="result__method">Print or download before you refresh or close this page. Your list and ticks are only here while it’s open.</p>

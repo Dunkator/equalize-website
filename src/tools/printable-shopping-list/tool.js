@@ -335,7 +335,7 @@ function draw(model) {
         h('span', { class: 'sr-only', text: ' in ' + section.label }));
       rows.append(h('li', {}, h('label', { class: 'check' }, box, text)));
     }
-    list.append(h('section', {}, h('h3', {}, label(section.label)), rows));
+    list.append(h('section', { class: 'field' }, h('h3', {}, label(section.label)), rows));
   }
 }
 

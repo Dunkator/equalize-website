@@ -444,6 +444,9 @@ for (const url of [tool, GUIDE]) {
         for (const el of document.querySelectorAll('main .btn, main .check, main .hint, main .tile__value, dialog[open]')) {
           if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) found.push(el.id || el.className);
         }
+        const clearTicks = document.querySelector('#untick');
+        if (clearTicks && [...document.querySelectorAll('#shopping .check')].some(row =>
+          row.getBoundingClientRect().bottom > clearTicks.getBoundingClientRect().top)) found.push('overlapping action');
         return found;
       });
       expect(overflow, width + 'px').toEqual([]);
