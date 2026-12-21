@@ -317,3 +317,39 @@ test('exports: the CSV writer and copy module use the safe primitives only', () 
     assert.ok(imports.every(s => s.startsWith('./') || s.startsWith('../')), f);
   }
 });
+
+test('v1.1 display helpers: exact BigInt percentages (half up) and hundredths without trailing zeros', async () => {
+  const { formatShare, formatHundredths, hundredthsDigits } = await load('adapters/shares.js');
+  assert.equal(formatShare(80000n, 120000n), '66.7%');
+  assert.equal(formatShare(40000n, 120000n), '33.3%');
+  assert.equal(formatShare(1n, 8n), '12.5%');
+  assert.equal(formatShare(1n, 16n), '6.3%');       // 6.25 rounds half up
+  assert.equal(formatShare(0n, 3n), '0.0%');
+  assert.equal(formatShare(3n, 3n), '100.0%');
+  assert.equal(formatShare(2n, 3n, { digits: 0 }), '67%');
+  assert.equal(formatShare(61679n, 165000n, { plain: true }), '37.4');
+  assert.throws(() => formatShare(1n, 0n), RangeError);
+  assert.equal(formatHundredths(1450n), '14.5');
+  assert.equal(formatHundredths(1200n), '12');
+  assert.equal(formatHundredths(1234n), '12.34');
+  assert.equal(formatHundredths(5n), '0.05');
+  assert.equal(formatHundredths(123456700n), '1,234,567');
+  // minDigits pads for a column, and never rounds away a digit.
+  assert.equal(formatHundredths(1100n, 1), '11.0');
+  assert.equal(formatHundredths(1450n, 2), '14.50');
+  assert.equal(formatHundredths(1234n, 1), '12.34');
+  assert.deepEqual([1200n, 1450n, 1234n, 5n].map(hundredthsDigits), [0, 1, 2, 2]);
+});
+
+test('R3: issuesFrom maps paths and passes the affected person or room to tool copy as issue.subject', async () => {
+  const { issuesFrom } = await load('adapters/run-core.js');
+  const result = { ok: false, version: 'financial-core/1', errors: [{ code: 'REQUIRED', path: 'members[1].income', message: 'Enter a value.' }] };
+  const messages = { REQUIRED: [[/\.income$/, issue => `Enter ${issue.subject}'s income.`]] };
+  const issues = issuesFrom(result, messages, { mapPath: p => p.replace('income', 'pay'), subjectFor: p => (/^members\[1\]/.test(p) ? 'Alex' : null) });
+  // The path is mapped before copy is chosen: ".income" no longer matches ".pay", so the shared bank answers.
+  assert.deepEqual(issues, [{ code: 'REQUIRED', path: 'members[1].pay', subject: 'Alex', message: 'Enter a value.' }]);
+  const plain = issuesFrom(result, messages, { subjectFor: () => 'Alex' });
+  assert.equal(plain[0].message, "Enter Alex's income.");
+  assert.equal(plain[0].subject, 'Alex');
+  assert.deepEqual(issuesFrom(result).map(i => i.path), ['members[1].income']);
+});

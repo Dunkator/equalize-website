@@ -36,6 +36,17 @@ test('controller state machine: empty → editing → result ⇄ stale; exports 
   assert.deepEqual(STATES.filter(exportsEnabled), ['result']);
 });
 
+test('R1 editable defaults: the next unused "Person n", from the row position up, case-insensitive', async () => {
+  const { nextDefault, isDefault } = await ui('repeatable-rows');
+  assert.equal(nextDefault('Person {n}', 1, []), 'Person 1');
+  assert.equal(nextDefault('Person {n}', 3, ['Alex', 'Person 2']), 'Person 3');
+  assert.equal(nextDefault('Person {n}', 3, ['Person 1', 'person 3']), 'Person 4');
+  assert.equal(nextDefault('Room {n}', 2, ['Room 2', 'Room 3']), 'Room 4');
+  assert.equal(isDefault({ dataset: { defaultValue: 'Person 1' }, value: ' Person 1 ' }), true);
+  assert.equal(isDefault({ dataset: { defaultValue: 'Person 1' }, value: 'Alex' }), false);
+  assert.equal(isDefault({ dataset: {}, value: 'Person 1' }), false);
+});
+
 test('today() is the local calendar date, with no UTC shift', async () => {
   const { today, thisMonth } = await ui('today');
   assert.equal(today(new Date(2027, 0, 31, 23, 59)), '2027-01-31');

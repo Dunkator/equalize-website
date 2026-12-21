@@ -13,9 +13,11 @@
 'use strict';
 const { defineConfig, devices } = require('@playwright/test');
 
-const PORT = 4174;
+// CR-4 (Wave 1): EQUALIZE_E2E_PORT moves the pair (production, dev = +1), so two
+// worktrees can run the suites on one machine at once. Default 4174/4175.
+const PORT = Number(process.env.EQUALIZE_E2E_PORT) || 4174;
 const LAB = '**/performance.spec.cjs';
-const DEV_PORT = 4175;
+const DEV_PORT = PORT + 1;
 const server = (port, env = {}) => ({
   command: `node scripts/local-preview.cjs ${port}`,
   url: `http://127.0.0.1:${port}/robots.txt`,

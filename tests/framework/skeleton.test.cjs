@@ -7,18 +7,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const paths = require('../helpers/paths.cjs');
 const { buildMode } = require('../../src/_data/build.js');
-const { isBuilt, statusOf } = require('../../lib/content/release.cjs');
+const { isBuilt, statusOf, effectiveStatus, builtToolFolders } = require('../../lib/content/release.cjs');
 const categories = require('../../src/_data/categories.js');
 const config = require('../../eleventy.config.cjs');
 
 test('build mode: production by default; Preview only from Vercel or a local opt-in; dev never on Vercel', () => {
-  assert.deepEqual(buildMode({}), { production: true, preview: false, dev: false, onVercel: false });
+  assert.deepEqual(buildMode({}), { production: true, preview: false, dev: false, rehearse: false, onVercel: false });
   assert.equal(buildMode({ EQUALIZE_PREVIEW: '1' }).preview, true);
   assert.equal(buildMode({ EQUALIZE_DEV: '1' }).dev, true);
   assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'preview' }).preview, true);
   // A stray variable on Vercel can never put preview or dev pages into production.
-  assert.deepEqual(buildMode({ VERCEL: '1', VERCEL_ENV: 'production', EQUALIZE_PREVIEW: '1', EQUALIZE_DEV: '1' }),
-    { production: true, preview: false, dev: false, onVercel: true });
+  assert.deepEqual(buildMode({ VERCEL: '1', VERCEL_ENV: 'production', EQUALIZE_PREVIEW: '1', EQUALIZE_DEV: '1', EQUALIZE_REHEARSE: '1' }),
+    { production: true, preview: false, dev: false, rehearse: false, onVercel: true });
+  assert.equal(buildMode({ EQUALIZE_REHEARSE: '1' }).rehearse, true);
+  assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'preview', EQUALIZE_REHEARSE: '1' }).rehearse, false);
   assert.equal(buildMode({ VERCEL: '1', VERCEL_ENV: 'development' }).preview, false);
 });
 
@@ -30,6 +32,17 @@ test('release gating: draft never built; preview only on Previews or local dev; 
   assert.equal(isBuilt('live', prev), false);
   assert.equal(statusOf({}), 'draft');
   assert.equal(statusOf({ release: { status: 'released' } }), 'released');
+});
+
+test('release rehearsal (local only): preview is built as released; drafts and Vercel builds never change', () => {
+  const rehearse = buildMode({ EQUALIZE_REHEARSE: '1' });
+  assert.equal(effectiveStatus('preview', rehearse), 'released');
+  assert.equal(effectiveStatus('draft', rehearse), 'draft');
+  assert.equal(effectiveStatus('released', rehearse), 'released');
+  assert.equal(effectiveStatus('preview', buildMode({})), 'preview');
+  assert.equal(effectiveStatus('preview', buildMode({ VERCEL: '1', VERCEL_ENV: 'preview', EQUALIZE_REHEARSE: '1' })), 'preview');
+  // Belt and braces: a hand-built mode object claiming both is still refused on Vercel.
+  assert.equal(effectiveStatus('preview', { rehearse: true, onVercel: true }), 'preview');
 });
 
 function contrast(a, b) {
@@ -54,10 +67,31 @@ test('four categories, in order, with accessible accent text (W04 §2.3)', () =>
 });
 
 test('framework passthrough is extension-limited and never copies templates, data files or _template', () => {
-  assert.deepEqual(config.FRAMEWORK_PASSTHROUGH, ['src/css/**/*.{css,png,svg}', 'src/js/**/*.{js,mjs}', 'src/tools/[!_]*/**/*.{js,mjs,css}']);
+  assert.deepEqual(config.FRAMEWORK_PASSTHROUGH, ['src/css/**/*.{css,png,svg}', 'src/js/**/*.{js,mjs}']);
+  assert.equal(config.toolPassthrough('rent'), 'src/tools/rent/**/*.{js,mjs,css}');
   const out = paths.walk();
   assert.deepEqual(out.filter(f => /\.(njk|md|cjs|json)$/.test(f) && /^(css|js|tools|guides)\//.test(f)), []);
   assert.deepEqual(out.filter(f => /(^|\/)(_template|_includes|_data)\//.test(f) || /\.11tydata\./.test(f)), []);
+});
+
+test('tool runtime files are copied only for tool pages built in this mode (Wave 1)', () => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'eq-tools-'));
+  try {
+    const page = (slug, status) => {
+      fs.mkdirSync(path.join(dir, slug));
+      fs.writeFileSync(path.join(dir, slug, 'index.njk'), status ? `---\nrelease: { status: ${status} }\n---\n` : '---\ntitle: x\n---\n');
+      fs.writeFileSync(path.join(dir, slug, 'tool.js'), '');
+    };
+    page('live', 'released'); page('soon', 'preview'); page('idea', 'draft'); page('bare', null); page('_template', 'released');
+    fs.mkdirSync(path.join(dir, 'no-page'));
+    const mode = extra => ({ dev: false, preview: false, onVercel: false, rehearse: false, ...extra });
+    assert.deepEqual(builtToolFolders(dir, mode()).sort(), ['live']);
+    assert.deepEqual(builtToolFolders(dir, mode({ preview: true })).sort(), ['live', 'soon']);
+    assert.deepEqual(builtToolFolders(dir, mode({ rehearse: true })).sort(), ['live', 'soon']);
+    assert.deepEqual(builtToolFolders(dir, mode({ rehearse: true, onVercel: true })).sort(), ['live']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('framework layouts exist; the base layout is en-GB with no inline script or keywords meta', () => {

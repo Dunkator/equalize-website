@@ -103,7 +103,27 @@ function moduleGraph(siteDir, entryUrl) {
   return [...seen];
 }
 
+/** Plan §13 budgets (gzip) for every tool page in a built site folder; returns
+    what is over, [] when all fit. Run on production _site/ and on the
+    release-rehearsal build, so preview pages are measured before release. */
+function budgetIssues(siteDir, files) {
+  const issues = [];
+  const size = f => gzipSize(fs.readFileSync(path.join(siteDir, f)));
+  const over = (label, bytes, limit) => { if (bytes > limit) issues.push(`${label}: ${bytes} B > ${limit} B`); };
+  over('tokens.css + content.css', ['css/tokens.css', 'css/content.css'].filter(f => files.includes(f)).reduce((n, f) => n + size(f), 0), BUDGETS.screenCss);
+  for (const page of files.filter(f => /^tools\/[^/]+\/index\.html$/.test(f))) {
+    const dir = path.posix.dirname(page);
+    over(page + ' HTML', size(page), BUDGETS.toolHtml);
+    over(page + ' print CSS', ['css/print.css', dir + '/tool-print.css'].filter(f => files.includes(f)).reduce((n, f) => n + size(f), 0), BUDGETS.printCss);
+    if (!files.includes(dir + '/tool.js')) continue;
+    const graph = moduleGraph(siteDir, dir + '/tool.js');
+    over(page + ' JS excluding cores', graph.filter(f => !f.startsWith('js/core/')).reduce((n, f) => n + size(f), 0), BUDGETS.toolJs);
+    over(page + ' JS including cores', graph.reduce((n, f) => n + size(f), 0), BUDGETS.toolJsWithCores);
+  }
+  return issues;
+}
+
 module.exports = {
   FRAMEWORK_PAGE_PREFIXES, frameworkPages, cspIssues, JSONLD_TYPES, jsonLdIssues, linkIssues,
-  privacyIssues, SCANNED_DIRS, gzipSize, BUDGETS, moduleGraph
+  privacyIssues, SCANNED_DIRS, gzipSize, BUDGETS, moduleGraph, budgetIssues
 };

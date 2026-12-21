@@ -23,7 +23,7 @@ const build = require('./src/_data/build.js');
 const categories = require('./src/_data/categories.js');
 const schema = require('./src/_data/contentSchema.js');
 const { validateContent, formatIssues } = require('./lib/content/validate.cjs');
-const { isBuilt, statusOf } = require('./lib/content/release.cjs');
+const { isBuilt, statusOf, effectiveStatus, builtToolFolders } = require('./lib/content/release.cjs');
 const discovery = require('./lib/content/discovery.cjs');
 const { regionIssues } = require('./lib/content/regions.cjs');
 const guideContent = require('./lib/content/guide.cjs');
@@ -47,17 +47,19 @@ const PASSTHROUGH = [
 // Framework runtime files (served under /css/, /js/, /tools/). Extension-limited:
 // tool folders hold index.njk (template) plus tool.js, messages.js, print-model.js
 // and optional tool-print.css. `_template/` and data files (*.11tydata.*) are never copied.
+// A tool folder is copied only when its page is built in this mode (release.cjs).
 const FRAMEWORK_PASSTHROUGH = [
   'src/css/**/*.{css,png,svg}',
-  'src/js/**/*.{js,mjs}',
-  'src/tools/[!_]*/**/*.{js,mjs,css}'
+  'src/js/**/*.{js,mjs}'
 ];
+const toolPassthrough = slug => `src/tools/${slug}/**/*.{js,mjs,css}`;
 // Dev-only runtime files (gallery and fixture tools), copied only when src/dev/ is built.
 const DEV_PASSTHROUGH = 'src/dev/**/*.{js,mjs,css}';
 
 module.exports = function (eleventyConfig) {
   for (const path of PASSTHROUGH) eleventyConfig.addPassthroughCopy(`src/${path}`);
   for (const glob of FRAMEWORK_PASSTHROUGH) eleventyConfig.addPassthroughCopy(glob);
+  for (const slug of builtToolFolders('src/tools', build)) eleventyConfig.addPassthroughCopy(toolPassthrough(slug));
   eleventyConfig.addWatchTarget('data/');
   eleventyConfig.addWatchTarget('lib/');
 
@@ -73,6 +75,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.on('eleventy.before', () => { registry.length = 0; });
   eleventyConfig.addPreprocessor('release', 'njk', data => {
     if (data.type === undefined) return undefined;
+    // Release rehearsal (local only, lib/content/release.cjs): a real preview page
+    // is built as released. Dev fixtures keep their own status.
+    const status = /^\/dev\//.test(String(data.permalink || '')) ? statusOf(data) : effectiveStatus(statusOf(data), data.build);
+    if (status !== statusOf(data)) data.release = { ...data.release, status };
     registry.push({ inputPath: data.page.inputPath, data });
     return isBuilt(statusOf(data), data.build) ? undefined : false;
   });
@@ -94,7 +100,8 @@ module.exports = function (eleventyConfig) {
 
   /* ---------- Discovery (plan §5, §6): built items only; surfaces list released ones ---------- */
   const items = list => (list || []).filter(i => i.data && i.data.type !== undefined);
-  eleventyConfig.addFilter('hubFor', (list, lists) => discovery.hubFor(items(list), lists));
+  eleventyConfig.addFilter('hubFor', (list, lists, url) => discovery.hubFor(items(list), lists, url));
+  eleventyConfig.addFilter('inSpace', (list, url) => discovery.inSpace(items(list), url));
   eleventyConfig.addFilter('releasedTools', list => discovery.releasedTools(items(list), categories));
   eleventyConfig.addFilter('releasedGuides', list => discovery.releasedGuides(items(list)));
   eleventyConfig.addFilter('toolsByCategory', (tools, cats) => discovery.toolsByCategory(tools, cats));
@@ -175,3 +182,4 @@ module.exports.PASSTHROUGH = PASSTHROUGH;
 module.exports.DEV_PASSTHROUGH = DEV_PASSTHROUGH;
 module.exports.printPageStyle = printPageStyle;
 module.exports.FRAMEWORK_PASSTHROUGH = FRAMEWORK_PASSTHROUGH;
+module.exports.toolPassthrough = toolPassthrough;

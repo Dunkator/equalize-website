@@ -5,7 +5,8 @@
 'use strict';
 const { expect } = require('@playwright/test');
 
-const DEV = 'http://127.0.0.1:4175';
+// The dev server's port follows playwright.config.cjs (EQUALIZE_E2E_PORT + 1).
+const DEV = `http://127.0.0.1:${(Number(process.env.EQUALIZE_E2E_PORT) || 4174) + 1}`;
 const SPLIT = DEV + '/dev/tools/fixture-split/';
 const FONTS = /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//;
 

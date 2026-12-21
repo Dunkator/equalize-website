@@ -41,15 +41,17 @@ export function runCore(fn, args = [], { version } = {}) {
   return result;
 }
 
-/** Issues for showErrors: [{ path, message, code }]. Generic failures point at the form. */
-export function issuesFrom(result, toolMessages = {}) {
+/** Issues for showErrors: [{ path, message, code }]; generic failures point at the form.
+    v1.1 (R3): mapPath(path) → form path; subjectFor(path) → "Alex", given to copy as issue.subject. */
+export function issuesFrom(result, toolMessages = {}, { mapPath, subjectFor } = {}) {
   if (result.ok) return [];
   if (result.unexpected) return [{ code: 'UNEXPECTED', path: '', message: GENERIC }];
-  return result.errors.map(issue => ({
-    code: issue.code,
-    path: typeof issue.path === 'string' ? issue.path : '',
-    message: messageFor(issue, toolMessages)
-  }));
+  return result.errors.map(raw => {
+    const raw_ = typeof raw.path === 'string' ? raw.path : '';
+    const path = mapPath ? mapPath(raw_) : raw_;
+    const subject = subjectFor ? { subject: subjectFor(path) } : {};
+    return { code: raw.code, path, ...subject, message: messageFor({ ...raw, path, ...subject }, toolMessages) };
+  });
 }
 
 /** Warning messages for a successful result. */

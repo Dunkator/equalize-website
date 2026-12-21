@@ -9,9 +9,11 @@
     Existing pages (home, legal, campaign, referral) do not use this layout.
 
     Discovery data is computed once here and is visible in every block. -#}
-{%- set hubs = { tools: collections.content | hubFor("tools"), guides: collections.content | hubFor("guides") } -%}
-{%- set toolsReleased = collections.content | releasedTools -%}
-{%- set guidesReleased = collections.content | releasedGuides -%}
+{#- Discovery stays within a space: /dev/ fixtures and real pages never list each other. -#}
+{%- set spaceContent = collections.content | inSpace(page.url) -%}
+{%- set hubs = { tools: spaceContent | hubFor("tools", page.url), guides: spaceContent | hubFor("guides", page.url) } -%}
+{%- set toolsReleased = spaceContent | releasedTools -%}
+{%- set guidesReleased = spaceContent | releasedGuides -%}
 {%- set pageData = { type: type, seo: seo, release: release, editorial: editorial, tool: tool, guide: guide, hub: hub } -%}
 <!DOCTYPE html>
 <html lang="en-GB">

@@ -31,7 +31,8 @@
 <aside class="inline-tool acc-{{ item.data.tool.category }}" aria-label="Try the {{ item.data.seo.h1 }}">
   <span class="tcard__icon">{% icon item.data.tool.icon or "check" %}</span>
   <p class="inline-tool__text">{{ item.data.seo.h1 }}<small>{{ item.data.tool.question }}</small></p>
-  <a class="btn btn-outline btn-sm" href="{{ item.url }}">Try it with your numbers<span class="sr-only">: {{ item.data.seo.h1 }}</span></a>
+  {#- CR-3 (Wave 1): "with your numbers" fits calculators only. -#}
+  <a class="btn btn-outline btn-sm" href="{{ item.url }}">{{ "Try it with your numbers" if item.data.tool.kind == "calculator" else "Try the tool" }}<span class="sr-only">: {{ item.data.seo.h1 }}</span></a>
 </aside>
 {%- endif %}
 {%- endmacro %}

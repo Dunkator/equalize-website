@@ -226,3 +226,32 @@ table.p-cal tr { break-inside: avoid; }
 /* ---------- Stale or empty result ---------- */
 .p-stale { margin-top: 30mm; padding: 6mm 8mm; border: 1pt solid var(--ink-3); border-radius: 3mm; font-size: 12pt; text-align: center; }
 .p-stale b { display: block; font-size: 14pt; margin-bottom: 2mm; }
+
+/* ---------- v1.1 (Wave 1, W04-P03 §4.1): summary note, card lines, share bar, boxes, signatures ---------- */
+.p-label:empty, .p-facts:empty { display: none; }
+.p-summary > div > .p-label + .p-facts { margin-top: 1.6mm; }
+.p-facts--note { margin-top: 2.2mm; }
+.p-pnote .p-line { display: block; }
+.p-pnote .p-line b { color: var(--ink-2); font-weight: 600; }
+
+/* Share bar: an SVG, so it prints with background graphics off. Fills are the
+   person's mid tone with a strong outline; ink-saving swaps fills for patterns. */
+.p-share { margin: 3.4mm 0 0; break-inside: avoid; }
+.p-share svg { display: block; width: 100%; height: auto; overflow: visible; }
+.p-seg { stroke-width: 1.6; }
+.p-seg--1 { fill: var(--p1m); stroke: var(--p1s); } .p-seg--2 { fill: var(--p2m); stroke: var(--p2s); }
+.p-seg--3 { fill: var(--p3m); stroke: var(--p3s); } .p-seg--4 { fill: var(--p4m); stroke: var(--p4s); }
+.p-seg--5 { fill: var(--p5m); stroke: var(--p5s); } .p-seg--6 { fill: var(--p6m); stroke: var(--p6s); }
+.p-seg--7 { fill: var(--p7m); stroke: var(--p7s); } .p-seg--8 { fill: var(--p8m); stroke: var(--p8s); }
+html[data-mode="ink"] .p-seg { fill: var(--ink-fill, #fff); stroke: var(--ink); }
+.p-seg-label { font: 600 16px var(--font); fill: var(--ink-2); }
+
+/* Method and agreement boxes */
+.p-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4mm; margin-top: 4.4mm; break-inside: avoid; }
+.p-box { border: 0.75pt solid var(--rule-2); border-radius: 3mm; padding: 3.2mm 4.2mm 3.6mm; break-inside: avoid; }
+.p-box .p-sec { margin-bottom: 2mm; }
+.p-dots { list-style: disc !important; padding-left: 4.2mm !important; display: grid; gap: 0.9mm; font-size: 9pt; color: var(--ink-2); }
+.p-para { font-size: 9pt; color: var(--ink-2); }
+.p-para + .p-para { margin-top: 1.2mm; }
+.p-sig { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0 6mm; margin-top: 0.5mm; }
+.p-sig div { border-bottom: 0.75pt solid var(--rule-strong); padding-top: 6.6mm; font-size: 8pt; color: var(--ink-4); line-height: 1.5; overflow-wrap: anywhere; }

@@ -62,7 +62,7 @@ export function initials(name) {
 }
 
 /* Cells and short texts: a string, or { text, lead } where lead prints bold. */
-function rich(value) {
+export function rich(value) {
   if (value && typeof value === 'object' && !(value instanceof Node)) {
     return [value.lead ? h('b', { text: value.lead }) : null, value.lead && value.text ? ' ' : null, value.text ?? null];
   }
@@ -87,18 +87,24 @@ export const p = Object.freeze({
     return el;
   },
 
-  section({ icon = 'list', heading, aside = '' }, ...children) {
+  /** breakBefore (v1.1): start on a new page. */
+  section({ icon = 'list', heading, aside = '', breakBefore = false }, ...children) {
     const el = fill(primitive('section'), { heading, aside });
+    if (breakBefore) el.classList.add('p-break');
     append(slot(el, 'icon'), printIcon(icon));
     append(slot(el, 'body'), children);
     return el;
   },
 
-  /** Summary card: label, headline figure (+ unit), facts with a tick. */
-  summary({ label, figure, unit = '', facts = [] }) {
-    const el = fill(primitive('summary'), { label, figure });
+  /** Summary card: label, figure (+ unit), ticked facts. v1.1: note under the figure, factsLabel, fact.icon. */
+  summary({ label, figure, unit = '', facts = [], note = '', noteIcon = 'people', factsLabel = '' }) {
+    const el = fill(primitive('summary'), { label, figure, caption: factsLabel });
     if (unit) append(slot(el, 'figure'), h('small', { text: unit }));
-    for (const fact of facts) append(slot(el, 'facts'), h('li', {}, printIcon('check'), h('span', {}, rich(fact))));
+    if (note) append(slot(el, 'note'), h('li', {}, printIcon(noteIcon), h('span', { text: note })));
+    for (const fact of facts) {
+      const icon = fact && typeof fact === 'object' && fact.icon ? fact.icon : 'check';
+      append(slot(el, 'facts'), h('li', {}, printIcon(icon), h('span', {}, rich(fact))));
+    }
     return el;
   },
 
@@ -108,8 +114,11 @@ export const p = Object.freeze({
     return el;
   },
 
+  /** Person card; note may be a list of lines (v1.1). */
   person({ hue, name, amount = '', note = '' }) {
-    const el = fill(primitive('person'), { initials: initials(name), name, amount, note });
+    const lines = Array.isArray(note) ? note : null;
+    const el = fill(primitive('person'), { initials: initials(name), name, amount, note: lines ? '' : note });
+    if (lines) append(slot(el, 'note'), lines.filter(Boolean).map(line => h('span', { class: 'p-line' }, rich(line))));
     const cls = hueClass(hue);
     if (cls) el.classList.add(cls);
     return el;

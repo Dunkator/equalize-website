@@ -11,7 +11,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const CLI = path.join(root, 'node_modules', '@11ty', 'eleventy', 'cmd.cjs');
-const CLEAR = ['VERCEL', 'VERCEL_ENV', 'EQUALIZE_PREVIEW', 'EQUALIZE_DEV'];
+const CLEAR = ['VERCEL', 'VERCEL_ENV', 'EQUALIZE_PREVIEW', 'EQUALIZE_DEV', 'EQUALIZE_REHEARSE'];
 
 function build(output, env) {
   fs.rmSync(path.join(root, output), { recursive: true, force: true });

@@ -15,7 +15,7 @@
     </div>
   </header>
   <section class="p-section" data-primitive="section"><h2 class="p-sec"><span class="p-sec-ico" data-slot="icon"></span><span data-slot="heading"></span><small data-slot="aside"></small></h2><div data-slot="body"></div></section>
-  <div class="p-summary" data-primitive="summary"><div><p class="p-label" data-slot="label"></p><p class="p-fig" data-slot="figure"></p></div><div><ul class="p-facts" data-slot="facts"></ul></div></div>
+  <div class="p-summary" data-primitive="summary"><div><p class="p-label" data-slot="label"></p><p class="p-fig" data-slot="figure"></p><ul class="p-facts p-facts--note" data-slot="note"></ul></div><div><p class="p-label" data-slot="caption"></p><ul class="p-facts" data-slot="facts"></ul></div></div>
   <article class="p-pcard" data-primitive="person"><p class="p-pname"><span class="p-badge" data-slot="initials"></span><span data-slot="name"></span></p><p class="p-pamount" data-slot="amount"></p><p class="p-pnote" data-slot="note"></p></article>
   <table class="p-t" data-primitive="table"><thead><tr></tr></thead><tbody></tbody><tfoot></tfoot></table>
   <p class="p-note" data-primitive="note"><span data-slot="icon"></span><span><b data-slot="lead"></b> <span data-slot="text"></span></span></p>
@@ -24,7 +24,7 @@
   <div class="p-stale" data-primitive="stale"><b>This result is out of date.</b>Recalculate on the page before printing.</div>
   <div class="p-stale" data-primitive="empty"><b>There is nothing to print yet.</b>Work out a result on the page first, then print it.</div>
   <div class="p-stale" data-primitive="no-format"><b>Nothing is selected to print.</b>Choose what to print on the page, then print again.</div>
-  {%- for name in ["money", "chores", "shopping", "organisation", "calendar", "people", "receipt", "home", "cart", "list", "info", "lock", "check", "sparkle", "rotate", "swap"] %}
+  {%- for name in ["money", "chores", "shopping", "organisation", "calendar", "people", "receipt", "home", "cart", "list", "info", "lock", "check", "sparkle", "rotate", "swap", "pencil", "scale", "ruler"] %}
   <span data-print-icon="{{ name }}">{% icon name %}</span>
   {%- endfor %}
 </template>

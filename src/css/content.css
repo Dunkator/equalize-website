@@ -174,7 +174,13 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
   border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--surface-2); color: var(--text-muted-strong); font-weight: 600;
 }
 .money .input { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-variant-numeric: tabular-nums; }
-.field--error .input, .field--error .select, .field--error .money__unit { border-color: var(--danger); }
+.unit-input { display: flex; align-items: stretch; }
+.unit-input .input { border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-variant-numeric: tabular-nums; }
+.unit-input__unit {
+  display: flex; align-items: center; padding: 0 12px; border: 1.5px solid var(--border-strong); border-left: 0; white-space: nowrap;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--surface-2); color: var(--text-muted-strong); font-weight: 600;
+}
+.field--error .input, .field--error .select, .field--error .money__unit, .field--error .unit-input__unit { border-color: var(--danger); }
 .ferr { display: flex; gap: 6px; align-items: flex-start; color: var(--danger); font-size: 0.875rem; font-weight: 600; }
 .ferr .ico { width: 18px; height: 18px; }
 
@@ -204,6 +210,26 @@ fieldset.field { margin: 0; padding: 0; border: 0; }
 /* A row's fields in a fieldset (legend "Person 2" for screen readers), spanning the card. */
 .row-card__fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .rows-add { margin-top: 10px; }
+/* R2 (Wave 1): fields side by side line up, in step grids and in row cards.
+   Each field spans five shared rows (label, hint, inline error, control,
+   spacer), so a hint or an error on one field moves its neighbours' controls
+   with it. The spacer row stands in for the row gap, so fields that wrap at
+   any width keep the usual spacing; the negative margin removes the last one.
+   A .field-slot (a field shown for one method only) takes no box of its own.
+   Without subgrid, controls align on their bottom edge. */
+.fgrid { --fgap: var(--space-4); }
+.row-card__fields { --fgap: var(--space-3); }
+:is(.fgrid, .row-card__fields) { align-items: end; }
+@supports (grid-template-rows: subgrid) {
+  :is(.fgrid, .row-card__fields) { align-items: stretch; row-gap: 0; margin-bottom: calc(-1 * var(--fgap)); }
+  :is(.fgrid, .row-card__fields) > .field-slot { display: contents; }
+  :is(.fgrid, .row-card__fields) > .field, :is(.fgrid, .row-card__fields) > .field-slot > .field { display: grid; grid-row: span 5; grid-template-rows: subgrid; gap: 0; }
+  :is(.fgrid, .row-card__fields) .field > :is(.field__label, .group-label) { grid-row: 1; align-self: end; margin-bottom: 6px; }
+  :is(.fgrid, .row-card__fields) .field > .hint { grid-row: 2; margin-bottom: 6px; }
+  :is(.fgrid, .row-card__fields) .field > .ferr { grid-row: 3; margin-bottom: 6px; }
+  :is(.fgrid, .row-card__fields) .field > :is(.input, .select, .money, .unit-input) { grid-row: 4; align-self: start; }
+  :is(.fgrid, .row-card__fields) .field::after { content: ""; grid-row: 5; height: var(--fgap); }
+}
 
 .more { margin: 0 0 var(--space-5); border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
 .more > summary {
@@ -366,6 +392,7 @@ table.compare thead th { background: var(--bg); }
 .cat__head { display: flex; gap: 14px; align-items: center; margin-bottom: 6px; }
 .cat__head h2 { font-size: 1.5rem; }
 .cat__intro { margin-bottom: 18px; color: var(--text-muted-strong); }
+.cat__more { margin-top: var(--space-4); font-weight: 600; }
 .related { margin-top: var(--space-6); }
 .related > h2 { margin-bottom: var(--space-4); }
 .inline-tool { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 22px 0; padding: var(--space-4) 18px; border: 1.5px solid var(--green); border-radius: var(--radius-lg); background: var(--white); }

@@ -66,6 +66,19 @@
 </div>
 {%- endmacro %}
 
+{#- Number with a trailing unit (v1.1, Wave 1): room sizes ("m²"), percentages ("%").
+    The unit is read with the field (aria-describedby); tools change it by setting
+    the text of [data-unit] elements. Not a money amount: a currency change never clears it. -#}
+{%- macro unitField(id, label, unit, hint = "", inputmode = "decimal", value = "", maxlength = "", affects = true) -%}
+<div class="field">
+  {{ _label(id, label, false) }}
+{%- if hint %}
+  <p class="hint" id="{{ id }}-hint">{{ hint }}</p>
+{%- endif %}
+  <div class="unit-input"><input class="input" id="{{ id }}" type="text" inputmode="{{ inputmode }}"{% if value %} value="{{ value }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %} autocomplete="off" spellcheck="false" aria-describedby="{% if hint %}{{ id }}-hint {% endif %}{{ id }}-unit"{% if affects %} data-affects-result{% endif %}><span class="unit-input__unit" id="{{ id }}-unit" data-unit>{{ unit }}</span></div>
+</div>
+{%- endmacro %}
+
 {#- Visible currency select beside the primary amount (W04 §2.4), never in "More options".
     currencies: [{ code, label }] from the money core (src/_data/currencies.js, C-1). -#}
 {%- macro currencySelect(id, currencies, selected = "GBP") -%}

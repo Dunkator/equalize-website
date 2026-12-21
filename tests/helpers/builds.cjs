@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
 const CLI = path.join(root, 'node_modules', '@11ty', 'eleventy', 'cmd.cjs');
-const CLEAR = ['VERCEL', 'VERCEL_ENV', 'EQUALIZE_PREVIEW', 'EQUALIZE_DEV'];
+const CLEAR = ['VERCEL', 'VERCEL_ENV', 'EQUALIZE_PREVIEW', 'EQUALIZE_DEV', 'EQUALIZE_REHEARSE'];
 
 /** Builds into a fresh temp folder; returns { dir, read(rel), exists(rel), files(), cleanup() }. */
 function buildSite(env, label = 'build') {

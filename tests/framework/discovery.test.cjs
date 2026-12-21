@@ -52,12 +52,16 @@ test('related: editorial order first, filtered to released; top-up to min(2, rel
   assert.deepEqual(d.relatedTools(three, all, categories).map(t => t.data.tool.id), ['shop', 'chart', 'bills']);
 });
 
-test('hubFor prefers a real hub over a dev fixture', () => {
+test('hubFor and inSpace: real pages and /dev/ fixtures never discover each other (Wave 1)', () => {
   const real = { url: '/tools/', data: { type: 'hub', hub: { id: 'tools', lists: 'tools' } } };
   const fixture = { url: '/dev/tools/', data: { type: 'hub', hub: { id: 'dev-tools', lists: 'tools' } } };
-  assert.equal(d.hubFor([fixture, real], 'tools'), real);
-  assert.equal(d.hubFor([fixture], 'tools'), fixture);
-  assert.equal(d.hubFor([fixture], 'guides'), undefined);
+  assert.equal(d.hubFor([fixture, real], 'tools', '/tools/rent-split-calculator/'), real);
+  assert.equal(d.hubFor([fixture, real], 'tools', '/dev/tools/fixture-split/'), fixture);
+  assert.equal(d.hubFor([fixture], 'tools', '/tools/rent-split-calculator/'), undefined);
+  assert.equal(d.hubFor([real], 'tools', '/dev/tools/fixture-split/'), undefined);
+  assert.equal(d.hubFor([fixture], 'guides', '/dev/'), undefined);
+  assert.deepEqual(d.inSpace([fixture, real], '/guides/x/'), [real]);
+  assert.deepEqual(d.inSpace([fixture, real], '/dev/guides/'), [fixture]);
 });
 
 test('breadcrumbs: middle crumb links only when its hub is built', () => {

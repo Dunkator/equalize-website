@@ -44,6 +44,22 @@
     </ul>
   </section>
 {%- endfor %}
+{#- Guides strip (W04 §6 item 4): up to three released guides and a link to the
+    guides hub, on the tools hub only. #}
+{%- if hub.lists == "tools" and guidesReleased.length %}
+  <section class="cat" id="guides" aria-labelledby="guides-strip-title">
+    <div class="cat__head"><span class="cat__icon">{% icon "list" %}</span><h2 id="guides-strip-title">Guides</h2></div>
+    <p class="cat__intro">Plain-English explanations of the methods, with worked examples.</p>
+    <ul class="cards" role="list">
+{%- for g in guidesReleased | head(3) %}
+      <li>{{ guideCard(g) }}</li>
+{%- endfor %}
+    </ul>
+{%- if hubs.guides %}
+    <p class="cat__more"><a href="{{ hubs.guides.url }}">All guides</a></p>
+{%- endif %}
+  </section>
+{%- endif %}
 {%- if hub.lists == "guides" %}
   <section class="cat" aria-labelledby="guides-title">
     <h2 class="sr-only" id="guides-title">All guides</h2>

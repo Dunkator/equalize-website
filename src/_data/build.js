@@ -6,6 +6,11 @@
      variable can never put preview pages into production.
    - dev: local only, with EQUALIZE_DEV=1. Builds src/dev/ (gallery and
      fixtures). Never true on Vercel.
+   - rehearse: local only, with EQUALIZE_REHEARSE=1 (W05 Wave 1). Builds every
+     `preview` page as if it were `released`, so hubs, related links, guide
+     cards, the footer, the sitemap and the release-level checks can be seen and
+     tested before a release commit. Never true on Vercel, so a Preview or a
+     production deployment can never be a rehearsal.
    - production: everything else, including local builds by default.
    Releases reach production by merging to `main` (decision P3), which builds
    in production mode; Previews are never promoted. */
@@ -15,7 +20,8 @@ function buildMode(env = process.env) {
   const onVercel = Boolean(env.VERCEL);
   const preview = onVercel ? env.VERCEL_ENV === 'preview' : env.EQUALIZE_PREVIEW === '1';
   const dev = !onVercel && env.EQUALIZE_DEV === '1';
-  return { production: !preview, preview, dev, onVercel };
+  const rehearse = !onVercel && env.EQUALIZE_REHEARSE === '1';
+  return { production: !preview, preview, dev, rehearse, onVercel };
 }
 
 // `buildMode` is exported for tests (evaluating other environments).
