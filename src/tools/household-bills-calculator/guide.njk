@@ -1,0 +1,91 @@
+---
+# Supporting guide for the household bills calculator (commissioned by the founder:
+# one guide per tool). Title, description, H1 and URL are PROPOSED copy for founder
+# approval: docs/w07-household-bills-calculator.md.
+permalink: /guides/how-to-work-out-household-bills/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21, reviewedBy: "Equalize team" }
+seo:
+  title: "How to Work Out Your Household Bills | Equalize"
+  description: "Turn weekly, fortnightly, monthly, quarterly and yearly bills into one comparable figure, with worked examples and why a month is not four weeks."
+  h1: "How to work out your household bills: weekly, monthly and yearly"
+  primaryIntent: "how to work out household bills"
+lede: "Bills arrive weekly, every two weeks, monthly, quarterly and once a year. Here is how to put them on the same footing, so you can see what your household spends in an average week, month and year."
+guide:
+  id: how-to-work-out-household-bills
+  category: money
+  tools: [household-bills]
+  related: []
+  summary: "Convert bills on different schedules into average weekly, monthly and yearly figures, with worked examples."
+  keyPoints:
+    - "Turn every bill into a yearly amount first: weekly × 52, every two weeks × 26, monthly × 12, every three months × 4."
+    - "Divide the yearly total by 12 for an average month and by 52 for an average week."
+    - "A month is about 4.33 weeks, not 4, so £40 a week is about £173 a month, not £160."
+    - "The yearly figure is a planning estimate: some calendar years have 53 weekly payment dates."
+    - "For a bill that changes, use a typical amount and recalculate when your prices change."
+  sources: []
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Why bills are hard to add up</h2>
+<p>Most households pay bills on several different schedules. Energy and broadband might be monthly, a cleaner or a veg box weekly, a window cleaner every two weeks, boiler cover quarterly and insurance once a year.</p>
+<p>Added up as they are, those amounts don't mean much: £40 a week and £100 a month aren't the same kind of number. To compare bills, budget for them or share them, you need every bill expressed over the same period.</p>
+
+<h2>Step 1: turn every bill into a yearly amount</h2>
+<p>A year is the one period that every common schedule fits into a whole number of times. Multiply each bill by the number of times it is paid in a year:</p>
+<table class="data"><caption>How many times a bill is paid in a year of 52 weeks</caption><thead><tr><th scope="col">How often</th><th scope="col">Multiply by</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">Weekly</th><td>52</td><td>£40.00 a week = £2,080.00 a year</td></tr><tr><th scope="row">Every 2 weeks</th><td>26</td><td>£10.00 every two weeks = £260.00 a year</td></tr><tr><th scope="row">Monthly</th><td>12</td><td>£100.00 a month = £1,200.00 a year</td></tr><tr><th scope="row">Quarterly (every three months)</th><td>4</td><td>£25.00 a quarter = £100.00 a year</td></tr><tr><th scope="row">Yearly</th><td>1</td><td>£120.00 a year = £120.00 a year</td></tr></tbody></table>
+<p>Then add the yearly amounts together. The total is your annualised cost estimate: what your bills come to over a year, under these factors.</p>
+
+<h2>Step 2: divide by 12 or by 52</h2>
+<p>Once you have the yearly total, the averages are one division each:</p>
+<ul>
+<li><strong>Average month:</strong> the yearly total ÷ 12.</li>
+<li><strong>Average week:</strong> the yearly total ÷ 52.</li>
+</ul>
+<p>Going through the year first matters. It is tempting to treat a month as four weeks, but a year has 52 weeks and 12 months, so an average month is 52 ÷ 12, about 4.33 weeks.</p>
+<div class="example"><p class="example__label">Worked example</p><p>A £40.00 weekly bill, as a monthly figure.</p><ol><li>Four weeks: £40.00 × 4 = £160.00. That undercounts.</li><li>Through the year: £40.00 × 52 = £2,080.00 a year.</li><li>£2,080.00 ÷ 12 = £173.333…, so £173.33 in an average month.</li></ol><p>The four-week shortcut misses £13.33 a month, which is £160.00 over a year.</p></div>
+
+<h2>A worked example with mixed bills</h2>
+<p>A household pays a cleaner £40.00 a week, energy £100.00 a month and home insurance £120.00 a year.</p>
+<div class="example"><p class="example__label">Worked example</p><ol><li>Cleaner: £40.00 × 52 = £2,080.00.</li><li>Energy: £100.00 × 12 = £1,200.00.</li><li>Home insurance: £120.00 × 1 = £120.00.</li><li>Annualised cost estimate: £3,400.00.</li><li>Average month: £3,400.00 ÷ 12 = £283.333…, which rounds to £283.33.</li><li>Average week: £3,400.00 ÷ 52 = £65.3846…, which rounds to £65.38.</li></ol></div>
+<p>The <a href="/tools/household-bills-calculator/">Household Bills Calculator</a> follows exactly these steps. Notice that the averages come from the yearly total, divided once. Rounding each bill to a monthly figure first and then adding them up can give a slightly different answer, because each bill is rounded separately.</p>
+{{ inlineToolCard(toolsReleased | toolById("household-bills"), { title: "Try it with your own bills", text: "Enter each bill at the frequency you pay it, and see the average week, the average month and the annualised cost estimate.", action: "Work out your bills" }) }}
+
+<h2>Bills that change from month to month</h2>
+<p>Energy, water on a meter and phone bills with extra usage can change from one bill to the next. For these, use a typical amount:</p>
+<ul>
+<li><strong>Average your recent bills.</strong> For example, £118.40, £96.10 and £131.50 over three months average £115.33 a month.</li>
+<li><strong>Use a fixed payment if you have one.</strong> If you pay a set amount by Direct Debit, that is the figure that leaves your account.</li>
+<li><strong>Recalculate when prices change.</strong> The result is only as accurate as the amounts that go into it.</li>
+</ul>
+<p>A bill that is much higher in winter than in summer averages out over a year, but it won't cost the same every month. Bear that in mind if you budget month by month.</p>
+
+<h2>Bills on other schedules</h2>
+<p>Some bills don't fit the five common schedules. The simplest approach is to add up everything you pay for that bill in a year and treat it as a yearly bill.</p>
+<ul>
+<li><strong>Every four weeks:</strong> 13 payments a year, not 12. £20.00 every four weeks is £260.00 a year.</li>
+<li><strong>Twice a month:</strong> 24 payments a year, not 26. Add the two payments together and treat them as one monthly bill.</li>
+<li><strong>Fewer instalments than months:</strong> some bills are collected in, say, ten monthly instalments. Add the instalments up and use the yearly total.</li>
+</ul>
+
+<h2>Why the yearly figure is an estimate</h2>
+<p>The factors assume a year of exactly 52 weeks. A calendar year is 52 weeks and one day, or two days in a leap year. So in some years a weekly bill falls due 53 times, and a bill every two weeks 27 times.</p>
+<div class="example"><p class="example__label">Worked example</p><p>A £1.00 bill paid every Thursday in 2026.</p><ol><li>The annualised cost estimate is £1.00 × 52 = £52.00.</li><li>But 1 January 2026 is a Thursday, and 2026 has 365 days, so it has 53 Thursdays.</li><li>The bill is actually paid 53 times in 2026: £53.00.</li></ol></div>
+<p>Monthly, quarterly and yearly bills don't have this problem: there are always 12 months and four quarters in a year. For planning, the estimate is a sound average. For what you will actually pay in a particular year, you need the payment dates.</p>
+
+<h2>Using your figures</h2>
+<ul>
+<li><strong>Budgeting:</strong> the average month tells you how much to set aside each month, even for bills that arrive quarterly or yearly.</li>
+<li><strong>Comparing:</strong> putting every bill on the same yearly footing shows which ones cost the most.</li>
+<li><strong>Sharing:</strong> if you share bills with others, an agreed monthly figure is easier to divide than a mix of schedules. Write down which bills are included, so everyone is working from the same list.</li>
+</ul>
+{% endblock %}
+{% block faqs %}
+<details><summary>Is a monthly bill the same as four weekly ones?</summary><div><p>No. A year has 52 weeks and 12 months, so an average month is about 4.33 weeks. Converting through the year, by multiplying by 52 and then dividing by 12, gives the right average. Multiplying a weekly bill by four undercounts it.</p></div></details>
+<details><summary>What's the difference between fortnightly and twice a month?</summary><div><p>A fortnightly bill, paid every two weeks, is paid 26 times a year. A bill paid twice a month is paid 24 times. The difference adds up: £50.00 fortnightly is £1,300.00 a year, while £50.00 twice a month is £1,200.00.</p></div></details>
+<details><summary>Should I include yearly bills like insurance?</summary><div><p>Yes. Yearly and quarterly bills are easy to forget when you think month to month, but they are part of what the household spends. Spreading them across an average month shows how much to set aside.</p></div></details>
+<details><summary>Why is my real yearly total different from the estimate?</summary><div><p>The estimate uses 52 weeks for weekly bills and 26 payments for bills every two weeks. Some calendar years have 53 or 27 payment dates, and bills that change, such as energy, rarely match a typical amount exactly. The estimate is for planning, not a statement of what you paid.</p></div></details>
+<details><summary>Do I need to round each bill?</summary><div><p>It is more accurate not to. Add up the exact yearly amounts first, then round the monthly and weekly averages once at the end.</p></div></details>
+{% endblock %}

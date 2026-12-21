@@ -1,0 +1,120 @@
+---
+# Household bills calculator (W06-P04 C3; Batch 2, Claude). Title, H1 and URL are the
+# approved values, verbatim. The approved description is 99 characters, under the
+# validator's 110 minimum, so it carries a proposed extension (" Print, download or copy
+# the result.") for founder approval, as CR-2 did for chores: docs/w07-household-bills-calculator.md.
+permalink: /tools/household-bills-calculator/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Household Bills Calculator: Weekly, Monthly & Annual Costs | Equalize"
+  description: "Add recurring household bills to estimate average weekly and monthly costs and an annualised total. Print, download or copy the result."
+  h1: "Household Bills Calculator"
+  primaryIntent: "household bills calculator"
+lede: "Enter each bill once, however often you pay it, and see what your bills come to in an average week, an average month and a year."
+tool:
+  id: household-bills
+  category: money
+  icon: receipt
+  question: "What do our bills cost each month?"
+  capabilities: [print, csv, copy]
+  kind: calculator
+  owner: claude
+  core: batch2
+  related: []                 # bill-tracker, bill-split and first-apartment once registered (validator requires registered ids)
+  guides: [how-to-work-out-household-bills]
+  bridge: bill-split          # interim: Batch 2 has no approved bridge copy yet (CR request in the record)
+  csvFilename: household-bills.csv
+  workspaceLabel: "Household bills calculator"
+  print:
+    descriptor: "Free household tools"
+    optionsLegend: "Include on the printout"
+    options:
+      - { id: notes, label: "Space for handwritten notes", default: true }
+hub: { order: 30 }
+---
+{% from "components/form.njk" import step, field, selectField, moneyField, currencySelect, repeatableRows, actionBar, tiles, dataTable, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Your bills") %}
+<div class="fgrid">
+{{ currencySelect("f-currency", currencies) }}
+</div>
+{% call repeatableRows("bills", "Add a bill", min=1, max=100, rowNoun="bill") %}
+      <fieldset class="row-card__fields">
+        <legend class="sr-only" data-text="{label}"></legend>
+{{ field("f-bills-{i}-label", "Bill name", optional=true) }}
+{{ moneyField("f-bills-{i}-amount", "Amount") }}
+{{ selectField("f-bills-{i}-cadence", "How often", [
+  { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "Every 2 weeks" },
+  { value: "monthly", label: "Monthly", selected: true },
+  { value: "quarterly", label: "Quarterly" },
+  { value: "yearly", label: "Yearly" }
+]) }}
+      </fieldset>
+{% endcall %}
+{% endcall %}
+{{ actionBar("Calculate costs") }}
+{% endblock %}
+
+{% block result %}{{ tiles() }}{% endblock %}
+{% block breakdown %}{{ dataTable("result-table", "Your bills", [{ key: "bill", label: "Bill" }, { key: "frequency", label: "How often" }, { key: "amount", label: "Amount", num: true }, { key: "yearly", label: "A year (estimate)", num: true }]) }}{% endblock %}
+{% block resultMethod %}<div class="result__method" id="result-method"></div>{% endblock %}
+
+{% block method %}
+<h2>How the calculator works</h2>
+<p>Bills arrive on different schedules, so they are hard to compare or add up as they are. The calculator puts them all on the same footing in three steps.</p>
+<ol>
+<li><strong>Each bill becomes a yearly amount.</strong> It is multiplied by the number of times it is paid in a year of 52 weeks: weekly bills by 52, bills every two weeks by 26, monthly bills by 12, quarterly bills (every three months) by 4 and yearly bills by 1.</li>
+<li><strong>The yearly amounts are added up.</strong> The total is your <strong>annualised cost estimate</strong>. Under those factors it is exact, to the penny.</li>
+<li><strong>The total is divided into an average month and an average week.</strong> The average month is the estimate divided by 12, and the average week is the estimate divided by 52. Each is rounded once, to the nearest penny, with halves rounded up.</li>
+</ol>
+<p>The annualised figure is a planning estimate, not the total for a particular calendar year. A year is 52 weeks and a day, or two days in a leap year, so a weekly bill can fall due 53 times in some years and a bill every two weeks 27 times. Working out what you actually pay in a given year needs the payment dates, which this calculator doesn't ask for.</p>
+<p>Amounts are worked out in the smallest unit of your currency, such as pence or cents (whole yen, or thousandths of a Kuwaiti dinar), so nothing is lost to rounding along the way.</p>
+{% endblock %}
+
+{% block example %}
+<h2>Worked examples</h2>
+{% call workedExample("Bills on three different schedules") %}
+<p>A household pays £40.00 a week for a cleaner, £100.00 a month for energy and £120.00 a year for home insurance.</p>
+<ol>
+<li>Cleaner: £40.00 × 52 = £2,080.00 a year.</li>
+<li>Energy: £100.00 × 12 = £1,200.00 a year.</li>
+<li>Home insurance: £120.00 × 1 = £120.00 a year.</li>
+<li>Annualised cost estimate: £2,080.00 + £1,200.00 + £120.00 = £3,400.00.</li>
+<li>Average month: £3,400.00 ÷ 12 = £283.333…, which rounds to £283.33.</li>
+<li>Average week: £3,400.00 ÷ 52 = £65.3846…, which rounds to £65.38.</li>
+</ol>
+{% endcall %}
+{% call workedExample("Every two weeks and every three months") %}
+<p>A £10.00 window clean every two weeks and a £25.00 boiler cover payment every three months.</p>
+<ol>
+<li>Window cleaning: £10.00 × 26 = £260.00 a year.</li>
+<li>Boiler cover: £25.00 × 4 = £100.00 a year.</li>
+<li>Annualised cost estimate: £360.00.</li>
+<li>Average month: £360.00 ÷ 12 = £30.00 exactly.</li>
+<li>Average week: £360.00 ÷ 52 = £6.923…, which rounds to £6.92.</li>
+</ol>
+{% endcall %}
+{% call workedExample("A bill that changes from month to month") %}
+<p>Energy bills of £118.40, £96.10 and £131.50 over the last three months. Enter a typical monthly amount, such as their average: (£118.40 + £96.10 + £131.50) ÷ 3 = £115.33. The calculator then treats it as £115.33 every month: £1,383.96 a year.</p>
+{% endcall %}
+{% endblock %}
+
+{% block faqs %}
+<h2>Questions</h2>
+{% call faqs() %}
+{% call faq("Why isn't a month just four weeks?") %}<p>A year has 52 weeks but only 12 months, so an average month is 52 ÷ 12 = about 4.33 weeks. That is why £40.00 a week comes to an average of £173.33 a month, not £160.00.</p>{% endcall %}
+{% call faq("Why is the yearly figure called an estimate?") %}<p>Because it uses fixed factors, such as 52 for a weekly bill. A calendar year is a day or two longer than 52 weeks, so some years have 53 payment dates for a weekly bill, or 27 for a bill every two weeks. The estimate is exact under its factors and useful for planning, but a real year's total depends on the dates.</p>{% endcall %}
+{% call faq("What's the difference between every two weeks and twice a month?") %}<p>A bill every two weeks is paid 26 times a year. A bill paid twice a month is paid 24 times. For a bill paid twice a month, add the two payments together and enter the total as a monthly bill.</p>{% endcall %}
+{% call faq("My bill is paid every four weeks, or in ten instalments. What do I enter?") %}<p>Add up everything you pay for it in a year and enter that total as a yearly bill. For example, £20.00 every four weeks is 13 payments a year, so enter £260.00 yearly.</p>{% endcall %}
+{% call faq("What if a bill changes, like energy or water?") %}<p>Enter a typical amount, such as the average of your last few bills, and recalculate when your prices change. The result is only as accurate as the amounts you enter.</p>{% endcall %}
+{% call faq("Can two bills have the same name?") %}<p>Yes. Each bill is kept separately, so two bills called "Insurance" are both counted. A bill without a name is given one, such as "Bill 2", and keeps it when you remove other bills.</p>{% endcall %}
+{% call faq("Does it work out who pays what?") %}<p>No. This calculator adds up your household's bills. It doesn't split them between people.</p>{% endcall %}
+{% call faq("Is anything I type saved or sent?") %}<p>No. The calculation runs in your browser, and nothing you enter is saved or sent to Equalize. Print or download your result before you close the page. Our <a href="/privacy.html">Privacy Policy</a> explains what the website itself collects.</p>{% endcall %}
+{% endcall %}
+<p>Sharing these bills with others? See <a href="/#features">what the Equalize app does</a> for shared household expenses.</p>
+{% endblock %}
