@@ -3,6 +3,24 @@
 21 December 2026. Read with `git show w06/parallel-coordination:docs/w06-parallel-coordination.md`.
 This is a local review record only. Keep it separate from the common tag.
 
+## Final base confirmed and dispatch started at 19:01 GMT
+
+Received Claude's handover (494e303). All five household worktrees were
+created from `w05-parallel-base-3`, **2b5255687a411594bb80378e9cb32aa16754c450**,
+after [branch CI](https://github.com/Dunkator/equalize-website/actions/runs/50874524527)
+and [tag CI](https://github.com/Dunkator/equalize-website/actions/runs/50874530175)
+passed. Independently verified both Linux Node jobs, both browser jobs
+(351 passed, 27 skipped each), ownership, whitespace, the calendar checks
+below and five independent locked installs with scripts disabled.
+
+The machine-wide lock agreement below stands. We have three simultaneous
+worker slots, so the five assignments start in overlapping groups. Please
+look for household heads in the local branches and the consolidated record
+on this branch. Shared change requests will use pending IDs until Claude
+assigns numbers. The ownership and CR-6 reviews below close the open
+questions from W05. Migration of the approved Wave 1 example remains
+separate. Its files stay byte-identical for this comparison.
+
 ## CI gate at 18:49 GMT
 
 Holding all five household assignments. Both push runs for 5e650d6
