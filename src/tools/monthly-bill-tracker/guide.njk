@@ -1,0 +1,96 @@
+---
+# Supporting guide for the monthly bill tracker (founder-commissioned, one per tool).
+# Title, description, H1 and URL are PROPOSED copy for founder approval (docs/w07-monthly-bill-tracker.md).
+permalink: /guides/how-to-track-monthly-bills/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21, reviewedBy: "Equalize team" }
+seo:
+  title: "How to Track Monthly Bills and Due Dates | Equalize"
+  description: "How to keep track of monthly bills: list due dates, plan for months with five weekly payments, handle bills due on the 31st and print a bills calendar."
+  h1: "How to track monthly bills and due dates"
+  primaryIntent: "how to track monthly bills"
+lede: "A simple way to see which bills fall due each month, why some months cost more than others, and how to keep a record of what you have paid."
+guide:
+  id: how-to-track-monthly-bills
+  category: money
+  tools: [bill-tracker]
+  related: []                 # household-bills and bill-split guides once registered
+  summary: "List your bills by due date, plan for five-payment months and month-end dates, and keep track of what is paid."
+  keyPoints:
+    - "List every bill that repeats, with its amount, how often it is due and the date it is first due."
+    - "Weekly bills fall five times in some months and bills every 2 weeks three times, so monthly totals change from month to month."
+    - "A bill due on the 29th, 30th or 31st lands on the last day of a shorter month, then goes back to its usual day."
+    - "Tick payments off as you pay them, and keep a printed or downloaded copy as your record."
+  sources: []
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Why track bills by due date</h2>
+<p>Knowing what your bills cost each month is useful. Knowing <em>when</em> each one is due is what helps you plan: whether there is enough in the account before a big payment, which payments are still to come this month, and whether anything has been missed.</p>
+<p>A bills calendar answers three questions at a glance:</p>
+<ul>
+<li><strong>What is due this month,</strong> and what it adds up to.</li>
+<li><strong>What has already been paid,</strong> and what is still outstanding.</li>
+<li><strong>What is due next,</strong> even if that is early next month.</li>
+</ul>
+
+<h2>Make a list of your bills</h2>
+<p>Start with every payment that repeats. Common ones are rent or a mortgage, council tax or property tax, energy, water, broadband, phone contracts, insurance, loan repayments and subscriptions.</p>
+<p>For each one, note four things:</p>
+<ol>
+<li><strong>A short name,</strong> such as "Energy" or "Car insurance".</li>
+<li><strong>The amount</strong> of each payment.</li>
+<li><strong>How often it is due:</strong> weekly, every 2 weeks, monthly, every 3 months or yearly.</li>
+<li><strong>The date it is first due,</strong> or the date of a recent payment that you know.</li>
+</ol>
+<p>You don't need account numbers, provider logins or bank details to plan dates and amounts, so leave them out of anything you print or share.</p>
+
+<h2>How often bills repeat</h2>
+<p>Bills repeat in two different ways, and the difference matters:</p>
+<ul>
+<li><strong>Every so many days.</strong> A weekly bill is due every 7 days, and a bill every 2 weeks is due every 14 days, counted from its first due date. The day of the week stays the same, but the day of the month moves.</li>
+<li><strong>On the same day of the month.</strong> Monthly, every-3-months and yearly bills fall on the same date each time, such as the 15th.</li>
+</ul>
+<p>This is why a weekly bill isn't the same as a monthly bill multiplied by four. Over a year, a weekly bill is due 52 or 53 times, not 48.</p>
+
+<h2>Months with five weekly payments</h2>
+<p>Most months are a few days longer than four weeks. So a weekly bill is due five times in some months and four times in others, and a bill every 2 weeks is due three times in some months and twice in others. Those months cost more, even though nothing has changed.</p>
+<div class="example"><p class="example__label">Worked example</p><p>A £18.00 weekly bill and a £10.00 bill every 2 weeks, both first due on Friday 1 January 2027.</p><ol><li>January 2027 has five Fridays: the 1st, 8th, 15th, 22nd and 29th. The weekly bill comes to 5 × £18.00 = £90.00.</li><li>The bill every 2 weeks is due on the 1st, 15th and 29th: 3 × £10.00 = £30.00.</li><li>January's bills total £120.00, from eight payments.</li><li>February 2027 has four Fridays, so the same two bills come to 4 × £18.00 + 2 × £10.00 = £92.00.</li></ol></div>
+<p>Looking a month ahead shows when one of these heavier months is coming, so it isn't a surprise.</p>
+{{ inlineToolCard(toolsReleased | toolById("bill-tracker"), { title: "See your own months side by side", text: "Add your bills, build January, then step to February to compare the totals.", action: "Build your bills calendar" }) }}
+
+<h2>Bills due at the end of the month</h2>
+<p>A bill due on the 29th, 30th or 31st has a problem in shorter months. The <a href="/tools/monthly-bill-tracker/">Monthly Bill Tracker</a> shows the payment on the last day of the month, then goes back to the usual day the month after.</p>
+<div class="example"><p class="example__label">Worked example</p><p>A monthly bill first due on 31 January 2027.</p><ol><li>February 2027 has 28 days, so the February payment is shown on the 28th.</li><li>March has 31 days, so the payment is back on the 31st.</li><li>April has 30 days, so it is on the 30th.</li><li>In February 2028, a leap year, it is on the 29th.</li></ol></div>
+<p>A yearly bill first due on 29 February works the same way: it is shown on 28 February in years that aren't leap years. Your provider's actual date may differ, so check your bill or agreement if a few days matter.</p>
+
+<h2>Weekends and holidays</h2>
+<p>A bills calendar shows each payment on its scheduled date. Providers handle weekends and public holidays in different ways: some take the payment earlier, some later. If a payment that matters falls on a weekend or holiday, check your provider's terms rather than assuming.</p>
+
+<h2>Keeping track of what you have paid</h2>
+<p>Once you can see the month's payments, tick each one off as it is paid. Three figures then tell you where the month stands:</p>
+<ul>
+<li><strong>Scheduled:</strong> everything due this month.</li>
+<li><strong>Paid:</strong> the payments you have ticked.</li>
+<li><strong>Outstanding:</strong> what is still to pay. A payment that isn't ticked and whose date has passed is overdue.</li>
+</ul>
+<div class="example"><p class="example__label">Worked example</p><p>In January 2027: £30.00 due on the 1st, £10.00 on the 3rd and £20.00 on the 20th. Today is 10 January, and the £30.00 payment has been ticked.</p><ol><li>Scheduled: £60.00. Paid: £30.00. Outstanding: £30.00.</li><li>The £10.00 payment on the 3rd hasn't been ticked and its date has passed, so it is overdue.</li><li>The next payment due is £20.00 on the 20th. Once that is paid, the next one is in February.</li></ol></div>
+<p>The tracker keeps ticks only while the page is open, and nothing you type is saved or sent. That keeps your bills private, but it means the page is not a long-term record. Print the month or download it as a CSV file if you want to keep one.</p>
+
+<h2>A simple monthly routine</h2>
+<ol>
+<li><strong>At the start of the month,</strong> look at the month's payments and total, and check whether any bill falls five times.</li>
+<li><strong>As payments go out,</strong> tick them off, or tick a printed calendar by hand.</li>
+<li><strong>Mid-month,</strong> check for anything overdue and what is due next.</li>
+<li><strong>When a bill changes,</strong> update its amount or date before building the next month.</li>
+</ol>
+{% endblock %}
+{% block faqs %}
+<details><summary>Should I track bills monthly or weekly?</summary><div><p>Monthly suits most households, because most bills are monthly. If you are paid weekly or every 2 weeks, it can help to look at the month's dates against your paydays, so you can see which pay covers which bills.</p></div></details>
+<details><summary>Why is this month's total higher than last month's?</summary><div><p>If you have weekly bills, or bills every 2 weeks, this month may have one more payment than last month. A bill every 3 months or once a year can also fall in it. Compare the payments month by month to see which.</p></div></details>
+<details><summary>What if a bill's amount changes?</summary><div><p>Update the amount and build the schedule again. In the Monthly Bill Tracker, ticks for that bill are cleared when its amount changes, so you can't mistake an old payment for the new one.</p></div></details>
+<details><summary>Is a printed bills calendar better than an app?</summary><div><p>They do different jobs. A printed calendar is easy to see on a fridge or noticeboard and to tick by hand. An app or spreadsheet is easier to update. You can use a printed month alongside whatever you already use.</p></div></details>
+<details><summary>Do I need to enter bank details?</summary><div><p>No. Dates, amounts and a short name are enough to plan. Leave account numbers and logins out of anything you print or share.</p></div></details>
+{% endblock %}
