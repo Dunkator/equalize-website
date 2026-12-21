@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { paymentCadences, roundMinorRatio } from '../../../src/js/core/batch2/index.mjs';
+import { paymentCadences, roundMinorRatio } from '../../../src/js/core/batch2/calculations.mjs';
 import { foundations } from './approved-cores.mjs';
 
 function result(response) {

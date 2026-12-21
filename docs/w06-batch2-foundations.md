@@ -1,6 +1,16 @@
 # W06-P05 Batch 2 foundations
 
-Framework-independent ES modules for the [amended W06-P04 specifications](w06-p04-batch2-approved.md). The only public entry point is `src/js/core/batch2/index.mjs`. All operations are synchronous and pure. The integration supplies the two approved core namespaces so there is no dependency on a particular worktree layout and no vendored copy of either core.
+Framework-independent ES modules for the [amended W06-P04 specifications](w06-p04-batch2-approved.md). All operations are synchronous and pure. CR-5 adds these public entries under `src/js/core/batch2/`. Each exports `VERSION` (`batch2-foundations/1`).
+
+| Entry | Additional exports | Use |
+| --- | --- | --- |
+| `calculations.mjs` | `createBatch2Foundations`, `paymentCadences`, `roundMinorRatio` | Calculation adapter, no catalogue data |
+| `shopping.mjs` | `shoppingCatalogue` | Printable shopping list |
+| `mental-load.mjs` | `mentalLoadCatalogue` | Mental load checklist |
+| `apartment.mjs` | `apartmentCatalogue` | First apartment checklist |
+| `index.mjs` | All of the above | Existing consumers and full-contract checks only |
+
+Use the narrowest entry. Native browsers load every static re-export even when importing one name. Each catalogue entry validates and freezes its own data on import. It needs neither injected core. Keep `*-catalogue.mjs` and validation helpers private.
 
 | Dependency | Reviewed commit | Entry point |
 | --- | --- | --- |
@@ -9,7 +19,7 @@ Framework-independent ES modules for the [amended W06-P04 specifications](w06-p0
 
 ## Calculation contracts
 
-Pass the imported `financial-core/1` and `household-core/1` namespaces to `createBatch2Foundations({ financial, household })`. The factory returns four functions below. The catalogue exports, `paymentCadences`, `roundMinorRatio` and `VERSION` are available directly from the entry point.
+The shared `src/js/adapters/batch2.js` adapter supplies the imported `financial-core/1` and `household-core/1` namespaces to `createBatch2Foundations({ financial, household })`. The factory returns the four functions below. Tool pages use `batch2()` from the adapter and `runCore` with the expected version. Catalogue-only pages import their own data directly.
 
 Each calculation and `roundMinorRatio` returns `{ok:true, version:'batch2-foundations/1', value, warnings:[]}` or `{ok:false, version, errors:[{code,path,message}]}`. Expected validation failures report the first issue at a zero-based field path and return no partial value. The adapter can map that path to a field. Supply plain records and dense arrays. Unexpected programming errors propagate.
 
