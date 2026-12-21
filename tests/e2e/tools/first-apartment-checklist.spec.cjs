@@ -36,7 +36,8 @@ test('A01, A03, F14: one canonical UK/US preview and guide, absent from producti
     await expect(page.locator('#get-equalize')).toContainText('Share the chores');
   }
   await open(page, tool);
-  await expect(page.locator('h1')).toHaveText('First Apartment Checklist');
+  await expect(page.locator('h1')).toHaveText('First apartment checklist');
+  await expect(page).toHaveTitle('First Apartment Checklist: First Home Essentials | Equalize');
   await expect(page.locator('#f-count')).toHaveText('15 entries selected');
   await submit(page);
   await expect(page.locator('#result-status')).toContainText('10 items and 5 setup tasks grouped by priority');
@@ -47,6 +48,55 @@ test('A01, A03, F14: one canonical UK/US preview and guide, absent from producti
   await expect(page.locator('#result-export')).toContainText('include notes');
   await expect(page.locator('[value=unmarked]')).not.toBeChecked();
 });
+
+test('A02: the visible Essentials shortcut respects profiles, edits and status', async ({ page }) => {
+  await open(page, tool);
+  const shortcut = page.locator('#quick-essentials');
+  await expect(shortcut).toBeVisible();
+  await expect(page.locator('#extras')).not.toHaveAttribute('open', '');
+  await expect(shortcut).toHaveAccessibleDescription(/Adds 23 entries from the set of 38/);
+  await page.click('#extras summary');
+  await page.selectOption('#f-household', 'solo');
+  await page.click('#extras summary');
+  await expect(shortcut).toHaveAccessibleDescription(/Adds 22 entries from the set of 37/);
+  await submit(page);
+  await status(page, 'towels').selectOption('buy');
+  await edit(page, 'Towels');
+  await page.fill('#f-title', 'Two bath towels');
+  await page.click('#save');
+  await shortcut.press('Enter');
+  await expect(shortcut).toBeFocused();
+  await expect(shortcut).toHaveAccessibleDescription(/All 37 Essentials/);
+  await expect(page.locator('#f-count')).toHaveText('37 entries selected');
+  await submit(page);
+  await shortcut.press('Enter');
+  await expect(status(page, 'towels')).toHaveAccessibleName('Status for Two bath towels');
+  await expect(status(page, 'towels')).toHaveValue('buy');
+  await expect(page.locator('[data-action=csv]')).toBeEnabled();
+});
+
+for (const width of [320, 375]) {
+  test('Compact summary and status cues at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, tool);
+    await fill(page, S.moving);
+    const summary = page.locator('#totals');
+    await expect(summary.locator('li')).toHaveCount(6);
+    const height = await summary.evaluate(el => el.parentElement.getBoundingClientRect().height);
+    expect(height).toBeLessThan(270);
+    const marker = name => status(page, name).locator('xpath=ancestor::li').locator('[data-marker]');
+    await expect(marker('bedding')).toHaveText('✓');
+    await expect(marker('pan')).toHaveText('✓');
+    await expect(marker('towels')).toHaveText('→');
+    await expect(marker('keys')).toHaveText('→');
+    await expect(marker('toilet-paper')).toHaveText('○');
+    await status(page, 'towels').selectOption('arranged');
+    await expect(marker('towels')).toHaveText('✓');
+    await page.click('#reset-statuses');
+    await page.click(confirm);
+    await expect(marker('towels')).toHaveText('○');
+  });
+}
 
 test('A01–02: source union, profile subsets and status survive filtering and repeated presets', async ({ page }) => {
   await open(page, tool);
@@ -450,6 +500,16 @@ for (const [name, ceiling] of Object.entries({ starter: 1, moving: 1, essentials
     }
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.move-row')).toHaveCount(S[name].total);
+    if (name === 'starter' || name === 'moving') {
+      await expect(page.locator('.p-meta')).toContainText('Moving day');
+      await expect(page.locator('.move-extra .move-line')).toHaveCount(10);
+      const bedding = page.locator('.move-row').filter({ hasText: 'Bedding' });
+      await expect(bedding).not.toContainText('First night');
+      if (name === 'moving') await expect(bedding.locator('small')).toHaveText('Already owned');
+      else await expect(bedding.locator('small')).toHaveCount(0);
+      await expect(page.locator('.move-row').filter({ hasText: 'Arrange access' })).not.toContainText('Before move-in');
+      await expect(page.locator('.move-row').filter({ hasText: 'A pan' })).toContainText('Kitchen basics');
+    }
     await expect(page.locator('.p-endnote')).toContainText('equalizeapp.com' + tool);
     await expect(page.locator('.p-endnote')).toContainText('Entries were processed in your browser.');
     await expect(page.locator('#main')).toBeHidden();

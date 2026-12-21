@@ -33,14 +33,20 @@ function chunks(items) {
   return cards;
 }
 
-function row(item, groupBy, unmarked) {
+function row(item, groupBy, heading, unmarked) {
   const done = !unmarked && ['owned', 'arranged'].includes(item.status);
   const context = groupBy === 'priority' ? item.category : priorities[item.priority];
+  // Keep the other grouping when it adds information. Only setup tasks
+  // need an explicit type label on a shopping and packing checklist.
+  const hints = [];
+  if (item.kind === 'setup') hints.push(kinds.setup);
+  if (context !== heading) hints.push(context);
   return h('li', { class: 'move-row' },
     p.checkbox({ done }),
     h('div', {}, h('b', { text: item.title }),
-      h('small', {}, kinds[item.kind], ' · ', context,
-        !unmarked && h('strong', { text: ' · ' + statuses[item.status] })),
+      (hints.length > 0 || !unmarked) && h('small', {}, hints.join(' · '),
+        hints.length > 0 && !unmarked && ' · ',
+        !unmarked && h('strong', { text: statuses[item.status] })),
       item.note && h('span', { text: item.note })));
 }
 
@@ -59,7 +65,7 @@ export function buildPrint(model, { options }) {
     return chunks(group.items).map((items, index) => h('section', {
       class: 'move-card p-h' + (groupBy === 'priority' ? hue : 8)
     }, heading(group.label, groupBy === 'priority' ? icon : 'list', index ? 'continued' : count(group.items.length)),
-    h('ul', {}, items.map(item => row(item, groupBy, unmarked)))));
+    h('ul', {}, items.map(item => row(item, groupBy, group.label, unmarked)))));
   });
   const document = p.doc({},
     p.mast({ title, summary, meta: [['Prepared', prepared], ['Moving day', null]] }),
@@ -74,5 +80,6 @@ export function buildPrint(model, { options }) {
           h('li', { class: 'move-line' }, p.checkbox(), h('i'))))),
       p.endnote(unmarked ? 'Statuses left blank. Notes are included.' : 'Ticks show entries already owned or arranged. Notes are included.')));
   document.dataset.tool = 'first-apartment';
+  if (length <= 15) document.classList.add('move-short');
   return { running: title, nodes: [document] };
 }
