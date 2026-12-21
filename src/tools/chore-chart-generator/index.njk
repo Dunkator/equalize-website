@@ -1,0 +1,150 @@
+---
+permalink: /tools/chore-chart-generator/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Chore Chart for Adults: Free Generator | Equalize"
+  description: "Create a personalised chore chart with household members, fixed assignments and weekly rotation. Print up to four weeks or download a CSV."
+  h1: "Chore chart generator"
+  primaryIntent: "chore chart for adults"
+lede: "Decide who takes the bins out and whose turn it is to wash up. Make a weekly chore chart for adults sharing a home, with a copy for the fridge."
+tool:
+  id: chore-chart
+  category: chores
+  icon: rotate
+  question: "Whose turn is it this week?"
+  capabilities: [rotation, print, csv]
+  kind: generator
+  owner: codex
+  core: household
+  related: [chores-checklist]
+  guides: [how-to-rotate-household-chores]
+  bridge: chore-chart
+  workspaceLabel: "Make your chore chart"
+  csvFilename: chore-chart.csv
+  printCss: true
+  printName: "chore chart generator"
+  exportNote: "Both formats include all weeks, dates, tasks, categories, rooms, estimates and owners, even when filtered. Print in landscape on A4 or US Letter."
+  print:
+    descriptor: Chore chart
+    optionsLegend: "Names on paper and in CSV"
+    options:
+      - { id: generic, label: "Use Person 1, Person 2 and so on. Check for names in other fields before sharing." }
+hub: { order: 30 }
+---
+{% from "components/form.njk" import step, field, selectField, repeatableRows, radioCards, actionBar, tiles, dataTable, agendaList, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Who’s taking part?") %}
+  <p class="hint">Keep the labels or enter names of up to 40 characters. People take turns in the order you add them.</p>
+  {% call repeatableRows("members", "Add a person") %}
+    <div class="field">
+      <label class="field__label" data-text="Person {n}" for="f-members-{i}-name"></label>
+      <input class="input" type="text" id="f-members-{i}-name" data-affects-result autocomplete="off" spellcheck="false">
+    </div>
+  {% endcall %}
+{% endcall %}
+{% call step(2, "Choose chores and days") %}
+  <div class="field">
+    <p class="hint">Try these three chores or edit them to suit your home. Check who can safely take on each job. Everyone is included to start with.</p>
+    <ul id="tasks" role="list" class="rows"></ul>
+    <button class="btn btn-secondary" type="button" id="add-task">{% icon "plus" %}Add a chore</button>
+    <p class="hint" id="limit" hidden>You’ve reached 100 chores. Remove one before adding another.</p>
+  </div>
+{% endcall %}
+{% call step(3, "Set the rota") %}
+  {{ radioCards("mode", "How should people share the chores?", [
+    { value: "rotating", title: "Rotate weekly", desc: "One person does the job all week. The next takes over next week.", checked: true },
+    { value: "fixed", title: "Keep owners fixed", desc: "Repeat the first week’s assignments throughout the chart." }
+  ]) }}
+  <p class="hint">A fixed owner you’ve chosen for a chore always keeps it.</p>
+  <div class="fgrid">
+    {{ field("f-startDate", "Start date", type="date", hint="We use the start of the week containing this date.") }}
+    {{ selectField("f-weekStartsOn", "Week starts on", [{ value: "0", label: "Monday" }, { value: "6", label: "Sunday" }]) }}
+    {{ selectField("f-horizonWeeks", "Chart length", [{ value: "1", label: "1 week" }, { value: "2", label: "2 weeks" }, { value: "4", label: "4 weeks", selected: true }]) }}
+  </div>
+  <p class="hint" id="adjusted" role="status"></p>
+{% endcall %}
+{{ actionBar("Generate chore chart") }}
+
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <h2 class="dialog__title" id="editor-title">Edit chore</h2>
+  <div class="field">
+    {{ field("f-title", "Chore", hint="Up to 100 characters", affects=false) }}
+    <fieldset class="field" id="f-weekdays">
+      <legend class="group-label">Which days?</legend>
+      <div id="days" class="rnav"></div>
+    </fieldset>
+    {{ field("f-estimatedMinutes", "Minutes each time", hint="1 to 480 whole minutes", optional=true, inputmode="numeric", affects=false) }}
+    <fieldset class="field" id="f-eligibleMemberIds">
+      <legend class="group-label">Who can do it?</legend>
+      <div id="eligible" class="rnav"></div>
+    </fieldset>
+    {{ selectField("f-fixedMemberId", "Fixed owner (optional)", [], hint="Pick someone to keep this chore every week.", affects=false) }}
+    <p id="owner" class="hint"></p>
+    {{ field("f-category", "Category", hint="Up to 60 characters", affects=false) }}
+    {{ field("f-room", "Room", hint="Up to 40 characters. Use the same spelling for the same room.", optional=true, affects=false) }}
+  </div>
+  <div class="dialog__actions">
+    <button class="btn btn-primary" type="button" id="save-task">Save chore</button>
+    <button class="btn btn-secondary" type="button" id="cancel">Cancel</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block result %}
+<h3>Across the whole chart</h3>
+{{ tiles() }}
+<p class="hint">Each time a chore comes up counts as one job. Minutes cover only jobs with estimates. Discuss planning and effort too.</p>
+{% endblock %}
+{% block breakdown %}
+<div class="fgrid" id="filters">
+  {{ selectField("week", "Show week", [], affects=false) }}
+  {{ selectField("person", "Show chores for", [], affects=false) }}
+  {{ selectField("sort", "Order chores by", [{value:"added",label:"Order added"},{value:"name",label:"Chore name"}], affects=false) }}
+</div>
+<p class="hint" id="shown" role="status"></p>
+<details class="calview" id="grid-view">
+  <summary>Weekly chart by day</summary>
+  {{ dataTable("grid", "Weekly chore chart", [{key:"task",label:"Chore"}], stack=false) }}
+</details>
+<h3>Daily list</h3>
+{{ agendaList("agenda", "Chores by date") }}
+{% endblock %}
+{% block resultMethod %}
+  <p class="result__method">Sorting changes the display only. To change an owner, edit the chore and generate again. Download or print before refreshing or closing this page.</p>
+{% endblock %}
+
+{% block method %}
+<p class="notice" id="load-notice">If the generator doesn’t appear, check that JavaScript is enabled and reload the page in a current browser.</p>
+<h2>How does weekly rotation work?</h2>
+<p>The first chore starts with the first person who can do it, the second with the second person on its own list, and so on. When you reach the end of a list, start again at the top. Each week the turn moves on one place. Fixed chores keep their place in the sequence, even when you pick the owner yourself.</p>
+<p>Each chore keeps its original place when you sort or remove another chore. A new chore takes the next unused place. Changing the start date creates a fresh week one. The chart has no record of previous visits.</p>
+{% set rotaGuide = (tool | relatedGuides(guidesReleased)) | first %}
+{% if rotaGuide %}<p>For a practical handover between flatmates, see <a href="{{ rotaGuide.url }}">how to rotate household chores</a>.</p>{% endif %}
+{% set checklist = toolsReleased | toolById("chores-checklist") %}
+{% if checklist %}<p><a href="{{ checklist.url }}">Choose what needs doing</a> with the household chores checklist before assigning jobs.</p>{% endif %}
+<p>To assign chores and track completion on your phones, see <a href="/#features">how Equalize handles chores</a>.</p>
+{% endblock %}
+{% block example %}
+<h2>Two weeks in a shared flat</h2>
+{% call workedExample("One daily job and one weekly job") %}
+<p>Sam, Kit and Jo share a kitchen. They add washing up first, every day for 10 minutes, then vacuuming on Saturday for 20 minutes.</p>
+<ul>
+  <li>In week one, Sam washes up seven times, about 70 minutes in total. Kit vacuums once.</li>
+  <li>In week two, Kit takes over the dishes and Jo vacuums.</li>
+</ul>
+<p>They also agree that whoever washes up checks the washing-up liquid and adds it to the shopping list when it runs low.</p>
+{% endcall %}
+{% endblock %}
+{% block faqs %}
+<h2>Questions about sharing chores</h2>
+{% call faqs() %}
+  {% call faq("Can one person use the chart?") %}<p>Yes. Remove the second person and all chores go to you. You can include up to 20 people and 100 chores.</p>{% endcall %}
+  {% call faq("Can we keep one chore fixed and rotate the rest?") %}<p>Yes. Choose weekly rotation, edit that chore and select its fixed owner. Untick anyone who cannot do a particular job. You decide which tasks are suitable for each member of your family or household.</p>{% endcall %}
+  {% call faq("Will everyone do the same amount of work?") %}<p>Rotation shares turns. Seven short jobs can be harder to fit around shifts than a single longer one. Talk about timing, travel and the work of remembering what needs doing before agreeing the rota.</p>{% endcall %}
+  {% call faq("Can I give my roommates a copy without using names?") %}<p>Choose generic labels under the download buttons. Both formats number people in the order they joined the chart. Check the chore, room and category text too.</p>{% endcall %}
+{% endcall %}
+{% endblock %}

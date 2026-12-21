@@ -1,0 +1,55 @@
+---
+permalink: /guides/how-to-rotate-household-chores/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "How to rotate household chores | Equalize"
+  description: "Plan a weekly chore rota around shifts and shared spaces. Try a two-week example, agree when a job changes hands and make room for swaps."
+  h1: "How to rotate household chores"
+  primaryIntent: "how to rotate household chores"
+lede: "It’s Monday morning. The bin is full, collection is tomorrow and two flatmates both think it’s the other person’s turn. A weekly rota needs a clear handover."
+guide:
+  id: how-to-rotate-household-chores
+  category: chores
+  tools: [chore-chart]
+  summary: "Work around shifts, agree when responsibility changes hands and try the rota for two weeks."
+  keyPoints:
+    - "Agree what one turn includes, from checking supplies to putting things away."
+    - "Keep time-sensitive jobs with people who can be there."
+    - "Pick a handover time and decide how to handle unfinished work."
+---
+{% from "components/cards.njk" import inlineToolCard %}
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Agree what changes hands</h2>
+<p>Start with a chore that often slips through the gaps. Ask each person to describe the last time they did it. Compare where they started and stopped.</p>
+<p>For the bins, someone checks the collection calendar, sorts the recycling, takes the bags out, fits fresh liners and brings the empty bin back. If different people are home on collection morning and the evening before, split the job at that point.</p>
+<h2>Check the awkward times first</h2>
+<p>Write the deadline beside each job. Putting the bins out has a narrow window. Cleaning the hallway might fit any evening. Ask who can be there at the right time before you divide up the flexible jobs.</p>
+<div class="example">
+  <p class="example__label">A two-week trial</p>
+  <p>Leah, Max and Dev share a house. Dev works Monday nights. Max is the only one home on Tuesday mornings. They agree on three jobs.</p>
+  <ol>
+    <li><strong>Put the bins out on Monday night.</strong> Leah and Max take turns. Whoever takes the bags out also replaces the liners.</li>
+    <li><strong>Bring the bins back on Tuesday.</strong> Max keeps this job each week.</li>
+    <li><strong>Sweep the hallway on Friday.</strong> All three can take a turn.</li>
+  </ol>
+  <p>With people and jobs entered in that order, Leah puts the bins out and Dev sweeps in week one. In week two Max handles both parts of the bin collection and Leah sweeps. They check with Max that the two consecutive jobs work for him.</p>
+</div>
+{{ inlineToolCard(toolsReleased | toolById("chore-chart"), {
+  title: "Try the two-week rota",
+  text: "Edit the three starter chores. Untick Dev for Monday, fix Tuesday to Max and leave Friday open to everyone.",
+  action: "Make a chore chart"
+}) }}
+<h2>Pick a handover time</h2>
+<p>Choose a point everyone can remember, such as Sunday after dinner. Look at the coming week together. Does a bank holiday change the bin day? Is anyone away? Write the agreed changes on the chart and check that the person taking over knows about them.</p>
+<p>Decide what happens to unfinished work. If a load of washing is still drying at handover, the person who started it could agree to put it away. That avoids the next person finding a surprise job on Monday.</p>
+<h2>Review the first two weeks</h2>
+<p>Ask everyone which job was hardest to fit in and who had to remind someone else. If one person still checks the collection calendar every week, put that step into the rotating job or agree to keep it separate.</p>
+<p>Before starting a new chart, check who was due next. In this example Dev and Leah have swept once each, so Max is next. Keep the old copy handy when planning the next few weeks.</p>
+{% endblock %}
+{% block faqs %}
+<details><summary>How often should couples swap chores?</summary><div><p>Try a week each for jobs you both do regularly. If the changeover means explaining the same details every Sunday, try keeping those jobs fixed for a longer stretch and agree a review date.</p></div></details>
+<details><summary>What if someone needs a one-off swap?</summary><div><p>Ask for a specific exchange. For example, “Can you take the bins out this Monday if I sweep on Friday?” Write both changes on the same copy and agree whether the usual rota resumes next week.</p></div></details>
+{% endblock %}
