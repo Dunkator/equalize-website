@@ -1,0 +1,81 @@
+---
+permalink: /guides/how-to-make-a-household-chores-list/
+type: guide
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "How to make a household chores list | Equalize"
+  description: "Make a household chores list that includes planning, errands and follow-up. Work through a shared kitchen example and decide which jobs need their own tick."
+  h1: "How to make a household chores list"
+  primaryIntent: "how to make a household chores list"
+lede: "When can you tick off “do the laundry”? When the machine stops, when the clothes are dry or when they’re back in the wardrobe? A useful list makes those decisions clear to everyone at home."
+guide:
+  id: household-chores-list
+  category: chores
+  tools: [chores-checklist]
+  summary: "Spot the work behind everyday jobs and agree what counts as done."
+  keyPoints:
+    - "Walk through a recent day and write down what had to happen behind the scenes."
+    - "Give a step its own tick if someone else could take it on or it happens later."
+    - "Keep occasional jobs separate from the list you use every day."
+---
+{% extends "layouts/guide.njk" %}
+{% block body %}
+<h2>Retrace a day at home</h2>
+<p>Pick yesterday, or the last day you were home together. What was ready when you got up? If there was milk for breakfast, someone may have checked the fridge, added milk to a shopping list and picked it up on the way home.</p>
+<p>Ask each person to jot down what they did and what they had to plan. Compare notes and put the jobs on one list. Use these prompts to spot anything you missed.</p>
+<ul>
+  <li><strong>What nearly ran out?</strong> Think about the last bin liner or a nearly empty soap dispenser. Who spotted it and added it to the shopping list?</li>
+  <li><strong>What needed arranging?</strong> Include booking a repair, finding a time someone could be in and checking the work afterwards.</li>
+  <li><strong>What was left halfway?</strong> Look for the parcel waiting to go back or the pile of clean clothes still on a chair.</li>
+</ul>
+
+<h2>Decide where one job ends</h2>
+<p>Imagine handing a job over halfway through. Would the next person know what still needs doing? If the answer is unclear, give that part a line of its own. Keep details that belong together in a short note.</p>
+<div class="example">
+  <p class="example__label">Worked example</p>
+  <p>Two flatmates take turns buying food for shared dinners. They keep coming home with more pasta and no vegetables. Their list has one entry, “Do the food shop”. They replace it with four jobs.</p>
+  <ol>
+    <li><strong>Plan shared dinners.</strong> Check which evenings both people will be home.</li>
+    <li><strong>Write the shopping list.</strong> Check the fridge and cupboards against the plan and list what’s missing.</li>
+    <li><strong>Buy the groceries.</strong> Leave anything unavailable on the shopping list.</li>
+    <li><strong>Put the shopping away.</strong> Move older food to the front as you unpack.</li>
+  </ol>
+  <p>Now one flatmate can send the list to the other to pick up groceries on the way home. They keep the cupboard check as a note because whoever writes the list does both jobs in one go.</p>
+</div>
+{% set checklist = toolsReleased | toolById(guide.tools[0]) %}
+{% if checklist %}
+<aside class="inline-tool acc-{{ checklist.data.tool.category }}" aria-label="{{ checklist.data.seo.h1 }}">
+  <span class="tcard__icon">{% icon checklist.data.tool.icon %}</span>
+  <p class="inline-tool__text">Try it with your weekly shop<small>Choose the jobs you need under “Food &amp; shopping” and add a note about what to check.</small></p>
+  <a class="btn btn-outline btn-sm" href="{{ checklist.url }}">Build your chores checklist</a>
+</aside>
+{% endif %}
+
+<h2>Separate routines from occasional jobs</h2>
+<p>Keep a short list for the next few days. Group jobs by room if you like to finish one space at a time. For work that crosses rooms, such as laundry, a category can be easier to follow.</p>
+<p>Make a second list for less frequent jobs. Check the calendar, post and recent messages for reminders. Give each job a cue for when to revisit it.</p>
+<ul>
+  <li><strong>Before guests arrive</strong> — wash the spare bedding and check there are enough towels.</li>
+  <li><strong>When a bill arrives</strong> — check the amount and let the other people sharing it know.</li>
+  <li><strong>After a repair</strong> — check the fault is fixed and file the receipt.</li>
+</ul>
+
+<h2>Try the list for a week</h2>
+<p>Leave space for jobs that crop up. At the end of the week, look at the additions and any unticked tasks together. Was anything waiting for another job? Did two people both do the same thing? Did someone still have to remind everyone else?</p>
+<p>Change one entry and try it again. If “Put the bins out” needed a reminder, add “Check which bin goes out” and agree who will check the collection calendar. If you always take the empty bin back in on your way home, you might keep that as a note.</p>
+{% endblock %}
+{% block faqs %}
+<details>
+  <summary>What if we disagree about how clean a room should be?</summary>
+  <div><p>Choose a point in the day and describe what you need to use the room for. For example, a kitchen ready for breakfast might mean a clear worktop, clean bowls and an empty sink. Decide separately when to tackle jobs such as wiping cupboard fronts.</p></div>
+</details>
+<details>
+  <summary>Should everyone have the same number of chores?</summary>
+  <div><p>Counting ticks can hide differences in time and effort. Taking a parcel to the post office might fit into one person’s commute and take someone else a separate trip. Talk through the timing, planning and travel before you divide the work.</p></div>
+</details>
+<details>
+  <summary>How can I make the list shorter?</summary>
+  <div><p>Look for jobs you always do together. If you wipe the basin and mirror in one go, combine them. Keep them separate if one gets missed or you want to share them out.</p></div>
+</details>
+{% endblock %}

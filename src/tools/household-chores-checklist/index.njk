@@ -1,0 +1,155 @@
+---
+permalink: /tools/household-chores-checklist/
+type: tool
+release: { status: preview }
+editorial: { reviewed: 2026-12-21 }
+seo:
+  title: "Household Chores Checklist Builder | Equalize"
+  description: "Build a personalised household chores checklist from editable tasks, room groupings and your own additions. Print or save as PDF."
+  h1: "Household chores checklist builder"
+  primaryIntent: "household chores checklist"
+lede: "Pick the jobs that matter in your home, from washing dishes to reviewing bills. Tick them off here or print a list for the fridge."
+tool:
+  id: chores-checklist
+  category: chores
+  icon: list
+  question: "What needs doing around the house?"
+  capabilities: [print, csv]
+  kind: checklist
+  owner: codex
+  core: household
+  related: []
+  guides: [household-chores-list]
+  bridge: chores-checklist
+  workspaceLabel: "Build your checklist"
+  csvFilename: household-chores.csv
+  printCss: true
+  printName: "household chores checklist"
+  exportNote: "Both formats include your notes. CSV always includes current ticks. Print in portrait on A4 or US Letter."
+  print:
+    options:
+      - { id: ticks, label: "Include current ticks" }
+      - { id: lines, label: "Extra writing lines", default: true }
+hub: { order: 20 }
+---
+{% from "components/form.njk" import step, field, selectField, radioCards, actionBar, moreOptions, workedExample, faqs, faq %}
+{% extends "layouts/tool.njk" %}
+
+{% block workspace %}
+{% call step(1, "Choose a starting point") %}
+  <div class="field">
+    <p class="hint">For a quick start, add the 12 essentials. You can edit or remove any task.</p>
+    <div class="dialog__actions">
+      <button class="btn btn-primary" id="essentials" type="button">{% icon "list" %}Add 12 essentials</button>
+      <button class="btn btn-secondary" id="add-task" type="button">{% icon "plus" %}Add your own task</button>
+      <button class="btn btn-link" id="all" type="button">Add all 49 suggestions</button>
+    </div>
+    <div id="shortcuts" class="rnav" hidden>
+      <button class="btn btn-link" type="button" id="review-selection"></button>
+      <button class="btn btn-link" type="button" id="organise">Skip to grouping and build ↓</button>
+    </div>
+  </div>
+{% endcall %}
+{% call step(2, "Make the list yours") %}
+  <div class="fgrid">
+    <div class="field">
+      {{ field("f-search", "Search all suggestions", type="search", affects=false) }}
+      {{ selectField("f-browse", "Browse by category", [], affects=false) }}
+      <p id="matches" class="hint"></p>
+      <ul id="suggestions" class="checks" role="list" aria-label="Suggested tasks"></ul>
+      <button class="btn btn-secondary btn-sm" id="next" type="button">Next category {% icon "arrow" %}</button>
+    </div>
+    <div class="field" id="selection">
+      <div class="tile">
+        <h3 class="tile__label">Your selection</h3>
+        <p class="tile__value" id="selected-count"></p>
+        <p class="tile__note" id="selected-hint"></p>
+      </div>
+      <div id="preview" class="faqs"></div>
+    </div>
+  </div>
+{% endcall %}
+{% call step(3, "Organise your checklist") %}
+  {{ radioCards("groupBy", "Group tasks by", [
+    { value: "category", title: "Category", desc: "Keep similar jobs together.", checked: true },
+    { value: "room", title: "Room", desc: "Work through one space at a time." }
+  ], affects=false) }}
+  {% call moreOptions("Personalise the printout") %}
+    {{ field("f-household", "Household name", optional=true, hint="Up to 40 characters. Leave blank for a line to write on.") }}
+  {% endcall %}
+{% endcall %}
+{{ actionBar("Build checklist") }}
+
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <h2 class="dialog__title" id="editor-title">Add a task</h2>
+  <div class="field">
+    {{ field("f-title", "Task", hint="Up to 100 characters", affects=false) }}
+    <div class="field">
+      <label class="field__label" for="f-category">Category</label>
+      <p class="hint" id="category-hint">Choose a suggestion or type your own, up to 60 characters.</p>
+      <input class="input" id="f-category" list="categories" autocomplete="off" spellcheck="false" aria-describedby="category-hint">
+      <datalist id="categories"></datalist>
+    </div>
+    {{ selectField("f-room", "Room (optional)", [], affects=false) }}
+    <div id="room-editor" hidden>
+      {{ field("f-roomName", "Room name", hint="Up to 40 characters", affects=false) }}
+    </div>
+    <div class="field">
+      <label class="field__label" for="f-note">Note <span class="field__optional">(optional)</span></label>
+      <p class="hint" id="note-hint">Up to 240 characters. Notes appear on printouts and in downloads.</p>
+      <textarea id="f-note" class="input" rows="2" autocomplete="off" spellcheck="false" aria-describedby="note-hint"></textarea>
+    </div>
+  </div>
+  <div class="dialog__actions">
+    <button class="btn btn-primary" id="save-task" type="button">Save task</button>
+    <button class="btn btn-secondary" id="cancel" type="button">Cancel</button>
+    <button class="btn btn-link" id="copy-task" type="button">Copy to another room</button>
+    <button class="btn btn-link" id="remove-task" type="button">Remove task</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block result %}
+<ul class="tiles" role="list">
+  <li class="tile"><span class="tile__label">Completed</span><span class="tile__value" id="progress"></span></li>
+  <li class="tile tile--total"><span class="tile__label">Still to do</span><span class="tile__value" id="remaining"></span></li>
+</ul>
+{% endblock %}
+{% block breakdown %}
+  <div id="checklist" class="fgrid"></div>
+  <button class="btn btn-link" id="reset-ticks" type="button">Reset ticks</button>
+{% endblock %}
+{% block resultMethod %}
+  <p class="result__method">Refreshing or closing this page can clear your tasks and ticks. Print or download your list first.</p>
+{% endblock %}
+
+{% block method %}
+<p class="notice" id="load-notice">If the builder doesn’t appear, check that JavaScript is enabled and reload the page in a current browser.</p>
+<h2>What belongs on a household chores list?</h2>
+<p>Think through a typical week. Include the work that gets a job started and finished. For laundry that could mean checking the washing basket, washing and drying the clothes, then putting them away. Add occasional jobs such as booking a repair, too.</p>
+{% set choresGuide = (tool | relatedGuides(guidesReleased)) | first %}
+{% if choresGuide %}
+<p>Not sure where one job ends? Our guide to <a href="{{ choresGuide.url }}">making a household chores list</a> shows how to split the weekly shop into steps, from planning meals to putting groceries away.</p>
+{% endif %}
+<p>The 12 essentials give you a starting point. They include “Clean bathroom” as one task. The 49 suggestions break bathroom cleaning into smaller jobs. If you use both, remove any overlap you don’t need.</p>
+<p>Choose up to 200 tasks. Use a category for a type of work, such as laundry, and a room for where it happens. Tasks without a room stay together under “No room”. You can change the grouping without losing ticks.</p>
+{% endblock %}
+{% block example %}
+<h2>One job, two bathrooms</h2>
+{% call workedExample("A three-task checklist") %}
+<ol>
+  <li>Choose “Clean mirror” and set its room to “Upstairs bathroom”. Copy it to “Downstairs bathroom”.</li>
+  <li>Add “Buy mirror cleaner” under “Food &amp; shopping”. Leave its room blank.</li>
+  <li>Tick off the upstairs mirror. Switch to room grouping and you’ll see one task in each bathroom and one under “No room”. One is done and two remain.</li>
+</ol>
+{% endcall %}
+{% endblock %}
+{% block faqs %}
+<h2>Questions about your checklist</h2>
+{% call faqs() %}
+  {% call faq("Can I add chores that aren’t listed?") %}<p>Yes. Add your own task, type a category and include a note if it helps. For example, “Check the pet food” could include a reminder to order more when you open the last bag.</p>{% endcall %}
+  {% call faq("Do I need to choose a person or a date?") %}<p>No. Use the checklist to agree what needs doing. A cleaning schedule can help you plan dates, and a chore chart can help you assign responsibilities.</p>{% endcall %}
+  {% call faq("Can I reuse a checklist?") %}<p>Reset ticks to keep the tasks and clear their completion marks. Print with empty boxes for a fresh copy, or choose “Include current ticks” to record your progress. Start over clears the whole list after confirmation.</p>{% endcall %}
+  {% call faq("Will the list be here when I come back?") %}<p>Your entries stay in the open page. Before refreshing or closing it, print, save as PDF or download a CSV. Check any private notes before sharing a copy.</p>{% endcall %}
+{% endcall %}
+{% endblock %}
