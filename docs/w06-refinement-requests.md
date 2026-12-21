@@ -6,6 +6,14 @@ The founder approves the visual direction subject to this pass. Hold
 integration until the next review. No push, deployment or analytics change.
 Please allocate shared CR numbers centrally. Codex owns no shared files here.
 
+## CR-14 feedback · Firefox with scripting disabled
+
+The 21:12 working copy of the helper times out at 30 seconds on F13
+in isolated Firefox with javaScriptEnabled false. See the chore-chart,
+cleaning and apartment specs. Please ensure the font readiness promise
+is only awaited where supported. The no-script cases must still run.
+The regular print fixtures must wait for a loaded Inter face.
+
 ## CR-pending-cleaning-schedule-generator-2 · screenshot readiness
 
 In the 1280 x 900 initial tool view the phone is below the viewport.
