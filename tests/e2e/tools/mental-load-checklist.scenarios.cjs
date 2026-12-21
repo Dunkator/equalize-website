@@ -21,8 +21,15 @@ const SCENARIOS = {
   max: { maximum: true }
 };
 
+async function reveal(page, index) {
+  const card = page.locator('#tasks > li').nth(index);
+  if (!await card.locator('details').evaluate(details => details.open)) await card.locator('summary').click();
+  return card;
+}
+
 async function choose(page, index, stage, value) {
-  const field = page.locator('#tasks > li').nth(index).locator('[data-stage="' + stage + '"]');
+  const card = await reveal(page, index);
+  const field = card.locator('[data-stage="' + stage + '"]');
   const status = Array.isArray(value) ? 'shared' : typeof value === 'number' ? 'one_owner' : value;
   await field.locator('select').selectOption(status);
   if (['one_owner', 'shared'].includes(status)) {
@@ -69,4 +76,4 @@ const EVIDENCE = {
     { name: 'maximum', scenario: SCENARIOS.max, what: '100 responsibilities, 20 people sharing all 300 stages' }
   ]
 };
-module.exports = { URL, GUIDE, SCENARIOS, EVIDENCE, fill, choose };
+module.exports = { URL, GUIDE, SCENARIOS, EVIDENCE, fill, choose, reveal };

@@ -6,7 +6,7 @@ const hue = { daily: 1, weekly: 2, monthly: 4 };
 const headings = { daily: 'Every day', weekly: 'Every week', monthly: 'Once this month' };
 const box = (frequency, large = false) => h('span', { class: 'cs-mark p-h' + hue[frequency] },
   p.checkbox({ round: frequency === 'daily', size: large ? '' : 'sm' }));
-const heading = f => h('span', { class: 'cs-key' }, box(f), h('b', { text: headings[f] }));
+const heading = f => h('span', { class: 'cs-key p-h' + hue[f] }, box(f, f === 'daily'), h('b', { text: headings[f] }));
 const when = (day, f) => h('span', { class: 'cs-when' }, box(f), shortDate(day));
 const title = task => h('span', {}, task.title, h('small', { text: task.room + ' · ' + estimate(task.estimatedMinutes) }));
 const group = (model, f) => model.tasks.filter(task => task.frequency === f);
@@ -62,8 +62,8 @@ function overview(model) {
   const legend = h('div', { class: 'cs-legend' },
     daily.length ? heading('daily') : null, heading('weekly'), heading('monthly'));
   const key = h('th', { colspan: 7 }, legend);
-  if (daily.length) key.append(h('span', { text: 'One circle covers ' +
-    (longKey ? 'the daily list below' : list) + ' (' + total(model.daily) + '). Daily means every date.' }));
+  if (daily.length) key.append(h('span', {}, h('b', { text: 'Tick the circle once a day ' }),
+    'after finishing ' + (longKey ? 'the daily list below' : list) + ' (' + total(model.daily) + ').'));
   if (summary(model)) key.append(h('span', { class: 'cs-alert', text: summary(model) }));
   table.tHead.prepend(h('tr', { class: 'cs-caption' }, key));
   weeks.flat().forEach((day, i) => {

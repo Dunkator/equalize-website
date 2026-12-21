@@ -6,7 +6,7 @@ editorial: { reviewed: 2026-12-21 }
 seo:
   title: "Mental Load Checklist for Household Responsibilities | Equalize"
   description: "Map who notices, plans and completes household responsibilities with an editable checklist for starting a conversation."
-  h1: "Mental Load Checklist"
+  h1: "Mental load checklist"
   primaryIntent: "mental load checklist"
 lede: "Who remembers the washing powder is running low? Who plans the shop and who buys it? Map those steps together and pick one to talk about."
 tool:
@@ -32,16 +32,8 @@ tool:
       - { id: names, label: "Use entered names in both formats" }
 hub: { order: 10 }
 ---
-{% from "components/form.njk" import step, repeatableRows, field, selectField, dataTable, tiles, actionBar, workedExample, faqs, faq, callout %}
+{% from "components/form.njk" import step, repeatableRows, field, selectField, dataTable, actionBar, workedExample, faqs, faq, callout %}
 {% extends "layouts/tool.njk" %}
-
-{% block head %}
-{{ super() | safe }}
-<style>
-  [data-tool="mental-load"] { overflow-wrap: anywhere; }
-  .stage-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); }
-</style>
-{% endblock %}
 
 {% block workspace %}
 {% call step(1, "Who’s taking part?") %}
@@ -77,8 +69,13 @@ hub: { order: 10 }
 {% endcall %}
 {% call step(3, "Who handles each stage?") %}
   <div class="field">
-    <p class="hint">Choose who spots the need, works out what to do and sees it through. For Shared, tick everyone involved. Use “No owner agreed” for an open question and “N/A” if a stage doesn’t apply.</p>
-    <p class="hint" id="selection"></p>
+    <ul class="hint" role="list">
+      <li><strong>Notice</strong> · Who spots the need?</li>
+      <li><strong>Plan</strong> · Who works out what to do?</li>
+      <li><strong>Complete</strong> · Who sees it through?</li>
+    </ul>
+    <p class="hint">Review just one stage to build your map. Leave others unreviewed, or choose N/A if a stage doesn’t apply.</p>
+    <p class="field__label" id="selection" role="status"></p>
     <ul id="tasks" class="rows" role="list"></ul>
   </div>
 {% endcall %}
@@ -104,8 +101,10 @@ hub: { order: 10 }
 
 {% set stages = [{ key: "notice", label: "Notice" }, { key: "plan", label: "Plan" }, { key: "complete", label: "Complete" }] %}
 {% block result %}
-  {{ tiles() }}
-  {% call callout("tip", "A question to discuss") %}<p>Think of the last time you did one of these jobs. What had to happen before anyone could start?</p>{% endcall %}
+  <ul class="tile rnav" id="result-tiles" role="list" aria-label="Stages by status"></ul>
+  <div class="result__method">
+    {% call callout("tip", "A question to discuss") %}<p>Think of the last time you did one of these jobs. What had to happen before anyone could start?</p>{% endcall %}
+  </div>
 {% endblock %}
 {% block breakdown %}
   <div class="result__method field">

@@ -5,7 +5,7 @@ import { jobs, detail } from './model.js';
 // Preserve literal text and add break opportunities for unspaced labels.
 export function label(text) {
   return text.split(/(\s+)/u).flatMap(word =>
-    word.length < 10 ? word : word.match(/.{1,8}/gu).flatMap(part => [part, h('wbr')]));
+    word.length < 7 ? word : word.match(/.{1,6}/gu).flatMap(part => [part, h('wbr')]));
 }
 
 export function render(model) {

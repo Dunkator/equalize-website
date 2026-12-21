@@ -60,8 +60,8 @@ hub: { order: 30 }
     { value: "fixed", title: "Keep owners fixed", desc: "Repeat the first week’s assignments throughout the chart." }
   ]) }}
   <p class="hint">A fixed owner you’ve chosen for a chore always keeps it.</p>
+  {{ field("f-startDate", "Start date", type="date", hint="We use the start of the week containing this date.") }}
   <div class="fgrid">
-    {{ field("f-startDate", "Start date", type="date", hint="We use the start of the week containing this date.") }}
     {{ selectField("f-weekStartsOn", "Week starts on", [{ value: "0", label: "Monday" }, { value: "6", label: "Sunday" }]) }}
     {{ selectField("f-horizonWeeks", "Chart length", [{ value: "1", label: "1 week" }, { value: "2", label: "2 weeks" }, { value: "4", label: "4 weeks", selected: true }]) }}
   </div>

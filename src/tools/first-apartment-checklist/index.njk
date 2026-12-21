@@ -6,7 +6,7 @@ editorial: { reviewed: 2026-12-21 }
 seo:
   title: "First Apartment Checklist: First Home Essentials | Equalize"
   description: "Build a printable first apartment, flat or home checklist with editable essentials, setup tasks and moving priorities."
-  h1: "First Apartment Checklist"
+  h1: "First apartment checklist"
   primaryIntent: "first apartment checklist"
 lede: "Plan your first night in a new flat or apartment. Check what you already have, what to buy and what to arrange before you move in."
 tool:
@@ -37,7 +37,13 @@ hub: { order: 80 }
 
 {% block workspace %}
 {% call step(1, "Review your starter list") %}
-  <p class="field">Build with 15 starters or open a group to edit the list first.</p>
+  <p class="field">Start with 15 entries or add Essentials for a fuller list, including handover checks and your first food shop.</p>
+  <div class="field">
+    <div>
+      <button class="btn btn-outline" id="quick-essentials" type="button" aria-describedby="essentials-hint">{% icon "list" %}Add Essentials</button>
+    </div>
+    <p class="hint" id="essentials-hint"></p>
+  </div>
   {{ radioCards("groupBy", "Group entries by", [
     { value: "priority", title: "Priority", desc: "Work through the move in order.", checked: true },
     { value: "category", title: "Category", desc: "See related items and tasks together." }
@@ -52,7 +58,7 @@ hub: { order: 80 }
   </div>
 {% endcall %}
 <details id="extras" class="more">
-  <summary><span>Add Essentials or browse suggestions</span>{% icon "plus" %}</summary>
+  <summary><span>Tailor suggestions to your home</span>{% icon "plus" %}</summary>
   <div class="more__body">
     <p>Filter the suggestions for your home. Your selection, edits and statuses stay as they are.</p>
     <div class="fgrid">
@@ -62,7 +68,7 @@ hub: { order: 80 }
     <div class="field">
       <p class="hint" id="available"></p>
       <div class="dialog__actions">
-        <button class="btn btn-primary" id="essentials" type="button">{% icon "list" %}Add Essentials</button>
+        <button class="btn btn-primary" id="essentials" type="button">{% icon "list" %}Add Essentials for this home</button>
         <button class="btn btn-secondary" id="comprehensive" type="button">Add Comprehensive</button>
       </div>
       <p class="hint">Each set adds only the entries you’re missing. Use the checkboxes below to pick individual suggestions.</p>
@@ -102,7 +108,9 @@ hub: { order: 80 }
 {% endblock %}
 
 {% block result %}
-<ul class="tiles" id="totals" role="list"></ul>
+<div class="tiles">
+  <div class="tile"><ul class="rnav" id="totals" role="list" aria-label="Checklist totals"></ul></div>
+</div>
 {% endblock %}
 {% block breakdown %}
   <p>Mark an item as arranged when you’ve organised a purchase, loan or delivery. For a setup task, choose arranged when you’ve dealt with it.</p>

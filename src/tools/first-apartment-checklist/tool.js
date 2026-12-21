@@ -23,6 +23,7 @@ const browse = $('#f-browse');
 const resetButton = $('#reset-statuses');
 const groupBy = () => $('input[name=groupBy]:checked').value;
 const suggestions = () => applicable($('#f-furnishing').value, $('#f-household').value);
+const essentials = () => suggestions().filter(item => item.essential);
 const rows = () => draft?.items ?? [];
 const detail = (item, grouping) => kinds[item.kind] + ' · ' +
   (grouping === 'priority' ? item.category : priorities[item.priority]);
@@ -47,7 +48,17 @@ function clearOutput() {
   clear($('[data-print-root]'));
 }
 
+function updateEssentialsHint() {
+  const selected = new Set(rows().map(item => item.sourceId));
+  const set = essentials();
+  const missing = set.filter(item => !selected.has(item.id)).length;
+  $('#essentials-hint').textContent = missing
+    ? 'Adds ' + count(missing) + ' from the set of ' + set.length + '. Keeps your edits and statuses.'
+    : 'All ' + set.length + ' Essentials for your home are on the list.';
+}
+
 function reflect() {
+  updateEssentialsHint();
   const selected = new Set(rows().map(item => item.sourceId));
   for (const box of $$('#suggestions input')) box.checked = selected.has(box.value);
   const n = rows().length;
@@ -154,12 +165,17 @@ function showSuggestions() {
   }
 }
 
-for (const select of $$('#f-furnishing, #f-household')) select.addEventListener('change', showSuggestions);
+for (const select of $$('#f-furnishing, #f-household')) select.addEventListener('change', () => {
+  updateEssentialsHint();
+  showSuggestions();
+});
 search.addEventListener('input', showSuggestions);
 search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
 browse.addEventListener('change', () => { search.value = ''; showSuggestions(); });
 $('#review').addEventListener('click', () => focusElement($('#f-count')));
-$('#essentials').addEventListener('click', () => addSuggestions(suggestions().filter(item => item.essential)));
+for (const button of $$('#quick-essentials, #essentials')) {
+  button.addEventListener('click', () => addSuggestions(essentials()));
+}
 $('#comprehensive').addEventListener('click', () => addSuggestions(suggestions()));
 $('#clear').addEventListener('click', async () => {
   if (await confirmAction({
@@ -263,6 +279,7 @@ function drawGroups(model) {
           h('span', { class: 'tile__note' }, label(detail(item, model.groupBy))),
           item.note && h('span', { class: 'hint' }, label(item.note))),
         h('div', { class: 'field' }, h('label', { for: id, class: 'field__label' },
+          h('span', { 'aria-hidden': 'true', dataset: { marker: '' } }),
           'Status', h('span', { class: 'sr-only', text: ' for ' + item.title })), select)));
     }
     list.append(h('section', { class: 'field' }, h('h3', {}, label(group.label)), entries));
@@ -273,16 +290,25 @@ function render(model) {
   clearOutput();
   const totals = clear($('#totals'));
   for (const key of ['buy', 'arrange', 'owned', 'arranged', 'unreviewed']) {
-    totals.append(h('li', { class: 'tile' }, h('span', { class: 'tile__label', text: statuses[key] }),
-      h('span', { class: 'tile__value', id: 'total-' + key, text: model.counts[key] })));
+    totals.append(h('li', {}, h('span', { class: 'tile__label', text: statuses[key] }),
+      h('strong', { class: 'tile__value', id: 'total-' + key, text: model.counts[key] })));
   }
-  totals.append(h('li', { class: 'tile tile--total' }, h('span', { class: 'tile__label', text: 'Total entries' }),
-    h('span', { class: 'tile__value', text: model.items.length })));
+  totals.append(h('li', {}, h('span', { class: 'tile__label', text: 'Total entries' }),
+    h('strong', { class: 'tile__value', text: model.items.length })));
   $('#result-status').textContent = progress(model);
   resetButton.disabled = false;
   if ($('#checklist').dataset.group !== model.groupBy) drawGroups(model);
   const byId = new Map(model.items.map(item => [item.id, item.status]));
-  for (const select of $$('#checklist select')) select.value = byId.get(select.dataset.id);
+  for (const select of $$('#checklist select')) {
+    select.value = byId.get(select.dataset.id);
+    const done = select.value === 'owned' || select.value === 'arranged';
+    const todo = select.value === 'buy' || select.value === 'arrange';
+    const row = select.closest('li');
+    row.classList.toggle('tile', done);
+    row.classList.toggle('tile--person', todo);
+    row.classList.toggle('mc-3', todo);
+    $('[data-marker]', row).textContent = done ? '✓ ' : todo ? '→ ' : '○ ';
+  }
   $('#result-warnings').hidden = !model.warnings.length;
   clear($('[data-warning-list]')).append(...model.warnings.map(text => h('li', { text })));
 }
