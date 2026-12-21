@@ -44,6 +44,15 @@ for (const [id, scenario] of Object.entries(SCENARIOS)) {
     if (id === 'L1' || id === 'L6') expect(lines.filter(l => l.includes(',Daily,')).map(l => l.slice(0, 10))).toEqual(dates);
     if (id === 'L6') await expect(page.locator('#changes')).toContainText('including days you leave unticked');
     if (id === 'L7') await expect(page.locator('#result-agenda')).toContainText('40 min · 10 min over guide');
+    if (id === 'starter') {
+      const first = page.locator('#result-calendar [data-date="2027-01-01"]');
+      await expect(first.locator('.cal__item')).toHaveCount(4);
+      await expect(first.locator('.cal__item--alert')).toContainText('3 daily jobs');
+      await expect(first).toContainText('33 min over guide');
+      await expect(first).toContainText('Dust shelves');
+      await expect(page.locator('#result-agenda [data-date="2027-01-01"] [data-job]')).toHaveCount(6);
+      await expect(page.locator('#result-calendar .cal__day').filter({ hasText: '3 daily jobs' })).toHaveCount(31);
+    }
     if (id === 'long') {
       await expect(page.locator('#changes')).toContainText('Monday 10 May 2027');
       const sundays = page.locator('#result-agenda li').filter({ hasText: 'Sunday' });
@@ -88,6 +97,7 @@ for (const [id, pages] of [['starter', 1], ['long', 2]]) {
       for (const layout of ['overview', 'detailed']) {
         await format(page, layout);
         await expect(page.locator('.p-doc--landscape')).toHaveCount(1);
+        if (layout === 'overview') await expect(page.locator('.cs-caption')).toContainText('Tick the circle once a day');
         await expect(page.locator('.p-endnote')).toContainText('Entries were processed in your browser');
         await expect(page.locator('.p-doc')).toContainText('Nothing was moved or removed');
         await expect(page.locator('.p-doc :is(button,input,a)')).toHaveCount(0);

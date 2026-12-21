@@ -9,7 +9,10 @@
   .p-endnote { margin-top: 3mm; padding-top: 1.5mm; break-before: avoid; }
   .cs-mark { display: inline-flex; vertical-align: middle; }
   .cs-mark .p-cb, .p-d-items .p-cb { border-color: var(--hs); }
-  .p-h4 .p-cb { border: 2.5pt double var(--p4s); }
+  .p-h4 .p-cb { border: 3pt double var(--p4s); border-radius: 0; }
+  .p-h2 .p-cb { border-width: 1.4pt; }
+  .p-d-top .p-cb, .cs-legend .p-cb--round { width: 5.8mm; height: 5.8mm; border-width: 1.6pt; }
+  .cs-legend .cs-key { color: var(--hs); }
   .cs-key, .cs-when { display: inline-flex; align-items: center; gap: 1.6mm; white-space: nowrap; }
   .cs-legend { display: flex; gap: 7mm; margin-bottom: 1.2mm; font-size: 9.5pt; }
   .cs-caption th {
@@ -17,12 +20,13 @@
     letter-spacing: normal; text-transform: none; overflow-wrap: anywhere;
   }
   .cs-alert { display: block; margin-top: 0.6mm; font-weight: 600; }
-  .cs-over { font-size: 7.5pt; font-weight: 700; color: var(--p6s); border: 0.8pt dashed; border-radius: 1mm; padding: 0.45mm; }
-  .p-d-top { align-items: center; gap: 0.5mm; }
-  .p-d-items li { gap: 1mm; line-height: 1.1; }
+  .cs-over { font-size: 8pt; font-weight: 700; color: var(--p6s); border: 0.9pt dashed; border-radius: 1mm; padding: 0.45mm 0.8mm; }
+  .p-d-top { align-items: center; gap: 1mm; }
+  .p-d-items { margin-top: 1.5mm; gap: 1.3mm; }
+  .p-d-items li { gap: 1.3mm; line-height: 1.15; }
   .p-d-items li span:last-child { min-width: 0; }
   .p-cal td { padding: 1.2mm 1.5mm; }
-  .p-d-num { font-size: 13pt; }
+  .p-d-num { font-size: 14pt; }
   .cs-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4mm; break-inside: avoid; }
   table.cs-table {
     table-layout: fixed; border-collapse: separate; border-spacing: 0;

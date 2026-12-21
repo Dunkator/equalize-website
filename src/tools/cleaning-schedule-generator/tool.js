@@ -229,7 +229,9 @@ function render(model) {
   const changes = clear($('#changes'));
   if (model.changes.length) changes.append(h('h3', { text: 'Monthly date changes' }),
     h('ul', {}, model.changes.map(text => h('li', {}, label(text)))));
-  if (model.daily.occurrenceCount) changes.append(h('p', { class: 'hint', text: rule }));
+  const daily = model.daily.occurrenceCount;
+  if (daily) changes.append(h('p', { class: 'hint', text: rule +
+    ' The calendar groups them together. The agenda lists each job and its room.' }));
   $('#schedule-title').textContent = 'Daily agenda for ' + model.label;
   const agenda = clear($('#result-agenda'));
   const current = today();
@@ -243,10 +245,17 @@ function render(model) {
     for (const job of day.jobs) row.append(h('p', { dataset: { job: job.taskId } },
       label(job.title + ' · ' + job.room + ' · ' + frequency[job.frequency] + ' · ' + estimate(job.estimatedMinutes))));
     agenda.append(row);
-    day.items = day.jobs.map((job, index) => ({
-      text: job.title + ' · ' + job.room, note: frequency[job.frequency] + (index ? '' : ' · ' + time + ' in total' + (note ? ' · ' + note : '')),
-      tone: !index && warning ? 'alert' : undefined
+    // Keep the repeated daily set in one line. All individual visits remain
+    // in the agenda and the unmodified jobs feed the exports.
+    const items = day.jobs.filter(job => job.frequency !== 'daily').map(job => ({
+      text: job.title + ' · ' + job.room, note: frequency[job.frequency]
     }));
+    if (daily) items.unshift({ text: count(daily, 'daily job') });
+    if (items.length) {
+      items[0].note = [items[0].note, time + ' total', note].filter(Boolean).join(' · ');
+      if (warning) items[0].tone = 'alert';
+    }
+    day.items = items;
   }
   renderCalendar($('#result-calendar'), { weekdays, weeks: model.weeks, today: current, caption: model.label });
   revealCalendar($('[data-calendar-view]'));
