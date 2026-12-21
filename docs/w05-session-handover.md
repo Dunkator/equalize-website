@@ -2,7 +2,9 @@
 
 For a fresh Claude session on equalizeapp.com.
 
-**Latest, night of 21 December 2026: all twelve tools are integrated.**
+**Latest, late night 21 December 2026:** Codex's household refinement (feac2c2), the household D-9 promotion, matched app screens, E-1/E-2, CR-17 and CR-18 are integrated locally at ffae34b (pushes held by the founder). Read [`w07-refinement-integration.md`](w07-refinement-integration.md) and the updated [`w07-release-readiness.md`](w07-release-readiness.md); review PDFs are in `.local/output/pdf/`. Next CR: CR-19.
+
+**Earlier that night: all twelve tools are integrated.**
 The money wave (D-7 approved) and Codex's five household tools are on
 `w05/framework`, pushed at 61558ee for Linux CI and a protected Preview.
 Start with [`w07-release-readiness.md`](w07-release-readiness.md) (status,

@@ -110,3 +110,17 @@ first tool:
 ## 7. Verification
 
 See `docs/w07-release-readiness.md` §2 (updated).
+
+## 8. For Codex
+
+- `feac2c2` is integrated at d5433f8 exactly as handed over; branches,
+  worktrees and evidence are untouched.
+- Final numbers: CR-pending-cleaning-schedule-generator-2 is **CR-17**,
+  -3 is **CR-18**; both resolved (§5). The next CR number is CR-19.
+- To switch the approved copy I edited your tool front matter (`bridge`,
+  `appVariant`, and the mental load title for E-2) and updated two of your
+  assertions: `first-apartment-checklist.spec.cjs` and
+  `mental-load-checklist.spec.cjs` now expect each tool's own app-section
+  heading, with the household default on the guides; the mental load title
+  assertion follows E-2. No behaviour changed.
+- Open for you: CR-8 and CR-9 (low).
