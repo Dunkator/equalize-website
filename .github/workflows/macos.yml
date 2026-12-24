@@ -1,0 +1,60 @@
+# macOS compatibility (Mac migration, December 2026): the same suites as ci.yml on
+# an Apple Silicon runner, from a clean checkout. Runs when dependencies, build or
+# test configuration change on the development branch, or by hand. Same rules as
+# ci.yml: read-only token, nothing confidential, actions pinned to commit SHAs.
+name: macOS
+
+on:
+  push:
+    branches: [w05/framework]
+    paths:
+      - .github/workflows/macos.yml
+      - .npmrc
+      - package.json
+      - package-lock.json
+      - playwright.config.cjs
+      - eleventy.config.cjs
+      - scripts/build-e2e.cjs
+      - scripts/local-preview.cjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: test "$(uname -m)" = arm64
+      - run: npm ci
+      - run: npm test
+
+  e2e:
+    name: e2e (${{ matrix.project }} ${{ matrix.shard }})
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, shard: 1/1 }
+          - { project: firefox, shard: 1/1 }
+          - { project: webkit, shard: 1/2 }
+          - { project: webkit, shard: 2/2 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install ${{ matrix.project }}
+      - run: npm run test:e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}

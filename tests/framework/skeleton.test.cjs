@@ -139,8 +139,17 @@ test('dev dependencies are exactly the approved, pinned set (A11); no runtime de
   // (the platform binary arrives as an optional dependency).
   assert.match(fs.readFileSync(path.join(paths.root, '.npmrc'), 'utf8'), /^ignore-scripts=true$/m);
   assert.deepEqual(Object.entries(lock.packages).filter(([, v]) => v.hasInstallScript).map(([k]) => k), ['node_modules/esbuild']);
-  // Linux (CI, Vercel) and Windows (local) binaries are both locked.
-  for (const platform of ['linux-x64', 'win32-x64']) assert.ok(lock.packages['node_modules/@esbuild/' + platform], platform);
+  // Linux (CI, Vercel), Apple Silicon and Windows (local) binaries are all locked.
+  for (const platform of ['linux-x64', 'darwin-arm64', 'win32-x64']) assert.ok(lock.packages['node_modules/@esbuild/' + platform], platform);
+});
+
+test('macOS workflow follows the same safety rules and tests the pinned install (Mac migration)', () => {
+  const yml = fs.readFileSync(path.join(paths.root, '.github/workflows/macos.yml'), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(yml, /^permissions:\n {2}contents: read$/m);
+  assert.doesNotMatch(yml, /secrets\.|pull_request_target|write-all|contents: write|https?:\/\//);
+  for (const [, u] of yml.matchAll(/uses:\s*(\S+)/g)) assert.match(u, /^actions\/[a-z-]+@[0-9a-f]{40}$/, u);
+  assert.match(yml, /run: npm ci\n\s+- run: npm test/);
+  for (const engine of ['chromium', 'firefox', 'webkit']) assert.ok(yml.includes(`project: ${engine}`), engine);
 });
 
 test('CI workflow is minimal and safe: read-only token, no secrets, actions pinned to commit SHAs (P6)', () => {
