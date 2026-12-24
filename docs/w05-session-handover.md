@@ -1,5 +1,7 @@
 # W05 — Session handover (21 December 2026, updated common base with the calendar)
 
+**Superseded on 24 December 2026.** Start with [`mac-development-handover.md`](mac-development-handover.md). This file is history.
+
 For a fresh Claude session on equalizeapp.com.
 
 **Latest, late night 21 December 2026:** Codex's household refinement (feac2c2), the household D-9 promotion, matched app screens, E-1/E-2, CR-17 and CR-18 are integrated locally at ffae34b (pushes held by the founder). Read [`w07-refinement-integration.md`](w07-refinement-integration.md) and the updated [`w07-release-readiness.md`](w07-release-readiness.md); review PDFs are in `.local/output/pdf/`. Next CR: CR-19.
